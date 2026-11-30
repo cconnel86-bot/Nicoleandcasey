@@ -167,8 +167,9 @@ function confirmBodies(firstName, program) {
   const hi = firstName ? `Hi ${firstName},` : "Hi,";
   const text =
     `${hi}\n\n` +
-    `Thanks for reaching out about ${program}. We got your request, and one of us will email you within a day to find a time for your free fit call.\n\n` +
+    `Thanks for reaching out about ${program}. We got your request.\n\n` +
     `If you haven't already, book your free fit call here:\n${BOOKING_URL}\n\n` +
+    `If none of the times work for you, just reply to this email and we'll find one together.\n\n` +
     `The fit call is a short video call. We'll talk about what you're looking for and whether this is a good fit. No pressure, no countdown.\n\n` +
     `If you have a question before then, just reply to this email.\n\n` +
     `Nicole and Casey\n` +
@@ -179,7 +180,7 @@ function confirmBodies(firstName, program) {
   const html =
     `<!doctype html><html><body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.6;color:#2f2a26">` +
     `<p style="${p}">${esc(hi)}</p>` +
-    `<p style="${p}">Thanks for reaching out about ${esc(program)}. We got your request, and one of us will email you within a day to find a time for your free fit call.</p>` +
+    `<p style="${p}">Thanks for reaching out about ${esc(program)}. We got your request.</p>` +
     `<p style="${p}">If you haven't already, book your free fit call here:</p>` +
     // Inline styles only, and a visible URL underneath: plenty of clients
     // strip backgrounds or block the button, and the link still has to work.
@@ -187,6 +188,7 @@ function confirmBodies(firstName, program) {
     `font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;` +
     `text-decoration:none;padding:14px 28px">Book your fit call</a></p>` +
     `<p style="margin:0 0 16px;font-size:13px;color:#6b625b">${BOOKING_URL}</p>` +
+    `<p style="${p}">If none of the times work for you, just reply to this email and we'll find one together.</p>` +
     `<p style="${p}">The fit call is a short video call. We'll talk about what you're looking for and whether this is a good fit. No pressure, no countdown.</p>` +
     `<p style="${p}">If you have a question before then, just reply to this email.</p>` +
     `<p style="${p}">Nicole and Casey<br>nicoleandcasey.com</p>` +
