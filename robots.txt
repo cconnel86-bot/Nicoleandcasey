@@ -1,0 +1,10 @@
+# nicoleandcasey.com
+# Everything public is crawlable. The theme editor is not served at all
+# (worker.js returns 404 for /admin), and it is listed here as well so a
+# crawler never spends a request discovering that.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://nicoleandcasey.com/sitemap.xml

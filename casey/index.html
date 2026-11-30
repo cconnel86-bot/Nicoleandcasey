@@ -26,6 +26,43 @@
   }
   .bio-programs a:hover { color: var(--accent); }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": "https://nicoleandcasey.com/casey#page",
+      "url": "https://nicoleandcasey.com/casey",
+      "isPartOf": {
+        "@id": "https://nicoleandcasey.com/#website"
+      },
+      "mainEntity": {
+        "@id": "https://nicoleandcasey.com/casey#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nicoleandcasey.com/casey#person",
+      "name": "Casey Connell",
+      "jobTitle": "Coach and Mediator",
+      "url": "https://nicoleandcasey.com/casey",
+      "image": "https://nicoleandcasey.com/assets/casey-home.jpg",
+      "description": "Casey Connell is a certified divorce mediator and personal finance coach working with people through debt, credit, and divorce."
+    },
+    {
+      "@type": "Book",
+      "@id": "https://nicoleandcasey.com/#book-same-pain",
+      "name": "Why You Keep Choosing the Same Pain",
+      "author": {
+        "@id": "https://nicoleandcasey.com/casey#person"
+      },
+      "url": "https://www.amazon.com/dp/B0GZ7HNV9P",
+      "inLanguage": "en"
+    }
+  ]
+}
+</script>
 </head>
 <body>
   <div class="page-wrap">
