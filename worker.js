@@ -170,7 +170,7 @@ function confirmBodies(firstName, program) {
     `Thanks for reaching out about ${program}. We got your request.\n\n` +
     `If you haven't already, book your free fit call here:\n${BOOKING_URL}\n\n` +
     `If none of the times work, or you have a question first, just reply to this email.\n\n` +
-    `The fit call is a short video call. We'll talk about what you're looking for and whether this is a good fit. No pressure, no countdown.\n\n` +
+    `The fit call is a short video call to see if we're a good fit for each other.\n\n` +
     `Nicole and Casey\n` +
     `nicoleandcasey.com\n\n` +
     `(If you didn't request this, you can ignore this email.)\n`;
@@ -188,7 +188,7 @@ function confirmBodies(firstName, program) {
     `text-decoration:none;padding:14px 28px">Book your fit call</a></p>` +
     `<p style="margin:0 0 16px;font-size:13px;color:#6b625b">${BOOKING_URL}</p>` +
     `<p style="${p}">If none of the times work, or you have a question first, just reply to this email.</p>` +
-    `<p style="${p}">The fit call is a short video call. We'll talk about what you're looking for and whether this is a good fit. No pressure, no countdown.</p>` +
+    `<p style="${p}">The fit call is a short video call to see if we're a good fit for each other.</p>` +
     `<p style="${p}">Nicole and Casey<br>nicoleandcasey.com</p>` +
     `<p style="margin:24px 0 0;font-size:13px;color:#6b625b">(If you didn't request this, you can ignore this email.)</p>` +
     `</body></html>`;
