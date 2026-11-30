@@ -204,6 +204,8 @@
   .pf-alert a{ color:inherit; }
   .pf-done{ display:none; max-width:34rem; margin-top:2rem; }
   .pf-done h3{ font-family:var(--pf-font-h); font-weight:400; font-size:1.6rem; color:var(--pf-heading); margin:0 0 .75rem; }
+  .pf .pf-bookwrap{ margin:1.5rem 0; }
+  .pf .pf-bookwrap a.pf-btn{ border-bottom:none; }
 
   /* ---------- site nav ---------- */
   .site-nav{ border-top:1px solid var(--pf-border); max-width:56rem; margin:0 auto; padding:clamp(2.5rem,6vw,3.5rem) 1.5rem 0; }
@@ -486,8 +488,13 @@
     </form>
 
     <div class="pf-done" id="ctaSuccess">
-      <h3>Thank you. We got it.</h3>
-      <p>We just sent a confirmation to your email. We'll reach out within a day to set up your free fit call. If you don't see our email in a few minutes, check your spam or promotions folder.</p>
+      <h3>Thank you.</h3>
+      <p>Next step: pick a time for your free 30-minute fit call with Nicole and Casey.</p>
+      <!-- href is the plain link, so it still works if the script never runs.
+           cta-form.js rewrites it with name and email once we have them. -->
+      <p class="pf-bookwrap"><a class="pf-btn" id="bookCta" target="_blank" rel="noopener"
+         href="https://cal.com/bridgetohealthylove/30min">Book your fit call</a></p>
+      <p class="pf-formnote">We also sent a confirmation to your email. If you don't see it in a few minutes, check your spam or promotions folder.</p>
     </div>
   </section>
 
@@ -584,6 +591,35 @@
 
   btn.addEventListener('click', function () {
     try { fbq('trackCustom', 'FloatCTAClick', { content_category: location.pathname }); } catch (err) {}
+  });
+})();
+
+/* Booking button on the thank-you state.
+
+   Prefills cal.com with what they just typed, so they don't retype it, and
+   counts the click as a Schedule on the Pixel worker.js already injects.
+   The markup carries the plain link, so a failure here still books. */
+(function () {
+  var btn = document.getElementById('bookCta');
+  if (!btn) return;
+  var base = btn.href.split('?')[0];
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el && el.value ? el.value.trim() : '';
+  }
+
+  btn.addEventListener('click', function () {
+    // Read at click time: the form is hidden by then but still holds the
+    // values, and this runs whether the send went through /api/lead or the
+    // FormSubmit fallback.
+    var name = val('fName'), email = val('fEmail');
+    btn.href = (name && email)
+      ? base + '?name=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email)
+      : base;
+
+    // target="_blank" keeps this page alive, so the beacon has time to go.
+    try { fbq('track', 'Schedule', { content_name: 'Before the First Date' }); } catch (e) {}
   });
 })();
 

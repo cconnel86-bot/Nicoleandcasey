@@ -35,6 +35,11 @@ const NOTIFY_TO = ["cconnel86@gmail.com", "nicole.tiffany.cruz@gmail.com"];
 // Reply-To carries the submitter so replying from Gmail reaches them.
 const NOTIFY_FROM = "forms@nicoleandcasey.com";
 
+// Where people pick a time for the fit call. The page prefills name and
+// email onto it; the email sends the plain link, since a link in an inbox
+// may be forwarded or opened by someone else.
+const BOOKING_URL = "https://cal.com/bridgetohealthylove/30min";
+
 const CONFIRM_FROM = "Nicole & Casey <hello@nicoleandcasey.com>";
 const CONFIRM_REPLY_TO = "hello@nicoleandcasey.com";
 
@@ -163,6 +168,7 @@ function confirmBodies(firstName, program) {
   const text =
     `${hi}\n\n` +
     `Thanks for reaching out about ${program}. We got your request, and one of us will email you within a day to find a time for your free fit call.\n\n` +
+    `If you haven't already, book your free fit call here:\n${BOOKING_URL}\n\n` +
     `The fit call is a short video call. We'll talk about what you're looking for and whether this is a good fit. No pressure, no countdown.\n\n` +
     `If you have a question before then, just reply to this email.\n\n` +
     `Nicole and Casey\n` +
@@ -174,6 +180,13 @@ function confirmBodies(firstName, program) {
     `<!doctype html><html><body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.6;color:#2f2a26">` +
     `<p style="${p}">${esc(hi)}</p>` +
     `<p style="${p}">Thanks for reaching out about ${esc(program)}. We got your request, and one of us will email you within a day to find a time for your free fit call.</p>` +
+    `<p style="${p}">If you haven't already, book your free fit call here:</p>` +
+    // Inline styles only, and a visible URL underneath: plenty of clients
+    // strip backgrounds or block the button, and the link still has to work.
+    `<p style="margin:0 0 8px"><a href="${BOOKING_URL}" style="display:inline-block;background:#A8654F;color:#ffffff;` +
+    `font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;` +
+    `text-decoration:none;padding:14px 28px">Book your fit call</a></p>` +
+    `<p style="margin:0 0 16px;font-size:13px;color:#6b625b">${BOOKING_URL}</p>` +
     `<p style="${p}">The fit call is a short video call. We'll talk about what you're looking for and whether this is a good fit. No pressure, no countdown.</p>` +
     `<p style="${p}">If you have a question before then, just reply to this email.</p>` +
     `<p style="${p}">Nicole and Casey<br>nicoleandcasey.com</p>` +
