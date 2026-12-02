@@ -180,6 +180,17 @@ body.pf{
     font-size:clamp(1.15rem,4.6vw,1.5rem); line-height:1.15;
     color:var(--pf-heading); margin:0 0 1rem;
   }
+  /* ---------- testimonial ----------
+     Sits below the hero button, so it cannot move it. Deliberately outside
+     the sticky button logic, which watches only #topCta and #start. */
+  .st-quote-block{ margin:.7rem 0 0; text-align:center; }
+  .st-quote-block blockquote{
+    margin:0 0 .2rem; font-style:italic;
+    font-size:.86rem; line-height:1.35; color:var(--pf-heading);
+  }
+  .st-quote-block figcaption{
+    font-size:.72rem; letter-spacing:.02em; color:var(--pf-muted);
+  }
   .st-more{ max-width:34rem; margin:1.4rem auto 0; padding:0 1rem; text-align:center; }
 </style>
 </head>
@@ -208,6 +219,10 @@ body.pf{
   <p class="st-turn">The words don't tell you. What he does next does.</p>
   <p class="st-offer">Before the First Date is where you practice reading these moments, with a man and a woman coaching you, before you invest your heart.</p>
   <a class="pf-btn st-cta" id="topCta" href="#start">Request a free fit call</a>
+  <figure class="st-quote-block">
+    <blockquote>“I never felt dropped by him even for a second.”</blockquote>
+    <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
+  </figure>
 </section>
 
 <script>
