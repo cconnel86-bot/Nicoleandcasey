@@ -101,6 +101,47 @@ body.pf{
     font-family:var(--pf-font-h); font-size:.92rem; letter-spacing:.06em;
     color:var(--pf-heading); text-decoration:none; border:0;
   }
+  /* ---------- photo band ----------
+     Fixed height so the box is reserved before the image decodes and nothing
+     shifts. Height is capped by the hard rule: on a 390x844 phone the fit
+     call button must still be fully visible without scrolling, and the
+     tallest variant (B) leaves 354px of headroom. */
+  .st-photo{
+    width:100%; height:190px; overflow:hidden; background:var(--pf-surface);
+    margin:0 0 .9rem;
+  }
+  .st-photo img{
+    display:block; width:100%; height:100%;
+    object-fit:cover; object-position:50% 35%;
+  }
+  @media (max-width:23.5rem){ .st-photo{ height:160px; } }
+  /* On a wide screen the band lines up with the text column instead of
+     running full bleed across the window. */
+  @media (min-width:700px){
+    .st-photo{ max-width:34rem; margin-left:auto; margin-right:auto; padding:0 1rem; }
+  }
+
+  /* ---------- sticky fit call button ----------
+     Visible from page load, because the photo pushes the hero button below
+     the fold in the Facebook in-app browser. Hidden while the form itself is
+     on screen so it never sits over the fields, and back again above it. */
+  .st-sticky{
+    position:fixed; z-index:40; left:0; right:0; bottom:0;
+    padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom, 0px));
+    background:linear-gradient(to top, var(--pf-bg) 62%, rgba(251,248,244,0));
+    transition:opacity .18s ease, transform .18s ease, visibility 0s linear 0s;
+  }
+
+  .st-sticky.off{
+    opacity:0; transform:translateY(.5rem);
+    pointer-events:none; visibility:hidden;
+    transition:opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  }
+  .pf .st-sticky a.pf-btn{
+    display:block; width:100%; max-width:32rem; text-align:center;
+    margin-left:auto; margin-right:auto;
+    padding:.8rem 1rem; font-size:.78rem;
+  }
   .st-hero{ max-width:34rem; margin:0 auto; padding:.15rem 1rem 1rem; }
   .st-hero h1{
     font-family:var(--pf-font-h); font-weight:500;
@@ -138,6 +179,14 @@ body.pf{
 <header class="st-top">
   <a class="st-logo" href="/">Nicole &amp; Casey</a>
 </header>
+
+<figure class="st-photo">
+  <picture>
+    <source srcset="/assets/bfd-start-restaurant.webp" type="image/webp">
+    <img src="/assets/bfd-start-restaurant.jpg" width="1200" height="633"
+         alt="Nicole and Casey" fetchpriority="high" decoding="async">
+  </picture>
+</figure>
 
 <section class="st-hero">
   <h1>Same text. Three different men.</h1>
@@ -352,6 +401,10 @@ body.pf{
   <p class="st-more">Want the full details first? <a href="/before-the-first-date/">See the full program</a></p>
 </main>
 
+<div class="st-sticky" id="stickyCta">
+  <a class="pf-btn" id="stickyCtaBtn" href="#start">Request a free fit call</a>
+</div>
+
 <footer class="pf-wrap pf-foot">
   <p>Before the First Date is coaching and practice. It is not therapy and does not replace it.</p>
   <p>&copy; 2026 CDWJ LLC &middot; <a href="/">Nicole &amp; Casey</a> &middot; <a href="/privacy">Privacy</a></p>
@@ -450,10 +503,50 @@ body.pf{
     top.addEventListener('click', function () { ev('top_cta_click'); });
   }
 
+  var sticky = document.getElementById('stickyCtaBtn');
+  if (sticky) {
+    sticky.addEventListener('click', function () { ev('sticky_cta_click'); });
+  }
+
   var bookBtn = document.getElementById('bookCta');
   if (bookBtn) {
     bookBtn.addEventListener('click', function () { ev('book_click'); });
   }
+})();
+</script>
+
+<script>
+/* Sticky button: on from page load, off while the form is on screen.
+   A plain rAF-throttled scroll check rather than IntersectionObserver, for
+   the same reason as the main landing page: a fast flick can carry the form
+   past the viewport without an observer ever reporting it visible. */
+(function () {
+  var bar = document.getElementById('stickyCta');
+  var form = document.getElementById('start');
+  if (!bar || !form) return;
+
+  var queued = false;
+  function update() {
+    queued = false;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    // Off once the first field has climbed into the working part of the
+    // screen, which is well before anyone could be typing in it, and back on
+    // when they scroll above the form again.
+    var field = document.getElementById('fName') || form;
+    var formShown = field.getBoundingClientRect().top < vh * 0.6;
+    bar.classList.toggle('off', formShown);
+    bar.setAttribute('aria-hidden', formShown ? 'true' : 'false');
+    var a = bar.querySelector('a');
+    if (a) a.tabIndex = formShown ? -1 : 0;
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(update);
+  }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  update();
 })();
 </script>
 
