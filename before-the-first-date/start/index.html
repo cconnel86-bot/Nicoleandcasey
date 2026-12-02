@@ -147,10 +147,114 @@ body.pf{
     <li>One turns it back to himself, or to how you look. <strong>He wants attention.</strong></li>
     <li>One replies once and goes quiet. <strong>He just wanted a reply.</strong></li>
   </ul>
-  <p>The words don't tell you. What he does next does.</p>
+  <p class="st-turn">The words don't tell you. What he does next does.</p>
   <p class="st-offer">Before the First Date is where you practice reading these moments, with a man and a woman coaching you, before you invest your heart.</p>
   <a class="pf-btn st-cta" id="topCta" href="#start">Request a free fit call</a>
 </section>
+
+<script>
+/* Hook variant: show the heading block that matches the ad that sent the
+   visitor. Every ad link carries utm_content set to the ad name.
+
+   Variant B's copy is already in the HTML above, so the page is complete
+   with JavaScript off. This runs during parsing, straight after the hero
+   markup and before first paint, so no other variant flashes B first.
+
+   utm_content comes from the URL. Nothing here touches innerHTML: text goes
+   in through textContent, and the bold run is a real element built with
+   createElement. */
+(function () {
+  var VARIANTS = [
+      {
+          "key": "three texts",
+          "letter": "B"
+      },
+      {
+          "key": "not serious",
+          "letter": "D",
+          "heading": "Same words. Two different men.",
+          "lines": [
+              "\"I'm not looking for anything serious.\"",
+              "One means not yet.",
+              "One means not with you."
+          ]
+      },
+      {
+          "key": "2 min",
+          "letter": "E",
+          "heading": "Two minutes or two days.",
+          "lines": [
+              "A fast reply doesn't mean he's into you.",
+              "A slow one doesn't mean he isn't.",
+              "Neither one tells you what you think it does."
+          ],
+          "turn": "The timing doesn't tell you. What he does next does."
+      },
+      {
+          "key": "easy to talk",
+          "letter": "F",
+          "heading": "\"You're so easy to talk to.\"",
+          "lines": [
+              "From one man, it's genuine.",
+              "From another, it's the opening line.",
+              "You can learn to hear the difference."
+          ]
+      },
+      {
+          "key": "practice",
+          "letter": "A",
+          "heading": "You know your patterns. Now practice past them.",
+          "lines": [
+              "Practice the early conversations with a coach playing the match.",
+              "Talk through what you noticed.",
+              "Then meet the real one."
+          ],
+          "turn": "Insight got you here. Practice gets you the rest of the way."
+      }
+  ];
+
+  var uc = '';
+  try {
+    uc = (new URLSearchParams(location.search).get('utm_content') || '').toLowerCase();
+  } catch (e) {}
+
+  var hit = null;
+  if (uc) {
+    for (var i = 0; i < VARIANTS.length; i++) {
+      if (uc.indexOf(VARIANTS[i].key) !== -1) { hit = VARIANTS[i]; break; }
+    }
+  }
+
+  // No utm_content, or a value matching no ad, still shows B's copy but is
+  // tagged separately so the five ad letters stay clean.
+  var letter = hit ? hit.letter : 'default';
+
+  if (hit && hit.lines) {
+    var h = document.querySelector('.st-hero h1');
+    var lis = document.querySelectorAll('.st-three li');
+    if (h && lis.length === hit.lines.length) {
+      h.textContent = hit.heading;
+      for (var j = 0; j < lis.length; j++) {
+        var strong = document.createElement('strong');
+        strong.textContent = hit.lines[j];
+        lis[j].textContent = '';
+        lis[j].appendChild(strong);
+      }
+      // Only B is written around the "Hey, how was your weekend?" line. The
+      // others carry their own framing, so it is hidden for them.
+      var q = document.querySelector('.st-quote');
+      if (q) q.style.display = 'none';
+
+      if (hit.turn) {
+        var turn = document.querySelector('.st-turn');
+        if (turn) turn.textContent = hit.turn;
+      }
+    }
+  }
+
+  try { if (window.clarity) window.clarity('set', 'hook_variant', letter); } catch (e) {}
+})();
+</script>
 
 <main>
   <section class="pf-wrap pf-cta" id="start">
