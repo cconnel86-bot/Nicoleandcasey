@@ -387,6 +387,8 @@ fbq('track', 'PageView');
         if (!res || !res.ok || fired) return;
         fired = true;
         var params = { content_name: program || path, content_category: path };
+        // only /start sets this, so every other page is unaffected
+        try { if (window.__hookVariant) params.hook_variant = window.__hookVariant; } catch (e) {}
         try { fbq('track', isBooking ? 'Schedule' : 'Lead', params); } catch (e) {}
         // Lookalike seed: only screened-in requests. Lead still fires for all.
         if (qualified) {

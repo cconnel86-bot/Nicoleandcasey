@@ -286,6 +286,8 @@ body.pf{
   // No utm_content, or a value matching no ad, still shows B's copy but is
   // tagged separately so the five ad letters stay clean.
   var letter = hit ? hit.letter : 'default';
+  // read back by the Meta Pixel wrapper so Lead carries the variant
+  window.__hookVariant = letter;
 
   if (hit && hit.lines) {
     var h = document.querySelector('.st-hero h1');
