@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Ad landing page. Kept out of search so it never competes with
+     /before-the-first-date, which is the page we want ranking. -->
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://nicoleandcasey.com/before-the-first-date/start">
+<title>Before the First Date | Nicole &amp; Casey</title>
+<meta name="description" content="Three men can send the same text. Practice reading the early messages with a man and a woman coaching you.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<link rel="stylesheet" href="/theme.css">
+
+<style>
+:root{
+    --pf-bg:        var(--bg,        #FBF8F4);
+    --pf-surface:   var(--surface,   #FFFFFF);
+    --pf-text:      var(--text,      #2F2A26);
+    --pf-heading:   var(--heading,   #1E1B19);
+    --pf-accent:    var(--accent,    #A8654F);
+    --pf-muted:     var(--muted,     #6B625B);
+    --pf-border:    var(--border,    #E4DDD4);
+    --pf-font-h:    var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+    --pf-font-b:    var(--font-body,    'Jost', system-ui, sans-serif);
+    --pf-max: 46rem;
+  }
+*,*::before,*::after{ box-sizing:border-box; }
+html{ overflow-x:hidden; }
+body.pf{
+    margin:0; background:var(--pf-bg); color:var(--pf-text);
+    font-family:var(--pf-font-b); font-weight:300; font-size:1.0625rem; line-height:1.72;
+    overflow-x:hidden; overflow-wrap:break-word; -webkit-font-smoothing:antialiased;
+  }
+.pf-wrap{ max-width:var(--pf-max); margin:0 auto; padding:0 1.5rem; }
+.pf p{ margin:0 0 1.25rem; }
+.pf p:last-child{ margin-bottom:0; }
+.pf strong{ font-weight:500; color:var(--pf-heading); }
+.pf a{
+    color:var(--pf-accent); text-decoration:none;
+    border-bottom:1px solid rgba(168,101,79,.35);
+  }
+.pf a:hover{ border-bottom-color:var(--pf-accent); }
+.pf a:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; border-radius:2px; }
+.pf a.pf-btn{
+    display:inline-block; max-width:100%; text-align:center;
+    background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent);
+    font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    padding:1rem 2rem; transition:background .2s ease, color .2s ease;
+  }
+.pf a.pf-btn:hover{ background:transparent; color:var(--pf-accent); }
+.pf-cta{ padding-block:3.5rem 4rem; border-top:1px solid var(--pf-border); }
+.pf-form{ max-width:32rem; margin-top:2rem; }
+.pf-field{ margin-bottom:1.2rem; }
+.pf-form label{ display:block; font-size:.7rem; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--pf-muted); margin-bottom:.45rem; }
+.pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:300; }
+.pf-form input, .pf-form textarea, .pf-form select{
+    width:100%; background:var(--pf-surface); border:1px solid var(--pf-border); padding:.8rem .95rem; border-radius:0;
+    font-family:var(--pf-font-b); font-weight:300; font-size:1rem; color:var(--pf-text); outline:none;
+    transition:border-color .25s; -webkit-appearance:none; appearance:none;
+  }
+.pf-form select{
+    background-image:linear-gradient(45deg,transparent 50%,var(--pf-muted) 50%),linear-gradient(135deg,var(--pf-muted) 50%,transparent 50%);
+    background-position:calc(100% - 1.2rem) 1.15rem, calc(100% - .85rem) 1.15rem; background-size:.35rem .35rem; background-repeat:no-repeat;
+    padding-right:2.5rem;
+  }
+.pf-form input:focus, .pf-form textarea:focus, .pf-form select:focus{ border-color:var(--pf-accent); }
+.pf-form textarea{ min-height:7rem; resize:vertical; }
+.pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
+.pf-submit{
+    width:100%; cursor:pointer; background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent); padding:1.05rem 1rem;
+    font-family:var(--pf-font-b); font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    transition:background .25s, color .25s;
+  }
+.pf-submit:hover{ background:transparent; color:var(--pf-accent); }
+.pf-submit:disabled{ background:var(--pf-muted); border-color:var(--pf-muted); cursor:wait; }
+.pf .pf-formnote{ font-size:.85rem; color:var(--pf-muted); margin-top:.9rem; text-align:center; }
+.pf .pf-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+.pf-alert a{ color:inherit; }
+.pf-done{ display:none; max-width:34rem; margin-top:2rem; }
+.pf-done h3{ font-family:var(--pf-font-h); font-weight:400; font-size:1.6rem; color:var(--pf-heading); margin:0 0 .75rem; }
+.pf .pf-bookwrap{ margin:1.5rem 0; }
+.pf .pf-bookwrap a.pf-btn{ border-bottom:none; }
+.pf-foot{ border-top:1px solid var(--pf-border); margin-top:3rem; padding-block:2.25rem 3.5rem; font-size:.82rem; color:var(--pf-muted); line-height:1.6; }
+.pf-foot p{ margin:0 0 .6rem; }
+.pf .pf-label{ font-size:.7rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--pf-muted); margin:0 0 1.5rem; }
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+
+  /* ---------- screen one ----------
+     Sized to fit one screen inside the Facebook in-app browser, which gives
+     roughly 150px less height than Safari because of its own top and bottom
+     bars. Type and spacing are deliberately tighter than the rest of the site. */
+  .st-top{ padding:.5rem 1rem 0; }
+  .pf a.st-logo{
+    font-family:var(--pf-font-h); font-size:.92rem; letter-spacing:.06em;
+    color:var(--pf-heading); text-decoration:none; border:0;
+  }
+  .st-hero{ max-width:34rem; margin:0 auto; padding:.15rem 1rem 1rem; }
+  .st-hero h1{
+    font-family:var(--pf-font-h); font-weight:500;
+    font-size:clamp(1.28rem,5.4vw,1.9rem); line-height:1.07;
+    color:var(--pf-heading); margin:.15rem 0 .4rem;
+  }
+  .st-hero p{ margin:0 0 .4rem; font-size:.88rem; line-height:1.3; }
+  .st-quote{ font-style:italic; color:var(--pf-heading); }
+  .st-three{ list-style:none; margin:0 0 .45rem; padding:0; }
+  .st-three li{
+    position:relative; margin:0 0 .28rem; padding-left:.75rem;
+    line-height:1.27; font-size:.88rem;
+  }
+  .st-three li::before{
+    content:""; position:absolute; left:0; top:.52em;
+    width:.28rem; height:.28rem; border-radius:50%; background:var(--pf-accent);
+  }
+  .pf a.pf-btn.st-cta{
+    display:block; width:100%; text-align:center; margin:.55rem 0 0;
+    padding:.8rem 1rem; font-size:.78rem;
+  }
+  /* the shared .pf-cta padding leaves a large gap under the button on a page
+     this short, so tighten just the top of the form section here */
+  .pf-cta#start{ padding-top:1.3rem; }
+  .st-formhead{
+    font-family:var(--pf-font-h); font-weight:400;
+    font-size:clamp(1.15rem,4.6vw,1.5rem); line-height:1.15;
+    color:var(--pf-heading); margin:0 0 1rem;
+  }
+  .st-more{ max-width:34rem; margin:1.4rem auto 0; padding:0 1rem; text-align:center; }
+</style>
+</head>
+<body class="pf">
+
+<header class="st-top">
+  <a class="st-logo" href="/">Nicole &amp; Casey</a>
+</header>
+
+<section class="st-hero">
+  <h1>Same text. Three different men.</h1>
+  <p class="st-quote">"Hey, how was your weekend?"</p>
+  <ul class="st-three">
+    <li>One asks a follow-up about your answer. <strong>He wants to know you.</strong></li>
+    <li>One turns it back to himself, or to how you look. <strong>He wants attention.</strong></li>
+    <li>One replies once and goes quiet. <strong>He just wanted a reply.</strong></li>
+  </ul>
+  <p>The words don't tell you. What he does next does.</p>
+  <p class="st-offer">Before the First Date is where you practice reading these moments, with a man and a woman coaching you, before you invest your heart.</p>
+  <a class="pf-btn st-cta" id="topCta" href="#start">Request a free fit call</a>
+</section>
+
+<main>
+  <section class="pf-wrap pf-cta" id="start">
+    <h2 class="st-formhead">Tell us a little about you.</h2>
+    <form class="pf-form" id="ctaForm" data-clarity-mask="True" novalidate>
+      <input type="hidden" name="Program" value="Before the First Date">
+      <input type="hidden" name="utm_source" id="utm_source">
+      <input type="hidden" name="utm_medium" id="utm_medium">
+      <input type="hidden" name="utm_campaign" id="utm_campaign">
+      <input type="hidden" name="utm_term" id="utm_term">
+      <input type="hidden" name="utm_content" id="utm_content">
+      <input type="hidden" name="Landing page" id="landing_path">
+
+      <div class="pf-field">
+        <label for="fName">First name</label>
+        <input type="text" id="fName" name="First Name" autocomplete="given-name" required>
+      </div>
+
+      <div class="pf-field">
+        <label for="fEmail">Email</label>
+        <input type="email" id="fEmail" name="Email" autocomplete="email" required>
+      </div>
+
+      <div class="pf-field">
+        <label for="fPhone">Phone <span class="pf-opt">(optional, if you'd rather text)</span></label>
+        <input type="tel" id="fPhone" name="Phone" autocomplete="tel">
+      </div>
+
+      <!-- Screening. data-qualify lists the answers that count toward a
+           qualified lead (separated by |). cta-form.js adds "Qualified: Yes"
+           or "No" to the request, and the Pixel fires QualifiedLead on Yes. -->
+      <div class="pf-field">
+        <label for="fGrowth">Have you done therapy, coaching, or personal growth work before?</label>
+        <select id="fGrowth" name="Growth work" required
+                data-qualify="Yes, for a few years or more|Yes, some">
+          <option value="" selected disabled>Choose one</option>
+          <option>Yes, for a few years or more</option>
+          <option>Yes, some</option>
+          <option>Not yet</option>
+        </select>
+      </div>
+
+      <div class="pf-field">
+        <label for="fDating">Are you dating right now?</label>
+        <select id="fDating" name="Dating now" required
+                data-qualify="Yes, on apps|Yes, offline|Not yet, but I'm ready to start">
+          <option value="" selected disabled>Choose one</option>
+          <option>Yes, on apps</option>
+          <option>Yes, offline</option>
+          <option>Not yet, but I'm ready to start</option>
+          <option>Taking a break</option>
+        </select>
+      </div>
+
+      <div class="pf-field">
+        <label for="fInvest">If it's a good fit, are you open to investing in a paid program?</label>
+        <select id="fInvest" name="Open to paid program" required
+                data-qualify="Yes|Maybe, depending on cost">
+          <option value="" selected disabled>Choose one</option>
+          <option>Yes</option>
+          <option>Maybe, depending on cost</option>
+          <option>No, I'm looking for free support</option>
+        </select>
+      </div>
+
+      <div class="pf-field">
+        <label for="fCurious">What made you curious about practicing dating?</label>
+        <textarea id="fCurious" name="What made you curious" required minlength="15"></textarea>
+      </div>
+
+      <div class="pf-trap" aria-hidden="true">
+        <label for="_honey">Leave this blank</label>
+        <input type="text" id="_honey" name="_honey" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAEBPdzRvlBh8W6FV" data-theme="light"></div>
+      <p class="pf-alert" id="ctaTsNote">Please complete the verification check above.</p>
+
+      <button type="submit" class="cta-btn pf-submit">Request a free fit call</button>
+      <p class="pf-formnote">Next, you'll pick a time for your free fit call.</p>
+      <p class="pf-alert" id="ctaError">Something went wrong sending that. You can email <a href="mailto:hello@nicoleandcasey.com">hello@nicoleandcasey.com</a> instead.</p>
+    </form>
+
+    <div class="pf-done" id="ctaSuccess">
+      <h3>Thank you.</h3>
+      <p>Next step: pick a time for your free 30-minute fit call with Nicole and Casey.</p>
+      <!-- href is the plain link, so it still works if the script never runs.
+           cta-form.js rewrites it with name and email once we have them. -->
+      <p class="pf-bookwrap"><a class="pf-btn" id="bookCta" target="_blank" rel="noopener"
+         href="https://cal.com/bridgetohealthylove/30min">Book your fit call</a></p>
+      <p class="pf-formnote">We also sent a confirmation to your email. If you don't see it in a few minutes, check your spam or promotions folder.</p>
+    </div>
+  </section>
+
+  <p class="st-more">Want the full details first? <a href="/before-the-first-date/">See the full program</a></p>
+</main>
+
+<footer class="pf-wrap pf-foot">
+  <p>Before the First Date is coaching and practice. It is not therapy and does not replace it.</p>
+  <p>&copy; 2026 CDWJ LLC &middot; <a href="/">Nicole &amp; Casey</a> &middot; <a href="/privacy">Privacy</a></p>
+</footer>
+
+<script>
+/* First-touch ad source: save utm_ tags from the first visit in this browser,
+   then copy them into the form so each request shows which ad it came from. */
+(function () {
+  var KEY = 'nc_first_touch';
+  var keys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!saved) {
+    var q = new URLSearchParams(location.search), found = {}, any = false;
+    keys.forEach(function (k) { var v = q.get(k); if (v) { found[k] = v.slice(0, 200); any = true; } });
+    if (any) {
+      found.path = location.pathname;
+      saved = found;
+      try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (e) {}
+    }
+  }
+  keys.forEach(function (k) {
+    var el = document.getElementById(k);
+    if (el) el.value = (saved && saved[k]) || (k === 'utm_source' ? 'direct' : '');
+  });
+  var lp = document.getElementById('landing_path');
+  if (lp) lp.value = (saved && saved.path) || location.pathname;
+})();
+
+/* Booking button on the thank-you state.
+
+   Prefills cal.com with what they just typed, so they don't retype it, and
+   counts the click as a Schedule on the Pixel worker.js already injects.
+   The markup carries the plain link, so a failure here still books. */
+(function () {
+  var btn = document.getElementById('bookCta');
+  if (!btn) return;
+  var base = btn.href.split('?')[0];
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el && el.value ? el.value.trim() : '';
+  }
+
+  btn.addEventListener('click', function () {
+    // Read at click time: the form is hidden by then but still holds the
+    // values, and this runs whether the send went through /api/lead or the
+    // FormSubmit fallback.
+    var name = val('fName'), email = val('fEmail');
+    btn.href = (name && email)
+      ? base + '?name=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email)
+      : base;
+
+    // target="_blank" keeps this page alive, so the beacon has time to go.
+    try { fbq('track', 'Schedule', { content_name: 'Before the First Date' }); } catch (e) {}
+  });
+})();
+
+/* Microsoft Clarity events, this page only. Same four events as the main
+   landing page, plus top_cta_click for the button on screen one.
+   cta-form.js is shared and untouched, so success and failure are read from
+   the elements it shows and hides. */
+(function () {
+  if (!window.clarity) return;
+
+  function ev(name) {
+    try { window.clarity('event', name); } catch (e) {}
+  }
+
+  var form = document.getElementById('ctaForm');
+  if (form) {
+    form.addEventListener('focusin', function start() {
+      form.removeEventListener('focusin', start);
+      ev('form_start');
+    });
+  }
+
+  function onShown(id, name) {
+    var el = document.getElementById(id);
+    if (!el || !window.MutationObserver) return;
+    var obs = new MutationObserver(function () {
+      if (el.style.display && el.style.display !== 'none') {
+        obs.disconnect();
+        ev(name);
+      }
+    });
+    obs.observe(el, { attributes: true, attributeFilter: ['style'] });
+  }
+  onShown('ctaSuccess', 'form_submit');
+  onShown('ctaError', 'form_error');
+  onShown('ctaTsNote', 'form_error');
+
+  var top = document.getElementById('topCta');
+  if (top) {
+    top.addEventListener('click', function () { ev('top_cta_click'); });
+  }
+
+  var bookBtn = document.getElementById('bookCta');
+  if (bookBtn) {
+    bookBtn.addEventListener('click', function () { ev('book_click'); });
+  }
+})();
+</script>
+
+<script src="/cta-form.js" defer></script>
+
+</body>
+</html>
