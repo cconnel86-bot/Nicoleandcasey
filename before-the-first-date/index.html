@@ -434,7 +434,7 @@
     <h2 style="font-family:var(--pf-font-h);font-weight:400;font-size:clamp(1.9rem,4.5vw,2.6rem);line-height:1.15;color:var(--pf-heading);margin:0 0 1.25rem">Practice first, with two coaches in your corner.</h2>
     <p>Request a free fit call: a short video call to see if we're a good fit for each other.</p>
 
-    <form class="pf-form" id="ctaForm" novalidate>
+    <form class="pf-form" id="ctaForm" data-clarity-mask="True" novalidate>
       <input type="hidden" name="Program" value="Before the First Date">
       <input type="hidden" name="utm_source" id="utm_source">
       <input type="hidden" name="utm_medium" id="utm_medium">
@@ -657,6 +657,51 @@ document.querySelectorAll('.story-video').forEach(function (box) {
       'allow="autoplay; encrypted-media; fullscreen" allowfullscreen frameborder="0"></iframe>';
   }, { once: true });
 });
+
+/* Microsoft Clarity events, this page only.
+
+   cta-form.js is shared by five other pages and is deliberately not touched
+   here, so success and failure are read from the elements it shows and hides
+   rather than from its internals. Every call is a no-op if Clarity is absent. */
+(function () {
+  if (!window.clarity) return;
+
+  function ev(name) {
+    try { window.clarity('event', name); } catch (e) {}
+  }
+
+  // First time anyone focuses a field. focusin bubbles, so one listener on
+  // the form covers every input, select and textarea inside it.
+  var form = document.getElementById('ctaForm');
+  if (form) {
+    form.addEventListener('focusin', function start() {
+      form.removeEventListener('focusin', start);
+      ev('form_start');
+    });
+  }
+
+  // cta-form.js flips these between display:none and visible. Each reports
+  // once, which is all we need to filter recordings.
+  function onShown(id, name) {
+    var el = document.getElementById(id);
+    if (!el || !window.MutationObserver) return;
+    var obs = new MutationObserver(function () {
+      if (el.style.display && el.style.display !== 'none') {
+        obs.disconnect();
+        ev(name);
+      }
+    });
+    obs.observe(el, { attributes: true, attributeFilter: ['style'] });
+  }
+  onShown('ctaSuccess', 'form_submit');
+  onShown('ctaError', 'form_error');   // the send itself failed
+  onShown('ctaTsNote', 'form_error');  // Turnstile missing or rejected
+
+  var book = document.getElementById('bookCta');
+  if (book) {
+    book.addEventListener('click', function () { ev('book_click'); });
+  }
+})();
 </script>
 <script src="/cta-form.js" defer></script>
 <script src="/nav.js?v=5" defer></script>

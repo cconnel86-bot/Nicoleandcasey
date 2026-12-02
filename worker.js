@@ -1,5 +1,5 @@
 // Serves the static site, handles lead form submissions, and injects one
-// Meta Pixel into every HTML page.
+// Meta Pixel and Microsoft Clarity into every HTML page.
 //
 // Default pixel: "Conversion Pixel", owned by the Aligned and Thriving business portfolio.
 // NWS pages get their own pixel, owned by the Neurodiverse Wellness Systems portfolio,
@@ -9,6 +9,10 @@ const PIXEL_BY_PREFIX = [
   { prefix: "/neurodiverse-wellness", id: "4431977637052983" }, // NWS Pixel
 ];
 const SKIP_PREFIXES = ["/admin"];
+
+// Microsoft Clarity: session recordings and heatmaps. Injected site-wide from
+// here for the same reason the Pixel is, so no page carries its own copy.
+const CLARITY_ID = "zmk8gzto3a";
 
 // Never served to the public, whatever is sitting in the assets directory.
 const PRIVATE_PREFIXES = ["/admin"];
@@ -412,6 +416,18 @@ src="https://www.facebook.com/tr?id=${id}&ev=PageView&noscript=1"/></noscript>
 `;
 }
 
+function claritySnippet(id) {
+  return `
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "${id}");
+</script>
+`;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
@@ -438,12 +454,19 @@ export default {
 
     const match = PIXEL_BY_PREFIX.find((m) => path.startsWith(m.prefix));
     const PIXEL_ID = match ? match.id : DEFAULT_PIXEL_ID;
-    if (!/^\d+$/.test(PIXEL_ID)) return response;
+
+    // Each tag is guarded on its own id, so a bad value for one never stops
+    // the other from loading. Both ids are valid today, so this changes
+    // nothing about what is served right now.
+    const pixelOk = /^\d+$/.test(PIXEL_ID);
+    const clarityOk = /^[a-z0-9]+$/.test(CLARITY_ID);
+    if (!pixelOk && !clarityOk) return response;
 
     return new HTMLRewriter()
       .on("head", {
         element(el) {
-          el.append(pixelSnippet(PIXEL_ID), { html: true });
+          if (clarityOk) el.append(claritySnippet(CLARITY_ID), { html: true });
+          if (pixelOk) el.append(pixelSnippet(PIXEL_ID), { html: true });
         },
       })
       .transform(response);
