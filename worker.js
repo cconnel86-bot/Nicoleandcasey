@@ -39,9 +39,9 @@ const NOTIFY_TO = ["cconnel86@gmail.com", "nicole.tiffany.cruz@gmail.com"];
 // Reply-To carries the submitter so replying from Gmail reaches them.
 const NOTIFY_FROM = "forms@nicoleandcasey.com";
 
-// Where people pick a time for the fit call. The page prefills name and
-// email onto it; the email sends the plain link, since a link in an inbox
-// may be forwarded or opened by someone else.
+// Where people pick a time for the fit call. Both the thank-you page and
+// the confirmation email append name and email to it, so whoever clicks
+// lands on Cal.com with those fields already filled in.
 const BOOKING_URL = "https://cal.com/bridgetohealthylove/30min";
 
 const CONFIRM_FROM = "Nicole & Casey <hello@nicoleandcasey.com>";
