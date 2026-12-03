@@ -118,7 +118,17 @@ const HIDDEN_FIELDS = new Set([
   "_subject",
   "_template",
   "cf-turnstile-response",
+  // Stamped by the Pixel wrapper for the Conversions API, not by a human.
+  "_eventId",
+  "_hookVariant",
 ]);
+
+// NWS pages are counted on their own pixel. One place decides, so the
+// browser tag and the server event can never disagree about which one.
+function pixelForPath(path) {
+  const match = PIXEL_BY_PREFIX.find((m) => path.startsWith(m.prefix));
+  return match ? match.id : DEFAULT_PIXEL_ID;
+}
 
 function esc(s) {
   return String(s)
@@ -273,6 +283,110 @@ async function sendConfirmation(env, toEmail, firstName, program) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Meta Conversions API
+// ---------------------------------------------------------------------------
+
+// The browser Lead is the easy one to lose. An in-app browser, a content
+// blocker, or a phone with tracking switched off for Facebook can all drop
+// it before it reaches Meta, and 92% of the ad traffic arrives in an in-app
+// browser. This sends a second copy from the edge, where nothing on the
+// visitor's device can block it.
+//
+// Meta merges the two when event_name and event_id match, so a lead is never
+// counted twice. The Pixel wrapper stamps the id onto the request; when the
+// Pixel never ran, there is no id and no browser event, so the server copy
+// stands alone, which is the whole point.
+//
+// Dormant until META_CAPI_TOKEN is set as a Worker secret. Until then
+// sendCapiLead returns on its first line and nothing is sent.
+const META_API_VERSION = "v26.0";
+
+// Ids we accept from the browser. Anything else is replaced or dropped,
+// because this ends up in a request to Meta and the page is reachable by
+// anyone.
+const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const SAFE_VARIANT = /^[A-Za-z0-9_-]{1,32}$/;
+
+async function sha256Hex(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// Meta's normalisation: trim, lower case, strip what is not a letter.
+function normName(v) {
+  return String(v || "").trim().toLowerCase().replace(/[^a-z\u00C0-\u024F]/g, "");
+}
+
+// Digits with a country code, or nothing. A number we cannot place is worse
+// than no number: it matches the wrong person or nobody.
+function normPhone(v) {
+  const d = String(v || "").replace(/\D/g, "");
+  if (d.length === 10) return "1" + d;
+  if (d.length === 11 && d[0] === "1") return d;
+  return "";
+}
+
+function readCookie(header, name) {
+  const m = String(header || "").match(
+    new RegExp("(?:^|;\\s*)" + name + "=([^;]*)")
+  );
+  return m ? decodeURIComponent(m[1]) : "";
+}
+
+async function sendCapiLead(env, info) {
+  if (!env.META_CAPI_TOKEN) return;
+
+  const user_data = {};
+  if (info.ip) user_data.client_ip_address = info.ip;
+  if (info.ua) user_data.client_user_agent = info.ua;
+
+  // Everything that identifies a person is hashed here and leaves as a
+  // digest. The raw email and phone never go to Meta.
+  if (info.email) user_data.em = [await sha256Hex(info.email.trim().toLowerCase())];
+  const fn = normName(info.firstName);
+  if (fn) user_data.fn = [await sha256Hex(fn)];
+  const ph = normPhone(info.phone);
+  if (ph) user_data.ph = [await sha256Hex(ph)];
+
+  // The two cookies Meta's own tag sets. They are the strongest match signal
+  // there is, and the form posts same origin, so they arrive with it.
+  if (info.fbp) user_data.fbp = info.fbp;
+  if (info.fbc) user_data.fbc = info.fbc;
+
+  const custom_data = { content_name: info.program, content_category: info.path };
+  if (info.hookVariant) custom_data.hook_variant = info.hookVariant;
+
+  const event = {
+    event_name: "Lead",
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: info.eventId,
+    action_source: "website",
+    user_data,
+    custom_data,
+  };
+  if (info.sourceUrl) event.event_source_url = info.sourceUrl;
+
+  const payload = { data: [event], access_token: env.META_CAPI_TOKEN };
+  // Set this secret temporarily to watch events land in the Test Events tab.
+  if (env.META_TEST_EVENT_CODE) payload.test_event_code = env.META_TEST_EVENT_CODE;
+
+  const res = await fetch(
+    `https://graph.facebook.com/${META_API_VERSION}/${info.pixelId}/events`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  if (!res.ok) {
+    console.log("capi failed", res.status, await res.text().catch(() => ""));
+  }
+}
+
 async function handleLead(request, env, ctx) {
   const origin = request.headers.get("Origin") || "";
   const allowed = ALLOWED_ORIGINS.includes(origin);
@@ -382,6 +496,42 @@ async function handleLead(request, env, ctx) {
     )
   );
 
+  // Server copy of the Lead. The Referer is the page that submitted, which
+  // is what decides the pixel and what Meta records as the source URL.
+  // Booking pages fire Schedule in the browser, not Lead, so they are left
+  // out rather than counted as something they are not.
+  const ref = request.headers.get("Referer") || "";
+  let refPath = "";
+  try {
+    refPath = new URL(ref).pathname.replace(/\/+$/, "") || "/";
+  } catch (err) {
+    refPath = "";
+  }
+  if (!BOOKING_PATHS.includes(refPath)) {
+    const cookies = request.headers.get("Cookie") || "";
+    const stamped = clean(body._eventId);
+    const variant = clean(body._hookVariant);
+    ctx.waitUntil(
+      sendCapiLead(env, {
+        pixelId: pixelForPath(refPath || "/"),
+        // Their id when the Pixel ran, so Meta merges the pair. Ours when it
+        // did not, so the event still has one.
+        eventId: SAFE_ID.test(stamped) ? stamped : crypto.randomUUID(),
+        email,
+        firstName,
+        phone: data.Phone || "",
+        program,
+        path: refPath || "/",
+        sourceUrl: ref,
+        hookVariant: SAFE_VARIANT.test(variant) ? variant : "",
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        ua: request.headers.get("User-Agent") || "",
+        fbp: readCookie(cookies, "_fbp"),
+        fbc: readCookie(cookies, "_fbc"),
+      }).catch((err) => console.log("capi threw", err && err.message))
+    );
+  }
+
   return jsonResponse(200, { ok: true }, origin);
 }
 
@@ -414,22 +564,51 @@ fbq('track', 'PageView');
   // runs after /api/lead has already succeeded. The form hides on success,
   // so there is no second legitimate submission on these pages.
   var fired = false;
+
+  // One id shared by the browser Lead and the server copy of it, so Meta
+  // merges them instead of counting two. Older in-app browsers have no
+  // randomUUID, hence the fallback.
+  function newEventId() {
+    try {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    } catch (e) {}
+    return 'e' + Date.now() + '-' + Math.random().toString(16).slice(2, 10);
+  }
+
   var origFetch = window.fetch;
   if (origFetch) {
     window.fetch = function (input, init) {
       var url = typeof input === 'string' ? input : (input && input.url) || '';
-      var p = origFetch.apply(this, arguments);
 
       var isApi = url.indexOf('/api/lead') !== -1;
       var isFormSubmit = url.indexOf('formsubmit.co/ajax/') !== -1;
-      if (!isApi && !isFormSubmit) return p;
+      if (!isApi && !isFormSubmit) return origFetch.apply(this, arguments);
 
-      var program = '', qualified = false;
+      var program = '', qualified = false, eventId = '';
       try {
         var sent = JSON.parse(init && init.body || '{}');
         program = sent.Program || '';
         qualified = sent.Qualified === 'Yes';
-      } catch (e) {}
+
+        // Stamp the request on its way out. Booking pages send Schedule,
+        // which has no server copy, so they are left untouched. If anything
+        // here throws, init is still the caller's own object and the
+        // submission goes out exactly as it would have.
+        if (isApi && !isBooking && init && typeof init.body === 'string') {
+          var id = newEventId();
+          sent._eventId = id;
+          if (window.__hookVariant) sent._hookVariant = window.__hookVariant;
+          var patched = {};
+          for (var k in init) {
+            if (Object.prototype.hasOwnProperty.call(init, k)) patched[k] = init[k];
+          }
+          patched.body = JSON.stringify(sent);
+          init = patched;
+          eventId = id;
+        }
+      } catch (e) { eventId = ''; }
+
+      var p = origFetch.call(this, input, init);
 
       p.then(function (res) {
         if (!res || !res.ok || fired) return;
@@ -437,7 +616,11 @@ fbq('track', 'PageView');
         var params = { content_name: program || path, content_category: path };
         // only /start sets this, so every other page is unaffected
         try { if (window.__hookVariant) params.hook_variant = window.__hookVariant; } catch (e) {}
-        try { fbq('track', isBooking ? 'Schedule' : 'Lead', params); } catch (e) {}
+        try {
+          // eventID is what Meta dedupes the server copy against.
+          if (eventId) fbq('track', 'Lead', params, { eventID: eventId });
+          else fbq('track', isBooking ? 'Schedule' : 'Lead', params);
+        } catch (e) {}
         // Lookalike seed: only screened-in requests. Lead still fires for all.
         if (qualified) {
           try { fbq('trackCustom', 'QualifiedLead', params); } catch (e) {}
@@ -507,8 +690,7 @@ export default {
     if (!type.includes("text/html")) return response;
     if (SKIP_PREFIXES.some((p) => path.startsWith(p))) return response;
 
-    const match = PIXEL_BY_PREFIX.find((m) => path.startsWith(m.prefix));
-    const PIXEL_ID = match ? match.id : DEFAULT_PIXEL_ID;
+    const PIXEL_ID = pixelForPath(path);
 
     // Each tag is guarded on its own id, so a bad value for one never stops
     // the other from loading. Both ids are valid today, so this changes
