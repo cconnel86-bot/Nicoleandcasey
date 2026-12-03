@@ -21,6 +21,43 @@ const PRIVATE_PREFIXES = ["/admin"];
 const BOOKING_PATHS = ["/book", "/coregulation/book"];
 
 // ---------------------------------------------------------------------------
+// Canonical URL shape
+// ---------------------------------------------------------------------------
+
+// One URL per page, with the trailing slash, because that is the only shape
+// the asset handler serves a 200 for. It already sends the no-slash path to
+// the slash version, but with a 307, which Google treats as temporary and
+// will not consolidate. These answer with a 301 before the assets are ever
+// reached, so the permanent signal is the one crawlers see.
+
+// Dead paths that show up in Search Console, sent to a real page in one hop
+// rather than to their own slash version and then to a 404. Keys are written
+// without the trailing slash; both shapes match.
+const MOVED = new Map([
+  ["/retreat", "/bridge-to-healthy-love/"],
+  ["/before-the-first-", "/before-the-first-date/"],
+]);
+
+function canonicalPath(url) {
+  const path = url.pathname;
+
+  const bare = path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
+  const moved = MOVED.get(bare);
+  if (moved) return moved + url.search;
+
+  if (path === "/" || path.endsWith("/")) return null;
+
+  // A last segment with a dot is a file (/theme.css, /sitemap.xml, an image),
+  // and a file must never be sent to a directory.
+  const last = path.slice(path.lastIndexOf("/") + 1);
+  if (last.includes(".")) return null;
+
+  // Query strings carry utm_content, which the ad landing page reads to pick
+  // its hook, so they ride along.
+  return path + "/" + url.search;
+}
+
+// ---------------------------------------------------------------------------
 // Lead intake
 // ---------------------------------------------------------------------------
 
@@ -443,7 +480,8 @@ function claritySnippet(id) {
 
 export default {
   async fetch(request, env, ctx) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
 
     // Runs before the static assets: run_worker_first is on, so this route
     // is ours and never falls through to a 404 from ASSETS.
@@ -458,6 +496,10 @@ export default {
         headers: { "content-type": "text/plain; charset=utf-8" },
       });
     }
+
+    // After /api/lead and /admin, so neither is ever redirected.
+    const to = canonicalPath(url);
+    if (to) return Response.redirect(new URL(to, url).toString(), 301);
 
     const response = await env.ASSETS.fetch(request);
 
