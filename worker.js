@@ -167,12 +167,20 @@ function notifyBodies(program, rows) {
   return { text, html };
 }
 
-function confirmBodies(firstName, program) {
+function confirmBodies(firstName, program, toEmail) {
   const hi = firstName ? `Hi ${firstName},` : "Hi,";
+
+  // Same prefill the thank-you button builds, so Cal.com fills in the name
+  // and email either way. Falls back to the bare link if we are missing one,
+  // which is what the button does too.
+  const bookUrl =
+    firstName && toEmail
+      ? `${BOOKING_URL}?name=${encodeURIComponent(firstName)}&email=${encodeURIComponent(toEmail)}`
+      : BOOKING_URL;
   const text =
     `${hi}\n\n` +
     `Thanks for reaching out about ${program}. We got your request.\n\n` +
-    `If you haven't already, book your free fit call here:\n${BOOKING_URL}\n\n` +
+    `If you haven't already, book your free fit call here:\n${bookUrl}\n\n` +
     `If none of the times work, or you have a question first, just reply to this email.\n\n` +
     `The fit call is a short video call to see if we're a good fit for each other.\n\n` +
     `Nicole and Casey\n` +
@@ -187,10 +195,13 @@ function confirmBodies(firstName, program) {
     `<p style="${p}">If you haven't already, book your free fit call here:</p>` +
     // Inline styles only, and a visible URL underneath: plenty of clients
     // strip backgrounds or block the button, and the link still has to work.
-    `<p style="margin:0 0 8px"><a href="${BOOKING_URL}" style="display:inline-block;background:#A8654F;color:#ffffff;` +
+    `<p style="margin:0 0 8px"><a href="${esc(bookUrl)}" style="display:inline-block;background:#A8654F;color:#ffffff;` +
     `font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;` +
     `text-decoration:none;padding:14px 28px">Book your fit call</a></p>` +
-    `<p style="margin:0 0 16px;font-size:13px;color:#6b625b">${BOOKING_URL}</p>` +
+    // Short display text, prefilled href: the long query string reads as
+    // noise, and anyone who clicks it still gets their details filled in.
+    `<p style="margin:0 0 16px;font-size:13px"><a href="${esc(bookUrl)}" ` +
+    `style="color:#6b625b">cal.com/bridgetohealthylove/30min</a></p>` +
     `<p style="${p}">If none of the times work, or you have a question first, just reply to this email.</p>` +
     `<p style="${p}">The fit call is a short video call to see if we're a good fit for each other.</p>` +
     `<p style="${p}">Nicole and Casey<br>nicoleandcasey.com</p>` +
@@ -202,7 +213,7 @@ function confirmBodies(firstName, program) {
 
 async function sendConfirmation(env, toEmail, firstName, program) {
   if (!env.RESEND_API_KEY) return;
-  const { text, html } = confirmBodies(firstName, program);
+  const { text, html } = confirmBodies(firstName, program, toEmail);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
