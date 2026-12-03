@@ -181,8 +181,8 @@ body.pf{
     color:var(--pf-heading); margin:0 0 1rem;
   }
   /* ---------- testimonial ----------
-     Sits below the hero button, so it cannot move it. Deliberately outside
-     the sticky button logic, which watches only #topCta and #start. */
+     Sits under the video review. Deliberately outside the sticky button
+     logic, which watches only #topCta and #start. */
   .st-quote-block{ margin:.7rem 0 0; text-align:center; }
   .st-quote-block blockquote{
     margin:0 0 .2rem; font-style:italic;
@@ -192,6 +192,66 @@ body.pf{
     font-size:.72rem; letter-spacing:.02em; color:var(--pf-muted);
   }
   .st-more{ max-width:34rem; margin:1.4rem auto 0; padding:0 1rem; text-align:center; }
+
+  /* ---------- below screen one ----------
+     The lesson, how it works, the video, the call and the questions. One
+     column on the same 34rem measure as the hero, so the whole page reads
+     as a single line down the screen. Spacing is a little looser than the
+     hero, which is compressed to fit one screen. */
+  .st-body{ max-width:34rem; margin:0 auto; padding:0 1rem; }
+  .st-sec{ margin:1.5rem 0 0; }
+  .st-body h2{
+    font-family:var(--pf-font-h); font-weight:500;
+    font-size:clamp(1.05rem,4.2vw,1.3rem); line-height:1.15;
+    color:var(--pf-heading); margin:0 0 .45rem;
+  }
+  .st-body p{ margin:0; font-size:.9rem; line-height:1.45; }
+  .st-steps{ counter-reset:st; list-style:none; margin:0; padding:0; }
+  .st-steps li{
+    counter-increment:st; position:relative; padding-left:1.6rem;
+    margin:0 0 .5rem; font-size:.9rem; line-height:1.45;
+  }
+  .st-steps li:last-child{ margin-bottom:0; }
+  .st-steps li::before{
+    content:counter(st); position:absolute; left:0; top:0;
+    font-family:var(--pf-font-h); font-weight:600; font-size:.98rem;
+    color:var(--pf-accent);
+  }
+  .st-qa h3{
+    font-family:var(--pf-font-b); font-weight:500; font-size:.88rem;
+    line-height:1.3; color:var(--pf-heading); margin:.8rem 0 .15rem;
+  }
+  .st-qa h3:first-of-type{ margin-top:0; }
+  /* Video review. base.css is not loaded on this page, so the handful of
+     rules the click-to-play thumbnail needs are copied here, the same way
+     /before-the-first-date does it. */
+  .story-video{
+    position:relative; margin:0; width:100%;
+    aspect-ratio:16/9; background:#14110f; overflow:hidden;
+  }
+  .story-video iframe, .story-video img{
+    position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover;
+  }
+  .story-video-play{
+    position:absolute; inset:0; width:100%; height:100%;
+    padding:0; border:0; background:none; cursor:pointer;
+  }
+  .story-video-btn{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:3.4rem; height:3.4rem; border-radius:50%; background:rgba(255,255,255,.88);
+  }
+  .story-video-btn::after{
+    content:""; position:absolute; top:50%; left:56%; transform:translate(-50%,-50%);
+    border-style:solid; border-width:.55rem 0 .55rem .9rem;
+    border-color:transparent transparent transparent #14110f;
+  }
+  .story-video-play:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; }
+  /* The main button now sits after the content it is asking them to act on,
+     so it needs more air above it than it did in the hero. */
+  .pf .st-body a.pf-btn.st-cta{ margin-top:1.7rem; }
+  .pf .st-ask{
+    margin:.65rem 0 0; text-align:center; font-size:.82rem; color:var(--pf-muted);
+  }
 </style>
 </head>
 <body class="pf">
@@ -218,11 +278,6 @@ body.pf{
   </ul>
   <p class="st-turn">The words don't tell you. What he does next does.</p>
   <p class="st-offer">Before the First Date is where you practice reading these moments, with a man and a woman coaching you, before you invest your heart.</p>
-  <a class="pf-btn st-cta" id="topCta" href="#start">Request a free fit call</a>
-  <figure class="st-quote-block">
-    <blockquote>“I never felt dropped by him even for a second.”</blockquote>
-    <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
-  </figure>
 </section>
 
 <script>
@@ -250,7 +305,8 @@ body.pf{
               "\"I'm not looking for anything serious.\"",
               "One means not yet.",
               "One means not with you."
-          ]
+          ],
+          "lesson": "Watch whether he makes plans past this weekend, whether he asks about your life or only your availability, and what he does when you say what you want."
       },
       {
           "key": "2 min",
@@ -261,7 +317,8 @@ body.pf{
               "A slow one doesn't mean he isn't.",
               "Neither one tells you what you think it does."
           ],
-          "turn": "The timing doesn't tell you. What he does next does."
+          "turn": "The timing doesn't tell you. What he does next does.",
+          "lesson": "Look past the timing. Notice whether his replies show he actually read yours, whether he moves toward a real plan, and whether his pace stays steady once he knows you're interested."
       },
       {
           "key": "easy to talk",
@@ -271,7 +328,8 @@ body.pf{
               "From one man, it's genuine.",
               "From another, it's the opening line.",
               "You can learn to hear the difference."
-          ]
+          ],
+          "lesson": "Notice whether the compliment comes with real curiosity about you, whether he respects a slower pace, and whether what he says matches what he does a week later."
       },
       {
           "key": "practice",
@@ -282,7 +340,9 @@ body.pf{
               "Talk through what you noticed.",
               "Then meet the real one."
           ],
-          "turn": "Insight got you here. Practice gets you the rest of the way."
+          "turn": "Insight got you here. Practice gets you the rest of the way.",
+          "lessonHeading": "What practice changes",
+          "lesson": "You notice your old pattern while it's happening, you try a different response while it's safe, and you carry that into the real conversation."
       }
   ];
 
@@ -324,6 +384,14 @@ body.pf{
         var turn = document.querySelector('.st-turn');
         if (turn) turn.textContent = hit.turn;
       }
+
+      // The lesson lives below this script, so it is not in the DOM yet.
+      // Hand the copy to the small script that sits right after it. Set
+      // inside this guard on purpose: hero and lesson move together, or
+      // neither moves.
+      if (hit.lesson) {
+        window.__hookLesson = { text: hit.lesson, heading: hit.lessonHeading || '' };
+      }
     }
   }
 
@@ -332,6 +400,73 @@ body.pf{
 </script>
 
 <main>
+  <div class="st-body">
+
+    <!-- The lesson. B and default are written here, so the page is complete
+         with JavaScript off; the other four variants swap both the heading
+         and the paragraph through textContent. -->
+    <section class="st-sec">
+      <h2 class="st-lesson-h">How to tell the difference</h2>
+      <p class="st-lesson-p">Notice whether his next message builds on what you said, whether the conversation keeps circling back to him, and whether he follows up without you carrying it.</p>
+    </section>
+    <script>
+    /* Applies the variant lesson set by the matcher above. Placed here rather
+       than up there because it runs during parsing, the moment this section
+       exists and before first paint, so B's copy never flashes. textContent
+       only, same as the hero. */
+    (function () {
+      var L = window.__hookLesson;
+      if (!L) return;
+      var p = document.querySelector('.st-lesson-p');
+      if (p) p.textContent = L.text;
+      if (L.heading) {
+        var h = document.querySelector('.st-lesson-h');
+        if (h) h.textContent = L.heading;
+      }
+    })();
+    </script>
+
+    <section class="st-sec">
+      <h2>How it works</h2>
+      <ol class="st-steps">
+        <li>A free 30-minute video call with both of us, to see if it's a fit.</li>
+        <li>One month, fully virtual. Casey plays the match over text and video, and Nicole coaches you through what you notice.</li>
+        <li>You leave able to read early messages and choose who gets your time.</li>
+      </ol>
+    </section>
+
+    <section class="st-sec">
+      <div class="story-video" data-yt="21RdDgunwHM">
+        <button class="story-video-play" type="button" aria-label="Play Maya Kova's review">
+          <img src="https://img.youtube.com/vi/21RdDgunwHM/maxresdefault.jpg" alt=""
+               loading="lazy" decoding="async"
+               onerror="this.onerror=null;this.src='https://img.youtube.com/vi/21RdDgunwHM/hqdefault.jpg';">
+          <span class="story-video-btn" aria-hidden="true"></span>
+        </button>
+      </div>
+      <figure class="st-quote-block">
+        <blockquote>“I never felt dropped by him even for a second.”</blockquote>
+        <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
+      </figure>
+    </section>
+
+    <section class="st-sec">
+      <h2>What happens on the call</h2>
+      <p>It's 30 minutes on video with both of us. We'll ask what dating has been like, what you want, and what you've already tried. By the end, we'll tell you honestly whether we think we can help.</p>
+    </section>
+
+    <section class="st-sec st-qa">
+      <h3>Is it fully virtual?</h3>
+      <p>Yes. Everything happens over video and messaging, so you can join from anywhere.</p>
+      <h3>How do I start?</h3>
+      <p>Tap the button below, tell us a little about you, and pick a time for your free fit call.</p>
+    </section>
+
+    <a class="pf-btn st-cta" id="topCta" href="#start">Request a free fit call</a>
+    <p class="st-ask">Have a question first? <a id="askLink" href="mailto:hello@nicoleandcasey.com">Ask us</a></p>
+
+  </div>
+
   <section class="pf-wrap pf-cta" id="start">
     <h2 class="st-formhead">Tell us a little about you.</h2>
     <form class="pf-form" id="ctaForm" data-clarity-mask="True" novalidate>
@@ -490,6 +625,18 @@ body.pf{
   });
 })();
 
+/* Video review: click-to-play. Nothing from YouTube loads until they tap,
+   so the thumbnail costs one image instead of the whole player. data-yt is
+   a literal in the markup above, never anything from the URL. */
+document.querySelectorAll('.story-video').forEach(function (box) {
+  box.addEventListener('click', function () {
+    try { if (window.clarity) window.clarity('event', 'video_play'); } catch (e) {}
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + box.dataset.yt +
+      '?autoplay=1&rel=0&playsinline=1" title="Client review" ' +
+      'allow="autoplay; encrypted-media; fullscreen" allowfullscreen frameborder="0"></iframe>';
+  }, { once: true });
+});
+
 /* Microsoft Clarity events, this page only. Same four events as the main
    landing page, plus top_cta_click for the button on screen one.
    cta-form.js is shared and untouched, so success and failure are read from
@@ -537,6 +684,14 @@ body.pf{
   var bookBtn = document.getElementById('bookCta');
   if (bookBtn) {
     bookBtn.addEventListener('click', function () { ev('book_click'); });
+  }
+
+  // The mailto under the main button. The Pixel worker.js injects already
+  // counts any mailto click as a Meta Contact event, so this is the Clarity
+  // half of the same signal.
+  var ask = document.getElementById('askLink');
+  if (ask) {
+    ask.addEventListener('click', function () { ev('question_click'); });
   }
 })();
 </script>
