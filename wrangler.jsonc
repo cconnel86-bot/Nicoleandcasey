@@ -24,10 +24,27 @@
         "nicole.tiffany.cruz@gmail.com"
       ]
     }
-  ]
+  ],
 
-  // Secrets this Worker needs (set them with `wrangler secret put`, never
-  // in this file, which is public in the repo):
-  //   TURNSTILE_SECRET   secret key for sitekey 0x4AAAAAAEBPdzRvlBh8W6FV
-  //   RESEND_API_KEY     Resend key with sending access only
+  // Kept here rather than toggled in the dashboard. Every deploy from git
+  // applies this file, and anything the file does not mention goes back to
+  // its default, so a toggle set in the dashboard is switched off again by
+  // the next push.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+
+  // Secrets this Worker needs (set them with `wrangler secret put` or as
+  // type Secret in the dashboard, never in this file, which is public in
+  // the repo):
+  //   TURNSTILE_SECRET       secret key for sitekey 0x4AAAAAAEBPdzRvlBh8W6FV
+  //   RESEND_API_KEY         Resend key with sending access only
+  //   META_CAPI_TOKEN        Conversions API token for pixel 441908771967847
+  //   META_TEST_EVENT_CODE   optional, only while testing; routes server
+  //                          events to the Test events tab instead of live
+  //                          data, so delete it when the test is done
+  //
+  // All four must be Secrets. A plaintext Variable added in the dashboard
+  // is wiped by the next deploy from this file, silently.
 }
