@@ -630,23 +630,54 @@ body.pf{
    a literal in the markup above, never anything from the URL. */
 document.querySelectorAll('.story-video').forEach(function (box) {
   box.addEventListener('click', function () {
-    try { if (window.clarity) window.clarity('event', 'video_play'); } catch (e) {}
+    ncEvent('video_play');
     box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + box.dataset.yt +
       '?autoplay=1&rel=0&playsinline=1" title="Client review" ' +
       'allow="autoplay; encrypted-media; fullscreen" allowfullscreen frameborder="0"></iframe>';
   }, { once: true });
 });
 
+/* One place every behavioural event on this page goes through.
+
+   Clarity gets all of them. A few are also mirrored to the Meta Pixel as
+   custom events, so the same behaviour is visible in Ads Manager and can be
+   used to build audiences, each carrying the hook variant that brought the
+   visitor here.
+
+   Declared in the script, not inside an IIFE, because the video player above
+   calls it too. */
+function ncEvent(name) {
+  try { if (window.clarity) window.clarity('event', name); } catch (e) {}
+
+  var mapped = ncEvent.MIRROR[name];
+  if (!mapped || ncEvent.sent[mapped]) return;
+  // Once per page load per Meta event. Both buttons map to CTAClick on
+  // purpose: tapping either one is the same decision, counted once.
+  ncEvent.sent[mapped] = true;
+  try {
+    var params = {};
+    if (window.__hookVariant) params.hook_variant = window.__hookVariant;
+    fbq('trackCustom', mapped, params);
+  } catch (e) {}
+}
+ncEvent.MIRROR = {
+  top_cta_click: 'CTAClick',
+  sticky_cta_click: 'CTAClick',
+  video_play: 'VideoPlay',
+  form_start: 'FormStart',
+  question_click: 'AskUs'
+};
+ncEvent.sent = {};
+
 /* Microsoft Clarity events, this page only. Same four events as the main
    landing page, plus top_cta_click for the button on screen one.
    cta-form.js is shared and untouched, so success and failure are read from
-   the elements it shows and hides. */
-(function () {
-  if (!window.clarity) return;
+   the elements it shows and hides.
 
-  function ev(name) {
-    try { window.clarity('event', name); } catch (e) {}
-  }
+   No longer returns early when Clarity is absent: the Meta mirror has to
+   keep working for a visitor whose blocker stops Clarity but not the Pixel. */
+(function () {
+  var ev = ncEvent;
 
   var form = document.getElementById('ctaForm');
   if (form) {

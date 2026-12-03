@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+/* Runs before anything else on the page, and before the Pixel and Clarity
+   that worker.js appends to the end of this head.
+
+   Cal.com forwards the booking to this URL as query parameters, and with
+   its "Forward parameters" setting on those include the attendee's email,
+   phone and name. A PageView carries the URL it fired on, so leaving them
+   there would hand that to Meta and record it in Clarity's session URLs.
+   Stripping them here, first, means both tags only ever see a clean path.
+
+   The booking id is kept as a key to stop a refresh counting the same
+   booking twice. It has to outlive the strip, because a reload of the
+   cleaned URL no longer carries it, so it is remembered for the session.
+   It stays in this browser and is never sent anywhere. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var uid = q.get('uid') || '';
+    if (uid) {
+      try { sessionStorage.setItem('nc_last_booking', uid); } catch (e) {}
+    }
+    window.__bookingKey = uid;
+    if (location.search) {
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch (e) {}
+})();
+</script>
+
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nicoleandcasey.com/before-the-first-date/booked/">
+<title>You're booked | Nicole &amp; Casey</title>
+<meta name="description" content="Your fit call is booked. The details are in your email.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/base.css">
+<style>
+  .bk-wrap{ max-width:34rem; margin:0 auto; padding:4rem 1rem 3rem; text-align:center; }
+  .bk-mark{
+    width:3.4rem; height:3.4rem; margin:0 auto 1.4rem; border-radius:50%;
+    background:var(--pf-accent,#A8654F); position:relative;
+  }
+  .bk-mark::after{
+    content:""; position:absolute; top:46%; left:50%;
+    width:1rem; height:.55rem; transform:translate(-50%,-50%) rotate(-45deg);
+    border-left:2px solid #fff; border-bottom:2px solid #fff;
+  }
+  .bk-wrap h1{ margin:0 0 .6rem; }
+  .bk-wrap p{ margin:0 0 1rem; }
+  .bk-note{ font-size:.9rem; color:var(--pf-muted,#6b625b); }
+</style>
+</head>
+<body>
+  <div class="bk-wrap">
+    <div class="bk-mark" aria-hidden="true"></div>
+    <h1 class="page-title">You're booked. We'll see you on the call.</h1>
+    <p>Check your email for the date, the time and the video link. It should
+       be there now.</p>
+    <p class="bk-note">Nothing to prepare. Come as you are, and bring whatever
+       you have been wondering about.</p>
+    <p class="bk-note">Need to change it? Use the reschedule link in that same
+       email, or reply to
+       <a href="mailto:hello@nicoleandcasey.com">hello@nicoleandcasey.com</a>.</p>
+    <p style="margin-top:2.2rem"><a href="/">&larr; Nicole &amp; Casey</a></p>
+  </div>
+
+<script>
+/* Counts the booking as a Schedule on the Pixel worker.js injects.
+
+   hook_variant comes from the first-touch tags this browser saved on the
+   landing page, matched with the same keys that page uses, so a booking can
+   be traced back to the ad that started it. No first touch, no parameter:
+   an empty value would read as a real variant in Ads Manager. */
+(function () {
+  var KEYS = [
+    ['three texts', 'B'],
+    ['not serious', 'D'],
+    ['2 min', 'E'],
+    ['easy to talk', 'F'],
+    ['practice', 'A']
+  ];
+
+  function variant() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('nc_first_touch') || 'null'); } catch (e) {}
+    if (!saved || !saved.utm_content) return '';
+    var uc = String(saved.utm_content).toLowerCase();
+    for (var i = 0; i < KEYS.length; i++) {
+      if (uc.indexOf(KEYS[i][0]) !== -1) return KEYS[i][1];
+    }
+    return 'default';
+  }
+
+  // A refresh re-runs this script, so the booking id guards against counting
+  // one booking twice. Read back from the session when the reload no longer
+  // has it in the URL. Keyed by booking rather than by session, so someone
+  // who genuinely books a second time is still counted.
+  var uid = window.__bookingKey;
+  if (!uid) {
+    try { uid = sessionStorage.getItem('nc_last_booking') || ''; } catch (e) {}
+  }
+  var key = 'nc_booked_' + (uid || 'nouid');
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch (e) {}
+
+  var params = {};
+  var v = variant();
+  if (v) params.hook_variant = v;
+  try { fbq('track', 'Schedule', params); } catch (e) {}
+  try { if (window.clarity) window.clarity('event', 'booking_confirmed'); } catch (e) {}
+})();
+</script>
+</body>
+</html>
