@@ -252,6 +252,15 @@ body.pf{
   .pf .st-ask{
     margin:.65rem 0 0; text-align:center; font-size:.82rem; color:var(--pf-muted);
   }
+
+  /* Cal.com's inline embed. It measures its own content and sets the iframe
+     height itself, so this only reserves room before that happens and keeps
+     it inside the column on a narrow phone. */
+  .cal-embed{
+    width:100%; margin:.8rem 0 .2rem;
+    min-height:28rem; overflow:hidden;
+  }
+  .cal-embed iframe{ width:100% !important; border:0; }
 </style>
 </head>
 <body class="pf">
@@ -551,10 +560,13 @@ body.pf{
     <div class="pf-done" id="ctaSuccess">
       <h3>Thank you.</h3>
       <p>Next step: pick a time for your free 30-minute fit call with Nicole and Casey.</p>
-      <!-- href is the plain link, so it still works if the script never runs.
-           cta-form.js rewrites it with name and email once we have them. -->
-      <p class="pf-bookwrap"><a class="pf-btn" id="bookCta" target="_blank" rel="noopener"
-         href="https://cal.com/bridgetohealthylove/30min">Book your fit call</a></p>
+      <!-- Cal.com's inline embed is built here only once this block is shown,
+           so a visitor who never submits does not pay for loading it. -->
+      <div class="cal-embed" id="calEmbed"></div>
+      <!-- Plain link, always in the markup, so a visitor still books if the
+           embed is blocked or never loads. -->
+      <p class="pf-formnote"><a id="bookCta" target="_blank" rel="noopener"
+         href="https://cal.com/bridgetohealthylove/30min">Open the calendar in a new tab</a></p>
       <p class="pf-formnote">We also sent a confirmation to your email. If you don't see it in a few minutes, check your spam or promotions folder.</p>
     </div>
   </section>
@@ -596,33 +608,129 @@ body.pf{
   if (lp) lp.value = (saved && saved.path) || location.pathname;
 })();
 
-/* Booking button on the thank-you state.
+/* Booking, on the thank-you state.
 
-   Prefills cal.com with what they just typed, so they don't retype it, and
-   counts the click as a Schedule on the Pixel worker.js already injects.
-   The markup carries the plain link, so a failure here still books. */
+   Cal.com's calendar is embedded here rather than linked to, so the visitor
+   never leaves the page between asking and booking. It is built only when
+   the thank-you block is shown: an ad visitor who reads and leaves never
+   loads Cal.com at all.
+
+   Schedule now fires when Cal.com says a booking succeeded, not when a
+   button is clicked. The old button counted intent as a booking, so past
+   Schedule numbers are higher than the bookings that actually happened. */
 (function () {
-  var btn = document.getElementById('bookCta');
-  if (!btn) return;
-  var base = btn.href.split('?')[0];
+  var CAL_LINK = 'bridgetohealthylove/30min';
+  var NS = 'fitcall';
+
+  var box = document.getElementById('calEmbed');
+  var done = document.getElementById('ctaSuccess');
+  var link = document.getElementById('bookCta');
+  if (!box || !done) return;
 
   function val(id) {
     var el = document.getElementById(id);
     return el && el.value ? el.value.trim() : '';
   }
 
-  btn.addEventListener('click', function () {
-    // Read at click time: the form is hidden by then but still holds the
-    // values, and this runs whether the send went through /api/lead or the
-    // FormSubmit fallback.
-    var name = val('fName'), email = val('fEmail');
-    btn.href = (name && email)
-      ? base + '?name=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email)
-      : base;
+  // Cal.com's published loader. Defines the queue synchronously and pulls
+  // embed.js in behind it, so the calls below are safe immediately.
+  function loadCal() {
+    (function (C, A, L) {
+      var p = function (a, ar) { a.q.push(ar); };
+      var d = C.document;
+      C.Cal = C.Cal || function () {
+        var cal = C.Cal, ar = arguments;
+        if (!cal.loaded) {
+          cal.ns = {}; cal.q = cal.q || [];
+          d.head.appendChild(d.createElement('script')).src = A;
+          cal.loaded = true;
+        }
+        if (ar[0] === L) {
+          var api = function () { p(api, arguments); };
+          var namespace = ar[1];
+          api.q = api.q || [];
+          if (typeof namespace === 'string') {
+            cal.ns[namespace] = cal.ns[namespace] || api;
+            p(cal.ns[namespace], ar);
+            p(cal, ['initNamespace', namespace]);
+          } else { p(cal, ar); }
+          return;
+        }
+        p(cal, ar);
+      };
+    })(window, 'https://app.cal.com/embed/embed.js', 'init');
+  }
 
-    // target="_blank" keeps this page alive, so the beacon has time to go.
-    try { fbq('track', 'Schedule', { content_name: 'Before the First Date' }); } catch (e) {}
+  // Nothing about the person goes into the events. The booking id is used
+  // only as a local key so one booking cannot be counted twice, and never
+  // leaves this browser.
+  function onBooked(e) {
+    var uid = '';
+    try { uid = (e && e.detail && e.detail.data && e.detail.data.uid) || ''; } catch (err) {}
+    var key = 'nc_booked_' + (uid || 'nouid');
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch (err) {}
+
+    var params = {};
+    if (window.__hookVariant) params.hook_variant = window.__hookVariant;
+    try { fbq('track', 'Schedule', params); } catch (err) {}
+    try { if (window.clarity) window.clarity('event', 'booking_confirmed'); } catch (err) {}
+  }
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+
+    // Read once the form is hidden but still holding what they typed, the
+    // same moment the old button used.
+    var name = val('fName'), email = val('fEmail');
+
+    if (link && name && email) {
+      link.href = 'https://cal.com/' + CAL_LINK +
+        '?name=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email);
+    }
+
+    loadCal();
+    var config = { layout: 'month_view' };
+    if (name) config.name = name;
+    if (email) config.email = email;
+
+    try {
+      Cal('init', NS, { origin: 'https://app.cal.com' });
+      Cal.ns[NS]('inline', {
+        elementOrSelector: '#calEmbed',
+        calLink: CAL_LINK,
+        config: config
+      });
+      // Cal.com's embed defaults to dark, which reads as a black slab on a
+      // cream page. Light with the site's accent on the selected day.
+      Cal.ns[NS]('ui', {
+        theme: 'light',
+        hideEventTypeDetails: false,
+        layout: 'month_view',
+        cssVarsPerTheme: { light: { 'cal-brand': '#A8654F' } }
+      });
+      // Both names: V2 is current, the older one is kept so a booking is
+      // still counted if this embed build emits that instead.
+      Cal.ns[NS]('on', { action: 'bookingSuccessfulV2', callback: onBooked });
+      Cal.ns[NS]('on', { action: 'bookingSuccessful', callback: onBooked });
+    } catch (err) {
+      // The link under the embed is already in the markup and still works.
+    }
+  }
+
+  function shown() {
+    return done.style.display && done.style.display !== 'none';
+  }
+  if (shown()) { start(); return; }
+  if (!window.MutationObserver) return;
+  var obs = new MutationObserver(function () {
+    if (shown()) { obs.disconnect(); start(); }
   });
+  obs.observe(done, { attributes: true, attributeFilter: ['style'] });
 })();
 
 /* Video review: click-to-play. Nothing from YouTube loads until they tap,
