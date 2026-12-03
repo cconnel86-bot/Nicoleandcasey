@@ -338,7 +338,10 @@ function readCookie(header, name) {
 }
 
 async function sendCapiLead(env, info) {
-  if (!env.META_CAPI_TOKEN) return;
+  if (!env.META_CAPI_TOKEN) {
+    console.log("capi skipped: no token");
+    return;
+  }
 
   const user_data = {};
   if (info.ip) user_data.client_ip_address = info.ip;
@@ -382,9 +385,17 @@ async function sendCapiLead(env, info) {
       body: JSON.stringify(payload),
     }
   );
-  if (!res.ok) {
-    console.log("capi failed", res.status, await res.text().catch(() => ""));
-  }
+  // Logged either way. A failure-only log cannot tell "it worked" apart from
+  // "it never ran", which is a question worth one line to answer.
+  const detail = await res.text().catch(() => "");
+  console.log(
+    "capi",
+    res.ok ? "ok" : "failed",
+    res.status,
+    "pixel=" + info.pixelId,
+    "test_code=" + (env.META_TEST_EVENT_CODE ? "set" : "unset"),
+    detail.slice(0, 300)
+  );
 }
 
 async function handleLead(request, env, ctx) {
