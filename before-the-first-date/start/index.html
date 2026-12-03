@@ -664,14 +664,38 @@ body.pf{
   // Nothing about the person goes into the events. The booking id is used
   // only as a local key so one booking cannot be counted twice, and never
   // leaves this browser.
-  function onBooked(e) {
-    var uid = '';
-    try { uid = (e && e.detail && e.detail.data && e.detail.data.uid) || ''; } catch (err) {}
-    var key = 'nc_booked_' + (uid || 'nouid');
+  // Cal emits more than one event for a single booking: bookingSuccessfulV2
+  // and the older bookingSuccessful it replaced. Their payloads are not the
+  // same shape, so a key read out of the payload can differ between them and
+  // dedupe nothing, which is what counted one booking twice.
+  //
+  // So the guard that matters does not depend on the event name, the payload
+  // or on storage working: once this page load has counted a booking, it is
+  // done. The id, where Cal gives us one, only adds survival across a
+  // refresh.
+  var fired = false;
+
+  function bookingUid(e) {
     try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
-    } catch (err) {}
+      var d = (e && e.detail) ? (e.detail.data || e.detail) : null;
+      if (!d) return '';
+      return String(d.uid || (d.booking && d.booking.uid) || '');
+    } catch (err) { return ''; }
+  }
+
+  function onBooked(e) {
+    if (fired) return;
+    fired = true;
+
+    var uid = bookingUid(e);
+    if (uid) {
+      try {
+        if (sessionStorage.getItem('nc_booked_' + uid)) return;
+        sessionStorage.setItem('nc_booked_' + uid, '1');
+      } catch (err) {
+        // Private window, or storage refused. fired already covers us.
+      }
+    }
 
     var params = {};
     if (window.__hookVariant) params.hook_variant = window.__hookVariant;
