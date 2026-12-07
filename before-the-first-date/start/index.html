@@ -168,6 +168,14 @@ body.pf{
     display:block; width:100%; text-align:center; margin:.55rem 0 0;
     padding:.8rem 1rem; font-size:.78rem;
   }
+  /* The offer paragraph follows Maya's credit line, so it needs the gap a
+     new section would have rather than the paragraph spacing of the hero. */
+  .st-hero .st-quote-block + .st-offer{ margin-top:1.1rem; }
+  /* The line that takes the pressure off, directly under the first button. */
+  .pf .st-reassure{
+    margin:.4rem 0 0; text-align:center;
+    font-size:.78rem; line-height:1.3; color:var(--pf-muted);
+  }
   /* the shared .pf-cta padding leaves a large gap under the button on a page
      this short, so tighten just the top of the form section here */
   .pf-cta#start{ padding-top:1.3rem; }
@@ -181,7 +189,8 @@ body.pf{
     color:var(--pf-heading); margin:0 0 1rem;
   }
   /* ---------- testimonial ----------
-     Sits under the video review. Deliberately outside the sticky button
+     Sits in the hero now, under the first button, so the proof arrives on
+     the same screen as the ask. Deliberately outside the sticky button
      logic, which watches only #topCta and #start. */
   .st-quote-block{ margin:.7rem 0 0; text-align:center; }
   .st-quote-block blockquote{
@@ -222,6 +231,7 @@ body.pf{
     line-height:1.3; color:var(--pf-heading); margin:.8rem 0 .15rem;
   }
   .st-qa h3:first-of-type{ margin-top:0; }
+  .st-body .st-watch{ margin:0 0 .4rem; }
   /* Video review. base.css is not loaded on this page, so the handful of
      rules the click-to-play thumbnail needs are copied here, the same way
      /before-the-first-date does it. */
@@ -286,6 +296,14 @@ body.pf{
     <li>One replies once and goes quiet. <strong>He just wanted a reply.</strong></li>
   </ul>
   <p class="st-turn">The words don't tell you. What he does next does.</p>
+  <!-- The ask and the proof sit here, above the offer paragraph, because
+       about half of visitors never scroll past this screen. -->
+  <a class="pf-btn st-cta" id="heroCta" href="#start">Book your free 30-minute call</a>
+  <p class="st-reassure">No pitch. We'll tell you honestly if we can help.</p>
+  <figure class="st-quote-block">
+    <blockquote>“I never felt dropped by him even for a second.”</blockquote>
+    <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
+  </figure>
   <p class="st-offer">Before the First Date is where you practice reading these moments, with a man and a woman coaching you, before you invest your heart.</p>
 </section>
 
@@ -445,6 +463,7 @@ body.pf{
     </section>
 
     <section class="st-sec">
+      <p class="st-watch">Watch Maya's full review</p>
       <div class="story-video" data-yt="21RdDgunwHM">
         <button class="story-video-play" type="button" aria-label="Play Maya Kova's review">
           <img src="https://img.youtube.com/vi/21RdDgunwHM/maxresdefault.jpg" alt=""
@@ -453,10 +472,6 @@ body.pf{
           <span class="story-video-btn" aria-hidden="true"></span>
         </button>
       </div>
-      <figure class="st-quote-block">
-        <blockquote>“I never felt dropped by him even for a second.”</blockquote>
-        <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
-      </figure>
     </section>
 
     <section class="st-sec">
@@ -471,7 +486,7 @@ body.pf{
       <p>Tap the button below, tell us a little about you, and pick a time for your free fit call.</p>
     </section>
 
-    <a class="pf-btn st-cta" id="topCta" href="#start">Request a free fit call</a>
+    <a class="pf-btn st-cta" id="topCta" href="#start">Book your free 30-minute call</a>
     <p class="st-ask">Have a question first? <a id="askLink" href="mailto:hello@nicoleandcasey.com">Ask us</a></p>
 
   </div>
@@ -575,7 +590,7 @@ body.pf{
 </main>
 
 <div class="st-sticky off" id="stickyCta" aria-hidden="true">
-  <a class="pf-btn" id="stickyCtaBtn" href="#start" tabindex="-1">Request a free fit call</a>
+  <a class="pf-btn" id="stickyCtaBtn" href="#start" tabindex="-1">Book your free 30-minute call</a>
 </div>
 
 <footer class="pf-wrap pf-foot">
@@ -778,7 +793,7 @@ document.querySelectorAll('.story-video').forEach(function (box) {
 
    Declared in the script, not inside an IIFE, because the video player above
    calls it too. */
-function ncEvent(name) {
+function ncEvent(name, extra) {
   try { if (window.clarity) window.clarity('event', name); } catch (e) {}
 
   var mapped = ncEvent.MIRROR[name];
@@ -789,10 +804,19 @@ function ncEvent(name) {
   try {
     var params = {};
     if (window.__hookVariant) params.hook_variant = window.__hookVariant;
+    // Extra parameters from the caller, such as which button was tapped.
+    // Only the hero button sets one, so an absent placement means the
+    // visitor used one of the others.
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) params[k] = extra[k];
+      }
+    }
     fbq('trackCustom', mapped, params);
   } catch (e) {}
 }
 ncEvent.MIRROR = {
+  hero_cta_click: 'CTAClick',
   top_cta_click: 'CTAClick',
   sticky_cta_click: 'CTAClick',
   video_play: 'VideoPlay',
@@ -834,6 +858,17 @@ ncEvent.sent = {};
   onShown('ctaError', 'form_error');
   onShown('ctaTsNote', 'form_error');
 
+  // The button in the hero. Its own Clarity event so the two are separable
+  // there too, mapped to the same CTAClick for Meta, tagged with where it
+  // was tapped. CTAClick still fires once per page load, so this records
+  // the button they actually reached for first.
+  var heroBtn = document.getElementById('heroCta');
+  if (heroBtn) {
+    heroBtn.addEventListener('click', function () {
+      ev('hero_cta_click', { placement: 'hero' });
+    });
+  }
+
   var top = document.getElementById('topCta');
   if (top) {
     top.addEventListener('click', function () { ev('top_cta_click'); });
@@ -860,35 +895,45 @@ ncEvent.sent = {};
 </script>
 
 <script>
-/* Sticky button: on only while the hero button is off screen and the form is
-   not yet in view, so the same button is never on screen twice.
+/* Sticky button: on only while no other button is on screen, so the same
+   call to action is never offered twice at once.
 
-   On a tall screen the hero button is visible at load and the bar stays off.
-   In the Facebook in-app browser, roughly 514px of usable height, the hero
-   button starts below the fold and the bar is on immediately.
+   It watches both buttons. The one in the hero is visible at load on most
+   screens, which keeps the bar off until it scrolls away. The lower one
+   takes over near the form. In the Facebook in-app browser, roughly 514px
+   of usable height, even the hero button can start below the fold, and the
+   bar is on immediately.
 
-   It starts hidden in the markup, so with JavaScript off the page simply has
-   the one hero button. */
+   It starts hidden in the markup, so with JavaScript off the page simply
+   has its two ordinary buttons. */
 (function () {
   var bar = document.getElementById('stickyCta');
-  var hero = document.getElementById('topCta');
   var form = document.getElementById('start');
-  if (!bar || !hero || !form || !('IntersectionObserver' in window)) return;
+  var buttons = [
+    document.getElementById('heroCta'),
+    document.getElementById('topCta')
+  ].filter(Boolean);
+  if (!bar || !buttons.length || !form || !('IntersectionObserver' in window)) return;
 
-  var heroOn = true, formOn = false;
+  // One entry per button, so the bar stays off while any of them is in view.
+  var visible = buttons.map(function () { return true; });
+  var formOn = false;
 
   function apply() {
-    var on = !heroOn && !formOn;
+    var anyButtonOn = visible.some(function (v) { return v; });
+    var on = !anyButtonOn && !formOn;
     bar.classList.toggle('off', !on);
     bar.setAttribute('aria-hidden', on ? 'false' : 'true');
     var a = bar.querySelector('a');
     if (a) a.tabIndex = on ? 0 : -1;
   }
 
-  new IntersectionObserver(function (entries) {
-    heroOn = entries[entries.length - 1].isIntersecting;
-    apply();
-  }, { threshold: 0 }).observe(hero);
+  buttons.forEach(function (btn, i) {
+    new IntersectionObserver(function (entries) {
+      visible[i] = entries[entries.length - 1].isIntersecting;
+      apply();
+    }, { threshold: 0 }).observe(btn);
+  });
 
   new IntersectionObserver(function (entries) {
     formOn = entries[entries.length - 1].isIntersecting;
