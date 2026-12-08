@@ -110,6 +110,12 @@ const UTM_FIELDS = [
   "utm_term",
   "utm_content",
   "Landing page",
+  // The trail after the first touch, from utm-touch.js. Shown here next to
+  // the first-touch rows, and deliberately not sent to Meta: Meta does its
+  // own attribution and these would only muddy it.
+  "Last ad",
+  "Ad visits",
+  "Ad path",
 ];
 
 // Never shown in the notification body.

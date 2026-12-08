@@ -440,6 +440,11 @@ body.pf{
       <input type="hidden" name="utm_term" id="utm_term">
       <input type="hidden" name="utm_content" id="utm_content">
       <input type="hidden" name="Landing page" id="landing_path">
+      <!-- Filled by utm-touch.js: the trail after the first touch. Empty for
+           anyone who never arrived through an ad, so no empty rows get sent. -->
+      <input type="hidden" name="Last ad" id="last_ad">
+      <input type="hidden" name="Ad visits" id="ad_visits">
+      <input type="hidden" name="Ad path" id="ad_path">
 
       <div class="pf-field">
         <label for="fName">First name</label>
@@ -884,6 +889,7 @@ ncEvent.sent = {};
 })();
 </script>
 
+<script src="/utm-touch.js" defer></script>
 <script src="/cta-form.js" defer></script>
 
 </body>
