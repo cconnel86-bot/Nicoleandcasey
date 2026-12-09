@@ -304,8 +304,11 @@ async function sendConfirmation(env, toEmail, firstName, program) {
 // Pixel never ran, there is no id and no browser event, so the server copy
 // stands alone, which is the whole point.
 //
-// Dormant until META_CAPI_TOKEN is set as a Worker secret. Until then
-// sendCapiLead returns on its first line and nothing is sent.
+// Active. META_CAPI_TOKEN is set as a Worker secret and server Leads are
+// arriving in Events Manager. The guard on sendCapiLead's first line stays
+// as a safety net: if the secret is ever cleared, by a dashboard edit or a
+// deploy, this goes quiet and logs "capi skipped: no token" rather than
+// failing the lead.
 const META_API_VERSION = "v26.0";
 
 // Ids we accept from the browser. Anything else is replaced or dropped,
