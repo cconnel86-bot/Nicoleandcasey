@@ -543,7 +543,22 @@ async function sendCapiLead(env, info) {
   };
   if (info.sourceUrl) event.event_source_url = info.sourceUrl;
 
-  const payload = { data: [event], access_token: env.META_CAPI_TOKEN };
+  // A screened-in request also seeds the lookalike audience. It goes in the
+  // same request, sharing the Lead's user data and its id with a -q suffix,
+  // which is the id the browser's copy carries too. Deduplication matters
+  // more here than on Lead: a double counted QualifiedLead inflates the seed
+  // audience, and a bad seed is harder to notice and to undo than a count.
+  const events = [event];
+  if (info.qualified) {
+    events.push(
+      Object.assign({}, event, {
+        event_name: "QualifiedLead",
+        event_id: info.eventId + "-q",
+      })
+    );
+  }
+
+  const payload = { data: events, access_token: env.META_CAPI_TOKEN };
   // Set this secret temporarily to watch events land in the Test Events tab.
   if (env.META_TEST_EVENT_CODE) payload.test_event_code = env.META_TEST_EVENT_CODE;
 
@@ -563,6 +578,7 @@ async function sendCapiLead(env, info) {
     res.ok ? "ok" : "failed",
     res.status,
     "pixel=" + info.pixelId,
+    "events=" + events.map((e) => e.event_name).join("+"),
     "test_code=" + (env.META_TEST_EVENT_CODE ? "set" : "unset"),
     detail.slice(0, 300)
   );
@@ -885,6 +901,10 @@ async function handleLead(request, env, ctx) {
         firstName,
         phone: data.Phone || "",
         program,
+        // Screened in by the form's own data-qualify rules. The browser
+        // fires QualifiedLead on exactly this condition, so both copies
+        // agree on which requests seed the lookalike audience.
+        qualified: data.Qualified === "Yes",
         path: refPath || "/",
         sourceUrl: ref,
         hookVariant: SAFE_VARIANT.test(variant) ? variant : "",
@@ -1014,8 +1034,16 @@ fbq('track', 'PageView');
           else fbq('track', isBooking ? 'Schedule' : 'Lead', params);
         } catch (e) {}
         // Lookalike seed: only screened-in requests. Lead still fires for all.
+        //
+        // The id is the Lead's with a -q suffix, which the server copy uses
+        // too. This one matters more than Lead does: a double counted
+        // QualifiedLead inflates the seed audience, and a bad seed is far
+        // harder to notice and to undo than a bad count.
         if (qualified) {
-          try { fbq('trackCustom', 'QualifiedLead', params); } catch (e) {}
+          try {
+            if (eventId) fbq('trackCustom', 'QualifiedLead', params, { eventID: eventId + '-q' });
+            else fbq('trackCustom', 'QualifiedLead', params);
+          } catch (e) {}
         }
       }).catch(function () {});
       return p;
