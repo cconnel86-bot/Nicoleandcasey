@@ -652,8 +652,13 @@
       ? base + '?name=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email)
       : base;
 
+    // This fires on the click, not on a booking, so it is no longer called
+    // Schedule: it counted intent as a conversion and ran ahead of the real
+    // number. The Cal.com webhook reports the booking itself now.
     // target="_blank" keeps this page alive, so the beacon has time to go.
-    try { fbq('track', 'Schedule', { content_name: 'Before the First Date' }); } catch (e) {}
+    try {
+      fbq('trackCustom', 'BookingClick', { content_name: 'Before the First Date' });
+    } catch (e) {}
   });
 })();
 

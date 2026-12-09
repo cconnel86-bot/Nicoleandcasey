@@ -531,6 +531,153 @@ async function sendCapiLead(env, info) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Cal.com booking webhook
+// ---------------------------------------------------------------------------
+//
+// A booking made straight from the confirmation email never opens a page of
+// ours, so nothing in the browser can report it. Those bookings were simply
+// invisible. Cal.com posts here instead and the server sends the event.
+//
+// Everything keys on the Cal booking uid. The embed on our own pages now
+// sends the same id, so one booking is one Schedule however it was made, and
+// Cal's retries collapse into the same event rather than inflating the count.
+
+// Server copy of a booking, and the only copy when no browser was involved.
+async function sendCapiSchedule(env, info) {
+  if (!env.META_CAPI_TOKEN) {
+    console.log("cal capi skipped: no token");
+    return;
+  }
+
+  // No browser here, so no IP, user agent, _fbp or _fbc. Email and name are
+  // all Meta gets, hashed, which still matches most people.
+  const user_data = {};
+  if (info.email) user_data.em = [await sha256Hex(info.email.trim().toLowerCase())];
+  const fn = normName(info.firstName);
+  if (fn) user_data.fn = [await sha256Hex(fn)];
+  const ln = normName(info.lastName);
+  if (ln) user_data.ln = [await sha256Hex(ln)];
+
+  const event = {
+    event_name: "Schedule",
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: info.eventId,
+    action_source: "website",
+    user_data,
+    custom_data: { content_name: info.title || "Fit call" },
+  };
+  if (info.sourceUrl) event.event_source_url = info.sourceUrl;
+
+  const payload = { data: [event], access_token: env.META_CAPI_TOKEN };
+  if (env.META_TEST_EVENT_CODE) payload.test_event_code = env.META_TEST_EVENT_CODE;
+
+  const res = await fetch(
+    `https://graph.facebook.com/${META_API_VERSION}/${DEFAULT_PIXEL_ID}/events`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const detail = await res.text().catch(() => "");
+  console.log(
+    "cal capi",
+    res.ok ? "ok" : "failed",
+    res.status,
+    "event_id=" + info.eventId,
+    detail.slice(0, 300)
+  );
+}
+
+// Cal.com signs the raw body with the secret from its webhook settings and
+// sends the digest in x-cal-signature-256.
+async function calSignature(secret, body) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  return [...new Uint8Array(sig)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// Constant time. A compare that returns on the first difference leaks the
+// signature one character at a time to anyone patient enough to measure.
+function sameSignature(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function handleCalWebhook(request, env, ctx) {
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405 });
+  }
+
+  // Unsigned is unverifiable, so nothing is sent. This endpoint is public,
+  // and an unguarded one would let anyone post bookings into the ad data.
+  if (!env.CAL_WEBHOOK_SECRET) {
+    console.log("cal webhook refused: no secret configured");
+    return new Response("Not configured", { status: 503 });
+  }
+
+  const body = await request.text();
+  const given = request.headers.get("x-cal-signature-256") || "";
+  const expected = await calSignature(env.CAL_WEBHOOK_SECRET, body);
+  if (!sameSignature(given, expected)) {
+    console.log("cal webhook rejected: bad signature");
+    return new Response("Bad signature", { status: 401 });
+  }
+
+  let hook;
+  try {
+    hook = JSON.parse(body);
+  } catch (err) {
+    console.log("cal webhook rejected: bad json");
+    return new Response("Bad request", { status: 400 });
+  }
+
+  const trigger = clean(hook && hook.triggerEvent).slice(0, 40);
+  if (trigger !== "BOOKING_CREATED") {
+    // Genuine, just not a trigger we act on. 200 so Cal stops retrying.
+    console.log("cal webhook ignored:", trigger);
+    return new Response("Ignored", { status: 200 });
+  }
+
+  const p = (hook && hook.payload) || {};
+  const uid = clean(p.uid);
+  if (!SAFE_ID.test(uid)) {
+    // Without the uid there is no dedup key, and an event that cannot merge
+    // is worse than no event: it double counts every embed booking.
+    console.log("cal webhook: unusable uid, nothing sent");
+    return new Response("OK", { status: 200 });
+  }
+
+  const attendee =
+    (Array.isArray(p.attendees) && p.attendees[0]) || {};
+  const parts = clean(attendee.name).split(/\s+/).filter(Boolean);
+
+  ctx.waitUntil(
+    sendCapiSchedule(env, {
+      eventId: "cal-" + uid,
+      email: clean(attendee.email),
+      firstName: parts[0] || "",
+      lastName: parts.length > 1 ? parts[parts.length - 1] : "",
+      title: clean(p.title),
+      sourceUrl: BOOKING_URL,
+    }).catch((err) => console.log("cal capi threw", err && err.message))
+  );
+
+  return new Response("OK", { status: 200 });
+}
+
 async function handleLead(request, env, ctx) {
   const origin = request.headers.get("Origin") || "";
   const allowed = ALLOWED_ORIGINS.includes(origin);
@@ -845,6 +992,10 @@ export default {
     // Runs before the static assets: run_worker_first is on, so this route
     // is ours and never falls through to a 404 from ASSETS.
     if (path === "/api/lead") return handleLead(request, env, ctx);
+
+    // Cal.com posts here when a booking is made. Verified by signature, so
+    // an unsigned request never reaches the Conversions API.
+    if (path === "/api/cal-webhook") return handleCalWebhook(request, env, ctx);
 
     // The theme editor is an internal tool. It stays in the repo so it can be
     // opened locally from a clone, but it is not served to the public. 404

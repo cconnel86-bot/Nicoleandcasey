@@ -48,6 +48,9 @@
   //                          each request to the private lead Sheet
   //   SHEET_SECRET           long random string, the same one pasted into
   //                          that Apps Script, which rejects anything else
+  //   CAL_WEBHOOK_SECRET     the secret set on the Cal.com webhook, used to
+  //                          verify x-cal-signature-256. Without it
+  //                          /api/cal-webhook refuses every request
   //
   // All of them must be Secrets. A plaintext Variable added in the dashboard
   // is wiped by the next deploy from this file, silently.

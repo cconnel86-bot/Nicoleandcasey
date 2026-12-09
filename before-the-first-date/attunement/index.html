@@ -662,7 +662,12 @@ body.pf{
     var params = {};
     if (window.__hookVariant) params.hook_variant = window.__hookVariant;
     if (window.__landingPage) params.landing_page = window.__landingPage;
-    try { fbq('track', 'Schedule', params); } catch (err) {}
+    // The same id the Cal.com webhook sends from the server, so one
+    // booking is one Schedule however it was made.
+    try {
+      if (uid) fbq('track', 'Schedule', params, { eventID: 'cal-' + uid });
+      else fbq('track', 'Schedule', params);
+    } catch (err) {}
     try { if (window.clarity) window.clarity('event', 'booking_confirmed'); } catch (err) {}
   }
 
