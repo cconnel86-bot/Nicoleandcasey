@@ -727,12 +727,21 @@ body.pf{
 
     var params = {};
     if (window.__hookVariant) params.hook_variant = window.__hookVariant;
+    // A test session, flagged by a ?test=1 visit. Clarity still records it,
+    // so the session is there to watch, and Meta is told nothing. Read from
+    // sessionStorage rather than the hidden field, because /booked/ has no
+    // form; it is the same flag utm-touch.js writes.
+    var test = false;
+    try { test = sessionStorage.getItem('nc_test') === '1'; } catch (err) {}
+
     // The same id the Cal.com webhook sends from the server, so one
     // booking is one Schedule however it was made.
-    try {
-      if (uid) fbq('track', 'Schedule', params, { eventID: 'cal-' + uid });
-      else fbq('track', 'Schedule', params);
-    } catch (err) {}
+    if (!test) {
+      try {
+        if (uid) fbq('track', 'Schedule', params, { eventID: 'cal-' + uid });
+        else fbq('track', 'Schedule', params);
+      } catch (err) {}
+    }
     try { if (window.clarity) window.clarity('event', 'booking_confirmed'); } catch (err) {}
   }
 

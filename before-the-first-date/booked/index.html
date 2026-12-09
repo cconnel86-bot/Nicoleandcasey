@@ -116,12 +116,19 @@
   var params = {};
   var v = variant();
   if (v) params.hook_variant = v;
+  // A test session, flagged by a ?test=1 visit. Clarity still records it,
+  // and Meta is told nothing.
+  var test = false;
+  try { test = sessionStorage.getItem('nc_test') === '1'; } catch (e) {}
+
   // Same id as the webhook's copy, keyed on the booking rather than the
   // visit, so a reload or a server copy cannot count the booking twice.
-  try {
-    if (uid) fbq('track', 'Schedule', params, { eventID: 'cal-' + uid });
-    else fbq('track', 'Schedule', params);
-  } catch (e) {}
+  if (!test) {
+    try {
+      if (uid) fbq('track', 'Schedule', params, { eventID: 'cal-' + uid });
+      else fbq('track', 'Schedule', params);
+    } catch (e) {}
+  }
   try { if (window.clarity) window.clarity('event', 'booking_confirmed'); } catch (e) {}
 })();
 </script>

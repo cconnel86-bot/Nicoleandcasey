@@ -669,6 +669,33 @@ function sameSignature(a, b) {
   return diff === 0;
 }
 
+// A booking we made ourselves rather than a real one. Two ways to tell it
+// apart: a name in our own test shape, or an address on the list in
+// TEST_EMAILS.
+//
+// The list lives in a Secret so that no address is ever written into this
+// file or its history, and the reason is returned rather than a bare true
+// so a log line can say which rule matched. That is the only way to tell a
+// loaded TEST_EMAILS from a silently empty one.
+//
+// The name rule is deliberately narrow: TEST on its own, or TEST followed
+// by a digit or a space. A wider rule would silently drop a real booking
+// from anyone called Testa or Tester, and nothing would look wrong.
+const TEST_NAME = /^test(\d|\s|$)/i;
+
+function testBookingReason(env, name, email) {
+  if (TEST_NAME.test((name || "").trim())) return "name";
+
+  const list = (env.TEST_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (list.length && list.includes((email || "").trim().toLowerCase())) {
+    return "email-list";
+  }
+  return "";
+}
+
 async function handleCalWebhook(request, env, ctx) {
   if (request.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
@@ -715,12 +742,25 @@ async function handleCalWebhook(request, env, ctx) {
 
   const attendee =
     (Array.isArray(p.attendees) && p.attendees[0]) || {};
-  const parts = clean(attendee.name).split(/\s+/).filter(Boolean);
+  const attendeeName = clean(attendee.name);
+  const attendeeEmail = clean(attendee.email);
+
+  // Our own test bookings stop here. Logged so the booking is still
+  // accounted for, with neither the name nor the address in the line.
+  const testReason = testBookingReason(env, attendeeName, attendeeEmail);
+  if (testReason) {
+    console.log(
+      "cal webhook TEST booking (reason=" + testReason + "), nothing sent, uid=" + uid
+    );
+    return new Response("OK", { status: 200 });
+  }
+
+  const parts = attendeeName.split(/\s+/).filter(Boolean);
 
   ctx.waitUntil(
     sendCapiSchedule(env, {
       eventId: "cal-" + uid,
-      email: clean(attendee.email),
+      email: attendeeEmail,
       firstName: parts[0] || "",
       lastName: parts.length > 1 ? parts[parts.length - 1] : "",
       title: clean(p.title),
