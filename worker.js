@@ -197,6 +197,127 @@ function buildRows(data) {
   return rows;
 }
 
+// The Sheet's columns, in order. The Apps Script writes this same list as
+// its header row, so the two must stay in step. The last four are left empty
+// for a human to fill in.
+const SHEET_COLUMNS = [
+  "Received",
+  "Event ID",
+  "Test",
+  "Program",
+  "Landing variant",
+  "Landing page",
+  "Submitted from",
+  "First Name",
+  "Email",
+  "Phone",
+  "Growth work",
+  "Dating now",
+  "Open to paid program",
+  "What made you curious",
+  "Qualified",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "Last ad",
+  "Ad visits",
+  "Ad path",
+  "Other fields",
+  "Call held",
+  "Became client",
+  "Amount",
+  "Notes",
+];
+
+// Fields that already have a column of their own. Anything else a page
+// sends lands in "Other fields" rather than being silently dropped, so a
+// new question on any form cannot lose an answer.
+const SHEET_MAPPED = new Set([
+  "Program", "landing_page", "Landing page", "First Name", "Name", "Email",
+  "Phone", "Growth work", "Dating now", "Open to paid program",
+  "What made you curious", "Qualified", "utm_source", "utm_medium",
+  "utm_campaign", "utm_term", "utm_content", "Last ad", "Ad visits", "Ad path",
+]);
+
+// Mountain time, which is the clock we read. Falls back to UTC if the
+// runtime ever lacks time zone data.
+function sheetStamp() {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Denver",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hour12: false, timeZoneName: "short",
+    })
+      .format(new Date())
+      .replace(",", "");
+  } catch (err) {
+    return new Date().toISOString();
+  }
+}
+
+function sheetRow(info) {
+  const d = info.data;
+  const extra = Object.keys(d)
+    .filter((k) => !SHEET_MAPPED.has(k))
+    .map((k) => `${k}: ${d[k]}`)
+    .join("\n");
+
+  return {
+    "Received": sheetStamp(),
+    "Event ID": info.leadEventId,
+    "Test": info.isTest ? "TEST" : "",
+    "Program": info.program,
+    "Landing variant": d.landing_page || "",
+    "Landing page": d["Landing page"] || "",
+    "Submitted from": info.refPath || "/",
+    "First Name": info.firstName,
+    "Email": info.email,
+    "Phone": d.Phone || "",
+    "Growth work": d["Growth work"] || "",
+    "Dating now": d["Dating now"] || "",
+    "Open to paid program": d["Open to paid program"] || "",
+    "What made you curious": d["What made you curious"] || "",
+    "Qualified": d.Qualified || "",
+    "utm_source": d.utm_source || "",
+    "utm_medium": d.utm_medium || "",
+    "utm_campaign": d.utm_campaign || "",
+    "utm_term": d.utm_term || "",
+    "utm_content": d.utm_content || "",
+    "Last ad": d["Last ad"] || "",
+    "Ad visits": d["Ad visits"] || "",
+    "Ad path": d["Ad path"] || "",
+    "Other fields": extra,
+    "Call held": "",
+    "Became client": "",
+    "Amount": "",
+    "Notes": "",
+  };
+}
+
+// Appends one request to a private Google Sheet, through an Apps Script web
+// app that accepts nothing without the shared secret.
+//
+// Both halves must be Worker Secrets. A plaintext Variable set in the
+// dashboard is wiped by the next deploy from wrangler.jsonc, silently.
+async function sendToSheet(env, row) {
+  if (!env.SHEET_URL || !env.SHEET_SECRET) {
+    console.log("sheet skipped: not configured");
+    return;
+  }
+  const res = await fetch(env.SHEET_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ secret: env.SHEET_SECRET, row }),
+  });
+  const detail = await res.text().catch(() => "");
+  // Every outcome is logged, not only failures. A silent success that is
+  // not actually arriving is the hardest kind of break to find.
+  console.log("sheet", res.ok ? "ok" : "failed", res.status, detail.slice(0, 200));
+}
+
 function notifyBodies(program, rows) {
   const text =
     `New fit call request: ${program}\n\n` +
@@ -486,6 +607,35 @@ async function handleLead(request, env, ctx) {
   const rows = buildRows(data);
   const { text, html } = notifyBodies(program, rows);
 
+  // The page that submitted. It decides the pixel, what Meta records as the
+  // source URL, and which page the Sheet credits.
+  const ref = request.headers.get("Referer") || "";
+  let refPath = "";
+  try {
+    refPath = new URL(ref).pathname.replace(/\/+$/, "") || "/";
+  } catch (err) {
+    refPath = "";
+  }
+
+  // One id for this submission, shared by the Sheet row, the browser Lead
+  // and the server copy, so a row can be traced to its Meta event.
+  const stampedId = clean(body._eventId);
+  const leadEventId = SAFE_ID.test(stampedId) ? stampedId : crypto.randomUUID();
+
+  // Every request is kept in a private Sheet as well as the inbox, so a lead
+  // survives an email that is missed, filtered or deleted.
+  //
+  // Deliberately before the notification rather than after it. A failed send
+  // is exactly when the Sheet matters, and the 502 below returns without
+  // reaching the rest of this handler. waitUntil keeps running after the
+  // response either way.
+  ctx.waitUntil(
+    sendToSheet(
+      env,
+      sheetRow({ data, email, program, firstName, refPath, leadEventId })
+    ).catch((err) => console.log("sheet threw", err && err.message))
+  );
+
   // Notify us. This one is awaited: if it fails, the visitor is told, and
   // cta-form.js falls back to FormSubmit so the lead is never lost.
   if (!env.NOTIFY_EMAIL) {
@@ -516,27 +666,18 @@ async function handleLead(request, env, ctx) {
     )
   );
 
-  // Server copy of the Lead. The Referer is the page that submitted, which
-  // is what decides the pixel and what Meta records as the source URL.
-  // Booking pages fire Schedule in the browser, not Lead, so they are left
-  // out rather than counted as something they are not.
-  const ref = request.headers.get("Referer") || "";
-  let refPath = "";
-  try {
-    refPath = new URL(ref).pathname.replace(/\/+$/, "") || "/";
-  } catch (err) {
-    refPath = "";
-  }
+  // Server copy of the Lead, on the page and id worked out above. Booking
+  // pages fire Schedule in the browser, not Lead, so they are left out
+  // rather than counted as something they are not.
   if (!BOOKING_PATHS.includes(refPath)) {
     const cookies = request.headers.get("Cookie") || "";
-    const stamped = clean(body._eventId);
     const variant = clean(body._hookVariant);
     ctx.waitUntil(
       sendCapiLead(env, {
         pixelId: pixelForPath(refPath || "/"),
-        // Their id when the Pixel ran, so Meta merges the pair. Ours when it
-        // did not, so the event still has one.
-        eventId: SAFE_ID.test(stamped) ? stamped : crypto.randomUUID(),
+        // The browser's id when the Pixel ran, so Meta merges the pair.
+        // Ours when it did not, so the event still has one.
+        eventId: leadEventId,
         email,
         firstName,
         phone: data.Phone || "",

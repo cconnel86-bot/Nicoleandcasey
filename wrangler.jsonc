@@ -44,7 +44,11 @@
   //   META_TEST_EVENT_CODE   optional, only while testing; routes server
   //                          events to the Test events tab instead of live
   //                          data, so delete it when the test is done
+  //   SHEET_URL              the Apps Script web app /exec URL that appends
+  //                          each request to the private lead Sheet
+  //   SHEET_SECRET           long random string, the same one pasted into
+  //                          that Apps Script, which rejects anything else
   //
-  // All four must be Secrets. A plaintext Variable added in the dashboard
+  // All of them must be Secrets. A plaintext Variable added in the dashboard
   // is wiped by the next deploy from this file, silently.
 }
