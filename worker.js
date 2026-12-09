@@ -316,9 +316,23 @@ async function sendToSheet(env, row) {
     body: JSON.stringify({ secret: env.SHEET_SECRET, row }),
   });
   const detail = await res.text().catch(() => "");
+
+  // Apps Script answers 200 whatever happens: when it refuses the write for
+  // a bad secret, and even when it serves its own authorization page instead
+  // of running at all. The status is therefore meaningless here and the body
+  // is the only truthful signal. Reading res.ok cost an hour of believing
+  // rows were landing when nothing was.
+  let wrote = false;
+  try {
+    wrote = JSON.parse(detail).ok === true;
+  } catch (err) {
+    // Not JSON at all, which means Apps Script returned a page rather than
+    // our script's answer. That is a failure however it is dressed.
+  }
+
   // Every outcome is logged, not only failures. A silent success that is
   // not actually arriving is the hardest kind of break to find.
-  console.log("sheet", res.ok ? "ok" : "failed", res.status, detail.slice(0, 200));
+  console.log("sheet", wrote ? "ok" : "FAILED", res.status, detail.slice(0, 200));
 }
 
 function notifyBodies(program, rows) {
