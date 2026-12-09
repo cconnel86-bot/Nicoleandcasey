@@ -37,6 +37,23 @@
     if (window.turnstile) turnstile.reset();
   }
 
+  /* One id for this submission, shared by the browser's Lead and the
+     server's copy of it so Meta merges them instead of counting two.
+
+     Minted here rather than inside the Meta Pixel's own injected script,
+     which is where it used to live. The Pixel is the single most blocked
+     script on the page, and when it was blocked the id went with it: the
+     server then invented one that could never match anything. The form is
+     the thing actually sending the lead, so the id belongs with the form.
+
+     Older in-app browsers have no randomUUID, hence the fallback. */
+  function newEventId() {
+    try {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    } catch (e) {}
+    return 'e' + Date.now() + '-' + Math.random().toString(16).slice(2, 10);
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
@@ -73,7 +90,12 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
     show('ctaError', false);
 
-    var payload = Object.assign({}, data, { 'cf-turnstile-response': tsToken });
+    // The fallback below spreads this same payload, so a lead that goes out
+    // through FormSubmit carries the identical id rather than none at all.
+    var payload = Object.assign({}, data, {
+      'cf-turnstile-response': tsToken,
+      _eventId: newEventId()
+    });
 
     function viaFormSubmit() {
       return fetch('https://formsubmit.co/ajax/' + DEST, {

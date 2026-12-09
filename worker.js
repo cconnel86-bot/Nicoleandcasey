@@ -783,8 +783,16 @@ async function handleLead(request, env, ctx) {
 
   // One id for this submission, shared by the Sheet row, the browser Lead
   // and the server copy, so a row can be traced to its Meta event.
+  // The browser's id when it sent one, ours with an srv- marker when it did
+  // not. An invented id can never match a browser event, so it has to be
+  // countable in Meta rather than indistinguishable from a real one that
+  // simply went unmatched. Without the marker there is no way to tell how
+  // much of a dedup warning is a bug and how much is the server recovering
+  // leads the browser could not report.
   const stampedId = clean(body._eventId);
-  const leadEventId = SAFE_ID.test(stampedId) ? stampedId : crypto.randomUUID();
+  const leadEventId = SAFE_ID.test(stampedId)
+    ? stampedId
+    : "srv-" + crypto.randomUUID();
 
   // A test of ours, started by a ?test=1 visit. It still reaches the inbox
   // and the Sheet, both marked TEST, and sends Meta nothing at all. There is
@@ -924,20 +932,38 @@ fbq('track', 'PageView');
         qualified = sent.Qualified === 'Yes';
         isTest = sent._test === '1';
 
-        // Stamp the request on its way out. Booking pages send Schedule,
-        // which has no server copy, so they are left untouched. If anything
-        // here throws, init is still the caller's own object and the
-        // submission goes out exactly as it would have.
-        if (isApi && !isBooking && init && typeof init.body === 'string') {
-          var id = newEventId();
+        // Take the id the form minted, which cta-form.js now does before it
+        // sends. Minting here is the fallback for a page that posts without
+        // cta-form.js, and it no longer matters whether this script survived
+        // the ad blocker.
+        //
+        // The FormSubmit fallback is included now too: it used to fire a
+        // browser Lead with no id at all, which Meta could never deduplicate
+        // against anything. Booking pages send Schedule, which has no server
+        // copy, so they are still left untouched. If anything here throws,
+        // init is still the caller's own object and the submission goes out
+        // exactly as it would have.
+        if (!isBooking && init && typeof init.body === 'string') {
+          var minted = typeof sent._eventId === 'string' && sent._eventId;
+          var id = minted ? sent._eventId : newEventId();
+          var rewrite = !minted;
+
           sent._eventId = id;
-          if (window.__hookVariant) sent._hookVariant = window.__hookVariant;
-          var patched = {};
-          for (var k in init) {
-            if (Object.prototype.hasOwnProperty.call(init, k)) patched[k] = init[k];
+          if (window.__hookVariant && !sent._hookVariant) {
+            sent._hookVariant = window.__hookVariant;
+            rewrite = true;
           }
-          patched.body = JSON.stringify(sent);
-          init = patched;
+
+          // Only rebuild the body when something actually changed, so a
+          // request the form already stamped goes out exactly as written.
+          if (rewrite) {
+            var patched = {};
+            for (var k in init) {
+              if (Object.prototype.hasOwnProperty.call(init, k)) patched[k] = init[k];
+            }
+            patched.body = JSON.stringify(sent);
+            init = patched;
+          }
           eventId = id;
         }
       } catch (e) { eventId = ''; }
