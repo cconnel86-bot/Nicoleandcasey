@@ -448,6 +448,11 @@ body.pf{
       <!-- Set by utm-touch.js only on a ?test=1 visit. Marks the email and
            the Sheet row, and keeps the submission out of Meta entirely. -->
       <input type="hidden" name="_test" id="nc_test">
+      <!-- The Facebook click id, kept by utm-touch.js from the landing URL.
+           The server uses it to rebuild Meta's _fbc only when the Pixel was
+           blocked and never wrote the real cookie. -->
+      <input type="hidden" name="_fbclid" id="fbclid_value">
+      <input type="hidden" name="_fbclidTs" id="fbclid_time">
 
       <div class="pf-field">
         <label for="fName">First name</label>

@@ -130,6 +130,10 @@ const HIDDEN_FIELDS = new Set([
   // Set by a ?test=1 visit. Read directly off the body, and kept out of the
   // notification rows because the subject line already says TEST.
   "_test",
+  // The Facebook click id and when it arrived. Plumbing for Meta's _fbc,
+  // not something a human would want to read in an email.
+  "_fbclid",
+  "_fbclidTs",
 ]);
 
 // NWS pages are counted on their own pixel. One place decides, so the
@@ -475,6 +479,25 @@ function normPhone(v) {
   if (d.length === 10) return "1" + d;
   if (d.length === 11 && d[0] === "1") return d;
   return "";
+}
+
+// Meta's click id, as it appears in their own _fbc cookie:
+// fb.<subdomainIndex>.<creationTimeMs>.<fbclid>. The index is 1 for a cookie
+// on the registrable domain, which is what Meta's tag would have written.
+//
+// Only used when the real cookie is absent, which is exactly when the Pixel
+// was blocked. Those are the leads the server copy exists to rescue, and
+// without this they reached Meta with no click id at all.
+const SAFE_FBCLID = /^[A-Za-z0-9_-]{1,255}$/;
+
+function buildFbc(cookieValue, fbclid, ts) {
+  // The browser's real cookie always wins: it is Meta's own, and it may
+  // carry a click this page never saw.
+  if (cookieValue) return cookieValue;
+  if (!SAFE_FBCLID.test(fbclid)) return "";
+  const ms = Math.floor(Number(ts));
+  if (!Number.isFinite(ms) || ms <= 0) return "";
+  return "fb.1." + ms + "." + fbclid;
 }
 
 function readCookie(header, name) {
@@ -868,7 +891,13 @@ async function handleLead(request, env, ctx) {
         ip: request.headers.get("CF-Connecting-IP") || "",
         ua: request.headers.get("User-Agent") || "",
         fbp: readCookie(cookies, "_fbp"),
-        fbc: readCookie(cookies, "_fbc"),
+        // The real cookie when the Pixel wrote one, rebuilt from the click
+        // id the page kept when it did not.
+        fbc: buildFbc(
+          readCookie(cookies, "_fbc"),
+          clean(body._fbclid),
+          clean(body._fbclidTs)
+        ),
       }).catch((err) => console.log("capi threw", err && err.message))
     );
   }

@@ -28,6 +28,44 @@
   if (el) el.value = '1';
 })();
 
+/* Click id.
+
+   Meta's own tag writes an _fbc cookie from the fbclid in the URL, and the
+   server copy of a Lead reads that cookie. When the Pixel is blocked the
+   cookie is never written, so the lead reaches Meta with no click id at
+   all, and those are precisely the leads the server copy exists to rescue.
+
+   This keeps the fbclid itself, with the moment it arrived, and the server
+   builds the cookie's format from it only when the real cookie is missing.
+   Ninety days matches how long Meta treats a click as attributable. */
+(function () {
+  var KEY = 'nc_fbclid';
+  var MAX_AGE = 90 * 24 * 60 * 60 * 1000;
+  var SAFE = /^[A-Za-z0-9_-]{1,255}$/;
+
+  var store = null;
+  try { store = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+
+  try {
+    // Case matters to Meta, so this is kept exactly as it arrived.
+    var id = new URLSearchParams(location.search).get('fbclid') || '';
+    if (SAFE.test(id)) {
+      store = { id: id, t: Date.now() };
+      try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    }
+  } catch (e) {}
+
+  if (!store || !SAFE.test(store.id || '') || typeof store.t !== 'number') return;
+  if (Date.now() - store.t > MAX_AGE) return;
+
+  function set(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.value = value;
+  }
+  set('fbclid_value', store.id);
+  set('fbclid_time', String(store.t));
+})();
+
 /* Touch history for the lead form.
 
    The first-touch block on each page is separate and unchanged: it still
