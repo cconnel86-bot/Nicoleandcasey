@@ -127,6 +127,9 @@ const HIDDEN_FIELDS = new Set([
   // Stamped by the Pixel wrapper for the Conversions API, not by a human.
   "_eventId",
   "_hookVariant",
+  // Set by a ?test=1 visit. Read directly off the body, and kept out of the
+  // notification rows because the subject line already says TEST.
+  "_test",
 ]);
 
 // NWS pages are counted on their own pixel. One place decides, so the
@@ -622,6 +625,12 @@ async function handleLead(request, env, ctx) {
   const stampedId = clean(body._eventId);
   const leadEventId = SAFE_ID.test(stampedId) ? stampedId : crypto.randomUUID();
 
+  // A test of ours, started by a ?test=1 visit. It still reaches the inbox
+  // and the Sheet, both marked TEST, and sends Meta nothing at all. There is
+  // no way to tag a browser Pixel event as a test, so not firing is the only
+  // way to keep it out of the numbers.
+  const isTest = clean(body._test) === "1";
+
   // Every request is kept in a private Sheet as well as the inbox, so a lead
   // survives an email that is missed, filtered or deleted.
   //
@@ -632,7 +641,7 @@ async function handleLead(request, env, ctx) {
   ctx.waitUntil(
     sendToSheet(
       env,
-      sheetRow({ data, email, program, firstName, refPath, leadEventId })
+      sheetRow({ data, email, program, firstName, refPath, leadEventId, isTest })
     ).catch((err) => console.log("sheet threw", err && err.message))
   );
 
@@ -649,7 +658,7 @@ async function handleLead(request, env, ctx) {
       // Resend both use reply_to, and passing that here is ignored
       // silently, which would send replies to NOTIFY_FROM instead.
       replyTo: email,
-      subject: `New fit call request: ${program}`,
+      subject: `${isTest ? "[TEST] " : ""}New fit call request: ${program}`,
       text,
       html,
     });
@@ -669,7 +678,9 @@ async function handleLead(request, env, ctx) {
   // Server copy of the Lead, on the page and id worked out above. Booking
   // pages fire Schedule in the browser, not Lead, so they are left out
   // rather than counted as something they are not.
-  if (!BOOKING_PATHS.includes(refPath)) {
+  if (isTest) {
+    console.log("capi skipped: test submission");
+  } else if (!BOOKING_PATHS.includes(refPath)) {
     const cookies = request.headers.get("Cookie") || "";
     const variant = clean(body._hookVariant);
     ctx.waitUntil(
@@ -745,11 +756,12 @@ fbq('track', 'PageView');
       var isFormSubmit = url.indexOf('formsubmit.co/ajax/') !== -1;
       if (!isApi && !isFormSubmit) return origFetch.apply(this, arguments);
 
-      var program = '', qualified = false, eventId = '';
+      var program = '', qualified = false, eventId = '', isTest = false;
       try {
         var sent = JSON.parse(init && init.body || '{}');
         program = sent.Program || '';
         qualified = sent.Qualified === 'Yes';
+        isTest = sent._test === '1';
 
         // Stamp the request on its way out. Booking pages send Schedule,
         // which has no server copy, so they are left untouched. If anything
@@ -774,6 +786,9 @@ fbq('track', 'PageView');
       p.then(function (res) {
         if (!res || !res.ok || fired) return;
         fired = true;
+        // A test of ours. Clarity still records it, so the session is there
+        // to watch, but Meta is told nothing.
+        if (isTest) return;
         var params = { content_name: program || path, content_category: path };
         // only /start sets this, so every other page is unaffected
         try { if (window.__hookVariant) params.hook_variant = window.__hookVariant; } catch (e) {}

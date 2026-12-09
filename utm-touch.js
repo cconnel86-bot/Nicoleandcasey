@@ -1,3 +1,33 @@
+/* Test mode.
+
+   A visit carrying ?test=1 is a test of ours, not a real lead. The flag
+   rides to the form in sessionStorage, so it survives the walk from a
+   landing page to the page with the form in the same tab, and dies with
+   the tab.
+
+   Deliberately not localStorage. A test flag that outlived the tab would
+   sit in the browser and quietly keep every later real submission from
+   that browser out of the data, which is a trap worth avoiding. */
+(function () {
+  var KEY = 'nc_test';
+  var on = false;
+  function fromUrl() {
+    try { return new URLSearchParams(location.search).get('test') === '1'; }
+    catch (e) { return false; }
+  }
+  try {
+    if (fromUrl()) sessionStorage.setItem(KEY, '1');
+    on = sessionStorage.getItem(KEY) === '1';
+  } catch (e) {
+    // Storage blocked. This page's own query string still works, so a
+    // single-page test is not lost.
+    on = fromUrl();
+  }
+  if (!on) return;
+  var el = document.getElementById('nc_test');
+  if (el) el.value = '1';
+})();
+
 /* Touch history for the lead form.
 
    The first-touch block on each page is separate and unchanged: it still
