@@ -54,6 +54,38 @@
     return 'e' + Date.now() + '-' + Math.random().toString(16).slice(2, 10);
   }
 
+  // A ?test=1 visit, marked by utm-touch.js on the pages that carry it.
+  function isTest() {
+    var el = document.getElementById('nc_test');
+    return !!(el && el.value === '1');
+  }
+
+  /* A submission that did not go through, counted with its reason.
+
+     These were invisible. Someone hit a bot check or a network error, saw
+     a message, and left, and nothing anywhere recorded that it happened.
+     A form that silently fails for some share of people looks exactly like
+     a form nobody wanted to fill in.
+
+     Once per reason per page load, so somebody retrying three times is one
+     problem rather than three. Test submissions reach Clarity, where the
+     session is worth watching, but never Meta. */
+  var reported = {};
+  function failed(reason) {
+    if (reported[reason]) return;
+    reported[reason] = true;
+
+    try {
+      if (window.clarity) window.clarity('event', 'submit_failed_' + reason);
+    } catch (e) {}
+
+    if (isTest()) return;
+    var params = { reason: reason };
+    try { if (window.__hookVariant) params.hook_variant = window.__hookVariant; } catch (e) {}
+    try { if (window.__landingPage) params.landing_page = window.__landingPage; } catch (e) {}
+    try { fbq('trackCustom', 'SubmitFailed', params); } catch (e) {}
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
@@ -64,7 +96,7 @@
     var tsToken = '';
     if (window.turnstile) {
       tsToken = turnstile.getResponse();
-      if (!tsToken) { show('ctaTsNote', true); return; }
+      if (!tsToken) { show('ctaTsNote', true); failed('turnstile_missing'); return; }
       show('ctaTsNote', false);
     }
 
@@ -109,6 +141,9 @@
         if (!res.ok) throw new Error('fallback failed');
         succeed(firstName);
       }).catch(function () {
+        // Both paths gone. This is the only case where a lead is actually
+        // lost, so it is the one worth seeing in the numbers.
+        failed('fallback_failed');
         reset();
         show('ctaError', true);
       });
@@ -126,15 +161,21 @@
       if (res.status === 400 || res.status === 403 || res.status === 413) {
         return res.json().catch(function () { return {}; }).then(function (out) {
           reset();
-          if (out && out.error === 'bad_email') show('ctaError', true);
+          var badEmail = !!(out && out.error === 'bad_email');
+          failed(badEmail ? 'bad_email' : 'rejected');
+          if (badEmail) show('ctaError', true);
           else show('ctaTsNote', true);
         });
       }
 
       // 5xx or anything else: the send is broken on our side, not theirs.
+      // The fallback below may still rescue the lead, so this is not
+      // necessarily a lost one, but it is always worth knowing about.
+      failed('notify_failed');
       return viaFormSubmit();
     }).catch(function () {
       // Network error, DNS failure, offline, blocked request.
+      failed('network');
       return viaFormSubmit();
     });
   });
