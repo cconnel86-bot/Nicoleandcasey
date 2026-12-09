@@ -12,6 +12,49 @@
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/base.css">
 <style>
+  /* ---------- intro reel ----------
+     Sits directly under the hero. Temporary by design: a better cut is
+     coming, and swapping it means changing the two constants in the script
+     at the bottom of this page. Capped by height rather than width so the
+     whole reel fits one phone screen with room around it, and so it stays
+     about 360px wide on a desktop instead of running full width. */
+  .home-intro {
+    border-top: 1px solid var(--border);
+    padding: clamp(2rem,5vw,3rem) 1.2rem clamp(2.2rem,5vw,3rem);
+    text-align: center;
+  }
+  .hi-video {
+    position: relative; width: fit-content; margin: 0 auto; line-height: 0;
+  }
+  .hi-video video {
+    display: block; margin: 0 auto; max-width: 100%;
+    height: min(68vh, 640px); aspect-ratio: 9 / 16;
+    object-fit: cover; background: #14110f;
+  }
+  .home-intro .hi-sound {
+    position: absolute; right: .5rem; bottom: .5rem;
+    background: rgba(255,255,255,.94); color: #14110f;
+    border: 0; border-radius: 999px;
+    font-family: var(--font-body); font-size: .72rem; letter-spacing: .05em;
+    padding: .45rem .75rem; cursor: pointer; line-height: 1;
+    box-shadow: 0 1px 6px rgba(0,0,0,.35);
+  }
+  .home-intro .hi-sound:focus-visible {
+    outline: 2px solid var(--heading); outline-offset: 2px;
+  }
+  .home-intro .hi-cta {
+    display: inline-block; margin-top: 1.4rem; text-decoration: none;
+    background: var(--heading); color: var(--bg);
+    font-family: var(--font-body); letter-spacing: .08em;
+    /* This label is far longer than the one other button on the page, so on
+       a phone it scales down rather than wrapping into a slab wider than the
+       reel above it. Desktop keeps the page's usual .95rem. */
+    font-size: clamp(.78rem, 3.4vw, .95rem);
+    padding: .85rem clamp(1.2rem, 5vw, 2.2rem); max-width: 100%;
+    transition: opacity .25s;
+  }
+  .home-intro .hi-cta:hover { opacity: .85; }
+
   .home-book {
     max-width: 760px; margin: 0 auto; text-align: center;
     border-top: 1px solid var(--border);
@@ -105,6 +148,14 @@
 
   </header>
 
+  <!-- Intro reel. The hero's own looping video above is untouched. The
+       headline is burned into this video, so there is deliberately no
+       heading here. -->
+  <section class="home-intro">
+    <div class="hi-video" id="homeIntro"></div>
+    <a class="hi-cta" id="introCta" href="https://nicoleandcasey.com/before-the-first-date/">Book your free 30-minute call</a>
+  </section>
+
   <main class="home-grid">
 
     <!-- NICOLE -->
@@ -188,6 +239,100 @@ document.querySelectorAll('.story-video').forEach(function(box){
       'allow="autoplay; encrypted-media; fullscreen" allowfullscreen frameborder="0"></iframe>';
   }, { once:true });
 });
+</script>
+
+<script>
+/* The homepage intro reel.
+
+   Temporary by design, so the two constants below are the only things that
+   change when a better cut arrives. The filenames carry a version, so a new
+   file is never served from cache under an old name.
+
+   A phone will only autoplay a video that is muted and inline, so it starts
+   that way, and the button is the only route to sound, which is the only
+   thing a browser accepts as a deliberate choice. Turning sound on restarts
+   the reel, so the first words are not missed.
+
+   preload is none and nothing downloads until the reel is actually on
+   screen, so a visitor who never scrolls past the hero pays nothing for it. */
+(function () {
+  var VIDEO_SRC  = '/assets/home-intro-v1.mp4';
+  var POSTER_SRC = '/assets/home-intro-v1.jpg';
+
+  if (!VIDEO_SRC) return;
+  var slot = document.getElementById('homeIntro');
+  if (!slot) return;
+
+  var v = document.createElement('video');
+  v.src = VIDEO_SRC;
+  if (POSTER_SRC) v.poster = POSTER_SRC;
+  v.loop = true;
+  v.muted = true;
+  v.preload = 'none';
+  // Attributes as well as properties: some in-app browsers read the markup.
+  v.setAttribute('muted', '');
+  v.setAttribute('loop', '');
+  v.setAttribute('playsinline', '');
+  v.setAttribute('webkit-playsinline', '');
+  v.setAttribute('aria-label', 'Nicole and Casey, introduction');
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'hi-sound';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.textContent = 'Tap for sound';
+
+  // Same pair the attunement page sends, once per page load, tagged so the
+  // homepage can be split from the ad landing pages.
+  var sent = {};
+  function track(name, metaName) {
+    if (sent[name]) return;
+    sent[name] = true;
+    try { clarity('event', name); } catch (e) {}
+    try { fbq('trackCustom', metaName, { landing_page: 'home' }); } catch (e) {}
+  }
+
+  btn.addEventListener('click', function () {
+    v.muted = !v.muted;
+    btn.textContent = v.muted ? 'Tap for sound' : 'Sound on';
+    btn.setAttribute('aria-pressed', v.muted ? 'false' : 'true');
+    if (!v.muted) {
+      v.currentTime = 0;
+      track('reel_sound_on', 'ReelSoundOn');
+    }
+    try { v.play(); } catch (e) {}
+  });
+
+  slot.appendChild(v);
+  slot.appendChild(btn);
+
+  // The button under the reel. placement tells this click apart from any
+  // other CTA, so clicks earned by the video can be counted on their own.
+  var cta = document.getElementById('introCta');
+  if (cta) {
+    cta.addEventListener('click', function () {
+      if (sent.intro_cta_click) return;
+      sent.intro_cta_click = true;
+      try { clarity('event', 'intro_cta_click'); } catch (e) {}
+      try {
+        fbq('trackCustom', 'CTAClick', { placement: 'home_intro', landing_page: 'home' });
+      } catch (e) {}
+    });
+  }
+
+  // Plays while on screen, pauses when it leaves. Also what starts the
+  // download, because preload is none.
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { try { v.play(); } catch (err) {} }
+        else if (!v.paused) { v.pause(); }
+      });
+    }, { threshold: 0.4 }).observe(v);
+  } else {
+    try { v.play(); } catch (e) {}
+  }
+})();
 </script>
 
 <script src="/nav.js?v=5" defer></script>
