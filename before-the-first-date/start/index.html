@@ -107,14 +107,14 @@ body.pf{
      call button must still be fully visible without scrolling, and the
      tallest variant (B) leaves 354px of headroom. */
   .st-photo{
-    width:100%; height:190px; overflow:hidden; background:var(--pf-surface);
-    margin:0 0 .9rem;
+    width:100%; height:150px; overflow:hidden; background:var(--pf-surface);
+    margin:0 0 .75rem;
   }
   .st-photo img{
     display:block; width:100%; height:100%;
     object-fit:cover; object-position:50% 35%;
   }
-  @media (max-width:23.5rem){ .st-photo{ height:160px; } }
+  @media (max-width:23.5rem){ .st-photo{ height:130px; } }
   /* On a wide screen the band lines up with the text column instead of
      running full bleed, sits straight on the page with no panel behind it,
      and is tall enough to show both faces whole: 32rem is 640px here, and
@@ -155,7 +155,13 @@ body.pf{
   }
   .st-hero p{ margin:0 0 .4rem; font-size:.88rem; line-height:1.3; }
   .st-quote{ font-style:italic; color:var(--pf-heading); }
-  .st-three{ list-style:none; margin:0 0 .45rem; padding:0; }
+  .st-quote[hidden]{ display:none; }
+  /* The one sentence that carries the offer on the first screen. */
+  .st-sub{ margin:0 0 .5rem; }
+  /* The worked example used to sit above the button. It now sits below
+     the offer paragraph, so the first screen is headline, example line,
+     one sentence and the button, and nothing else. */
+  .st-three{ list-style:none; margin:1.1rem 0 .45rem; padding:0; }
   .st-three li{
     position:relative; margin:0 0 .28rem; padding-left:.75rem;
     line-height:1.27; font-size:.88rem;
@@ -288,23 +294,26 @@ body.pf{
 </figure>
 
 <section class="st-hero">
+  <!-- First screen: headline, the one line from the ad, one sentence, the
+       button. Clarity put average scroll at 23.7% over 705 visits with 8
+       seconds of active time, so anything that is not those four things has
+       moved below the button rather than competing with it. -->
   <h1>Same text. Three different men.</h1>
   <p class="st-quote">"Hey, how was your weekend?"</p>
+  <p class="st-sub">His words will not tell you which one he is. What he does next will, and that is a skill you can practice.</p>
+  <a class="pf-btn st-cta" id="heroCta" href="#start">Book your free 30-minute call</a>
+  <p class="st-reassure">No pressure. We'll tell you honestly if we can help.</p>
+  <figure class="st-quote-block">
+    <blockquote>“I never felt dropped by him even for a second.”</blockquote>
+    <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
+  </figure>
+  <p class="st-offer">Before the First Date is where you practice reading these moments, with a man and a woman coaching you, before you invest your heart.</p>
   <ul class="st-three">
     <li>One asks a follow-up about your answer. <strong>He wants to know you.</strong></li>
     <li>One turns it back to himself, or to how you look. <strong>He wants attention.</strong></li>
     <li>One replies once and goes quiet. <strong>He just wanted a reply.</strong></li>
   </ul>
   <p class="st-turn">The words don't tell you. What he does next does.</p>
-  <!-- The ask and the proof sit here, above the offer paragraph, because
-       about half of visitors never scroll past this screen. -->
-  <a class="pf-btn st-cta" id="heroCta" href="#start">Book your free 30-minute call</a>
-  <p class="st-reassure">No pitch. We'll tell you honestly if we can help.</p>
-  <figure class="st-quote-block">
-    <blockquote>“I never felt dropped by him even for a second.”</blockquote>
-    <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
-  </figure>
-  <p class="st-offer">Before the First Date is where you practice reading these moments, with a man and a woman coaching you, before you invest your heart.</p>
 </section>
 
 <script>
@@ -321,13 +330,28 @@ body.pf{
 (function () {
   var VARIANTS = [
       {
+          "key": "rt reel9",
+          "letter": "RT",
+          "heading": "Still weighing it up?",
+          "sub": "One free 30-minute call with both of us, an honest answer about whether we can help, and nothing to decide on the call."
+      },
+      {
           "key": "three texts",
-          "letter": "B"
+          "letter": "B",
+          "heading": "Same text. Three different men.",
+          "example": "\"Hey, how was your weekend?\"",
+          "sub": "His words will not tell you which one he is. What he does next will, and that is a skill you can practice."
+          /* No lines here on purpose. B's three are already in the HTML
+             above, each with its own bold payoff clause, and the rewrite
+             below replaces a whole line with one bold run. Rewriting B
+             with its own copy would quietly drop those clauses. */
       },
       {
           "key": "not serious",
           "letter": "D",
           "heading": "Same words. Two different men.",
+          "example": "\"I'm not looking for anything serious.\"",
+          "sub": "One means not yet. One means not with you. Learn to tell which before you are already attached.",
           "lines": [
               "\"I'm not looking for anything serious.\"",
               "One means not yet.",
@@ -339,6 +363,7 @@ body.pf{
           "key": "2 min",
           "letter": "E",
           "heading": "Two minutes or two days.",
+          "sub": "Reply speed tells you almost nothing. Learn what actually shows you he is interested.",
           "lines": [
               "A fast reply doesn't mean he's into you.",
               "A slow one doesn't mean he isn't.",
@@ -351,6 +376,7 @@ body.pf{
           "key": "easy to talk",
           "letter": "F",
           "heading": "\"You're so easy to talk to.\"",
+          "sub": "From one man it is genuine. From another it is the opening line. You can learn to hear the difference.",
           "lines": [
               "From one man, it's genuine.",
               "From another, it's the opening line.",
@@ -362,6 +388,7 @@ body.pf{
           "key": "practice",
           "letter": "A",
           "heading": "You know your patterns. Now practice past them.",
+          "sub": "Rehearse the early conversations with a coach playing the match, talk through what you noticed, then meet the real one.",
           "lines": [
               "Practice the early conversations with a coach playing the match.",
               "Talk through what you noticed.",
@@ -373,15 +400,27 @@ body.pf{
       }
   ];
 
+  // Copy for a visitor who arrives with no ad behind them, or with a
+  // utm_content that matches no ad. B's words are in the HTML so the page
+  // is complete with JavaScript off; this replaces them when it runs.
+  var DEFAULT = {
+      "heading": "Read him before you fall for him.",
+      "sub": "Practice the early conversations with a man and a woman coaching you, before you invest your heart."
+  };
+
   var uc = '';
   try {
     uc = (new URLSearchParams(location.search).get('utm_content') || '').toLowerCase();
   } catch (e) {}
+  // Ad names arrive punctuated in ways nobody controls: "RT_reel9",
+  // "rt-reel9", "RT  reel9". Collapsing everything that is not a letter or
+  // a digit to one space makes the keys below match all of them.
+  var norm = uc.replace(/[^a-z0-9]+/g, ' ').replace(/^ | $/g, '');
 
   var hit = null;
-  if (uc) {
+  if (norm) {
     for (var i = 0; i < VARIANTS.length; i++) {
-      if (uc.indexOf(VARIANTS[i].key) !== -1) { hit = VARIANTS[i]; break; }
+      if (norm.indexOf(VARIANTS[i].key) !== -1) { hit = VARIANTS[i]; break; }
     }
   }
 
@@ -391,34 +430,44 @@ body.pf{
   // read back by the Meta Pixel wrapper so Lead carries the variant
   window.__hookVariant = letter;
 
+  // The first screen always moves as one piece: headline, the example line
+  // from the ad, and the one sentence under it. A variant with no example
+  // line of its own carries it inside the headline instead, so the line is
+  // hidden rather than left showing B's.
+  var copy = hit || DEFAULT;
+  var h = document.querySelector('.st-hero h1');
+  var sub = document.querySelector('.st-sub');
+  var q = document.querySelector('.st-quote');
+  if (h && copy.heading) h.textContent = copy.heading;
+  if (sub && copy.sub) sub.textContent = copy.sub;
+  if (q) {
+    if (copy.example) { q.textContent = copy.example; q.hidden = false; }
+    else { q.hidden = true; }
+  }
+
+  // Below the fold: the worked example and the line that turns it. Only a
+  // variant that brings its own three lines rewrites them; the rest leave
+  // B's in place, which is what a visitor who scrolls that far already
+  // expects to find.
   if (hit && hit.lines) {
-    var h = document.querySelector('.st-hero h1');
     var lis = document.querySelectorAll('.st-three li');
-    if (h && lis.length === hit.lines.length) {
-      h.textContent = hit.heading;
+    if (lis.length === hit.lines.length) {
       for (var j = 0; j < lis.length; j++) {
         var strong = document.createElement('strong');
         strong.textContent = hit.lines[j];
         lis[j].textContent = '';
         lis[j].appendChild(strong);
       }
-      // Only B is written around the "Hey, how was your weekend?" line. The
-      // others carry their own framing, so it is hidden for them.
-      var q = document.querySelector('.st-quote');
-      if (q) q.style.display = 'none';
+    }
+    if (hit.turn) {
+      var turn = document.querySelector('.st-turn');
+      if (turn) turn.textContent = hit.turn;
+    }
 
-      if (hit.turn) {
-        var turn = document.querySelector('.st-turn');
-        if (turn) turn.textContent = hit.turn;
-      }
-
-      // The lesson lives below this script, so it is not in the DOM yet.
-      // Hand the copy to the small script that sits right after it. Set
-      // inside this guard on purpose: hero and lesson move together, or
-      // neither moves.
-      if (hit.lesson) {
-        window.__hookLesson = { text: hit.lesson, heading: hit.lessonHeading || '' };
-      }
+    // The lesson lives below this script, so it is not in the DOM yet.
+    // Hand the copy to the small script that sits right after it.
+    if (hit.lesson) {
+      window.__hookLesson = { text: hit.lesson, heading: hit.lessonHeading || '' };
     }
   }
 
