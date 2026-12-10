@@ -38,6 +38,16 @@ const MOVED = new Map([
   ["/before-the-first-", "/before-the-first-date/"],
 ]);
 
+// Ad landing pages served from /practice-dating/index.html. Each one keeps
+// its own URL; only the file behind it is shared. The keys carry the
+// trailing slash because canonicalPath redirects a bare path to the slash
+// form first, so that is the only shape which ever reaches the asset
+// lookup below.
+const PRACTICE_PAGES = new Set([
+  "/practice-dating/safe/",
+  "/practice-dating/how-it-works/",
+]);
+
 function canonicalPath(url) {
   const path = url.pathname;
 
@@ -1148,7 +1158,17 @@ export default {
     const to = canonicalPath(url);
     if (to) return Response.redirect(new URL(to, url).toString(), 301);
 
-    const response = await env.ASSETS.fetch(request);
+    // The three practice-dating ad URLs are one page. Each ad gets a real
+    // URL of its own, and the page picks its opening from the path, which
+    // a link shortener or an in-app browser cannot strip the way it strips
+    // utm_content. Serving one file keeps a later fix from having to be
+    // made three times, which is how copies drift apart.
+    //
+    // The visitor's URL is untouched: only the asset lookup is redirected.
+    const alias = PRACTICE_PAGES.has(path) ? "/practice-dating/" : "";
+    const response = await env.ASSETS.fetch(
+      alias ? new Request(new URL(alias, url).toString(), request) : request
+    );
 
     const type = response.headers.get("content-type") || "";
     if (!type.includes("text/html")) return response;

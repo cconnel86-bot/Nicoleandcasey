@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Ad landing page. Kept out of search so it never competes with
+     /before-the-first-date, which is the page we want ranking. -->
+<meta name="robots" content="noindex,follow">
+<script>window.__landingPage = "practice-dating";</script>
+<link rel="canonical" href="https://nicoleandcasey.com/practice-dating/">
+<title>Practice dating | Bridge to Healthy Love</title>
+<meta name="description" content="A practice relationship container: an agreed-on space to practice dating and relationship skills, with a set length, clear limits, and two coaches guiding every step.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<link rel="stylesheet" href="/theme.css">
+
+<style>
+:root{
+    --pf-bg:        var(--bg,        #FBF8F4);
+    --pf-surface:   var(--surface,   #FFFFFF);
+    --pf-text:      var(--text,      #2F2A26);
+    --pf-heading:   var(--heading,   #1E1B19);
+    --pf-accent:    var(--accent,    #A8654F);
+    --pf-muted:     var(--muted,     #6B625B);
+    --pf-border:    var(--border,    #E4DDD4);
+    --pf-font-h:    var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+    --pf-font-b:    var(--font-body,    'Jost', system-ui, sans-serif);
+    --pf-max: 46rem;
+  }
+*,*::before,*::after{ box-sizing:border-box; }
+html{ overflow-x:hidden; }
+body.pf{
+    margin:0; background:var(--pf-bg); color:var(--pf-text);
+    font-family:var(--pf-font-b); font-weight:300; font-size:1.0625rem; line-height:1.72;
+    overflow-x:hidden; overflow-wrap:break-word; -webkit-font-smoothing:antialiased;
+  }
+.pf-wrap{ max-width:var(--pf-max); margin:0 auto; padding:0 1.5rem; }
+.pf p{ margin:0 0 1.25rem; }
+.pf p:last-child{ margin-bottom:0; }
+.pf strong{ font-weight:500; color:var(--pf-heading); }
+.pf a{
+    color:var(--pf-accent); text-decoration:none;
+    border-bottom:1px solid rgba(168,101,79,.35);
+  }
+.pf a:hover{ border-bottom-color:var(--pf-accent); }
+.pf a:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; border-radius:2px; }
+.pf a.pf-btn{
+    display:inline-block; max-width:100%; text-align:center;
+    background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent);
+    font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    padding:1rem 2rem; transition:background .2s ease, color .2s ease;
+  }
+.pf a.pf-btn:hover{ background:transparent; color:var(--pf-accent); }
+.pf-cta{ padding-block:3.5rem 4rem; border-top:1px solid var(--pf-border); }
+.pf-form{ max-width:32rem; margin-top:2rem; }
+.pf-field{ margin-bottom:1.2rem; }
+.pf-form label{ display:block; font-size:.7rem; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--pf-muted); margin-bottom:.45rem; }
+.pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:300; }
+.pf-form input, .pf-form textarea, .pf-form select{
+    width:100%; background:var(--pf-surface); border:1px solid var(--pf-border); padding:.8rem .95rem; border-radius:0;
+    font-family:var(--pf-font-b); font-weight:300; font-size:1rem; color:var(--pf-text); outline:none;
+    transition:border-color .25s; -webkit-appearance:none; appearance:none;
+  }
+.pf-form select{
+    background-image:linear-gradient(45deg,transparent 50%,var(--pf-muted) 50%),linear-gradient(135deg,var(--pf-muted) 50%,transparent 50%);
+    background-position:calc(100% - 1.2rem) 1.15rem, calc(100% - .85rem) 1.15rem; background-size:.35rem .35rem; background-repeat:no-repeat;
+    padding-right:2.5rem;
+  }
+.pf-form input:focus, .pf-form textarea:focus, .pf-form select:focus{ border-color:var(--pf-accent); }
+.pf-form textarea{ min-height:7rem; resize:vertical; }
+.pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
+.pf-submit{
+    width:100%; cursor:pointer; background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent); padding:1.05rem 1rem;
+    font-family:var(--pf-font-b); font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    transition:background .25s, color .25s;
+  }
+.pf-submit:hover{ background:transparent; color:var(--pf-accent); }
+.pf-submit:disabled{ background:var(--pf-muted); border-color:var(--pf-muted); cursor:wait; }
+.pf .pf-formnote{ font-size:.85rem; color:var(--pf-muted); margin-top:.9rem; text-align:center; }
+.pf .pf-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+.pf-alert a{ color:inherit; }
+.pf-done{ display:none; max-width:34rem; margin-top:2rem; }
+.pf-done h3{ font-family:var(--pf-font-h); font-weight:400; font-size:1.6rem; color:var(--pf-heading); margin:0 0 .75rem; }
+.pf .pf-bookwrap{ margin:1.5rem 0; }
+.pf .pf-bookwrap a.pf-btn{ border-bottom:none; }
+.pf-foot{ border-top:1px solid var(--pf-border); margin-top:3rem; padding-block:2.25rem 3.5rem; font-size:.82rem; color:var(--pf-muted); line-height:1.6; }
+.pf-foot p{ margin:0 0 .6rem; }
+.pf .pf-label{ font-size:.7rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--pf-muted); margin:0 0 1.5rem; }
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+
+  /* ---------- screen one ----------
+     Sized to fit one screen inside the Facebook in-app browser, which gives
+     roughly 150px less height than Safari because of its own top and bottom
+     bars. Type and spacing are deliberately tighter than the rest of the site. */
+  .st-top{ padding:.5rem 1rem 0; }
+  .pf a.st-logo{
+    font-family:var(--pf-font-h); font-size:.92rem; letter-spacing:.06em;
+    color:var(--pf-heading); text-decoration:none; border:0;
+  }
+  /* ---------- photo band ----------
+     Fixed height so the box is reserved before the image decodes and nothing
+     shifts. Height is capped by the hard rule: on a 390x844 phone the fit
+     call button must still be fully visible without scrolling, and the
+     tallest variant (B) leaves 354px of headroom. */
+  .st-photo{
+    width:100%; height:190px; overflow:hidden; background:var(--pf-surface);
+    margin:0 0 .9rem;
+  }
+  .st-photo img{
+    display:block; width:100%; height:100%;
+    object-fit:cover; object-position:50% 35%;
+  }
+  @media (max-width:23.5rem){ .st-photo{ height:160px; } }
+  /* On a wide screen the band lines up with the text column instead of
+     running full bleed, sits straight on the page with no panel behind it,
+     and is tall enough to show both faces whole: 32rem is 640px here, and
+     338px is this image's own height at that width, so nothing is cropped. */
+  @media (min-width:700px){
+    .st-photo{
+      max-width:32rem; height:338px; padding:0; background:none;
+      margin-left:auto; margin-right:auto;
+    }
+  }
+
+  /* ---------- sticky fit call button ----------
+     Visible from page load, because the photo pushes the hero button below
+     the fold in the Facebook in-app browser. Hidden while the form itself is
+     on screen so it never sits over the fields, and back again above it. */
+  .st-sticky{
+    position:fixed; z-index:40; left:0; right:0; bottom:0;
+    padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom, 0px));
+    background:linear-gradient(to top, var(--pf-bg) 62%, rgba(251,248,244,0));
+    transition:opacity .18s ease, transform .18s ease, visibility 0s linear 0s;
+  }
+
+  .st-sticky.off{
+    opacity:0; transform:translateY(.5rem);
+    pointer-events:none; visibility:hidden;
+    transition:opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  }
+  .pf .st-sticky a.pf-btn{
+    display:block; width:100%; max-width:32rem; text-align:center;
+    margin-left:auto; margin-right:auto;
+    padding:.8rem 1rem; font-size:.78rem;
+  }
+  .st-hero{ max-width:34rem; margin:0 auto; padding:.15rem 1rem 1rem; }
+  .st-hero h1{
+    font-family:var(--pf-font-h); font-weight:500;
+    font-size:clamp(1.28rem,5.4vw,1.9rem); line-height:1.07;
+    color:var(--pf-heading); margin:.15rem 0 .4rem;
+  }
+  .st-hero p{ margin:0 0 .4rem; font-size:.88rem; line-height:1.3; }
+  .st-quote{ font-style:italic; color:var(--pf-heading); }
+  .st-three{ list-style:none; margin:0 0 .45rem; padding:0; }
+  .st-three li{
+    position:relative; margin:0 0 .28rem; padding-left:.75rem;
+    line-height:1.27; font-size:.88rem;
+  }
+  .st-three li::before{
+    content:""; position:absolute; left:0; top:.52em;
+    width:.28rem; height:.28rem; border-radius:50%; background:var(--pf-accent);
+  }
+  .pf a.pf-btn.st-cta{
+    display:block; width:100%; text-align:center; margin:.55rem 0 0;
+    padding:.8rem 1rem; font-size:.78rem;
+  }
+  /* The offer paragraph follows Maya's credit line, so it needs the gap a
+     new section would have rather than the paragraph spacing of the hero. */
+  .st-hero .st-quote-block + .st-offer{ margin-top:1.1rem; }
+  /* ---------- practice dating ----------
+     The lead paragraph under the headline, then Nicole's video. The video's
+     own shape drives the box: height is capped so the button below stays
+     reachable, and width follows from the file rather than being forced,
+     so a portrait clip and a landscape one both sit correctly. */
+  .pd-lead{
+    margin:.6rem 0 0; font-size:1rem; line-height:1.5;
+  }
+  .pd-videowrap{
+    padding:0 1.2rem clamp(1.4rem,4vw,2rem);
+  }
+  .pd-video{
+    position:relative; width:fit-content; max-width:100%;
+    margin:0 auto; line-height:0;
+  }
+  .pd-video video{
+    display:block; max-width:100%; max-height:min(70vh,560px);
+    height:auto; width:auto; background:#14110f;
+  }
+  /* The poster sits under a real button, so the first tap is a deliberate
+     one and the browser allows sound. */
+  .pd-play{
+    position:absolute; inset:0; width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    background:transparent; border:0; padding:0; cursor:pointer;
+  }
+  .pd-play::after{
+    content:''; width:4.2rem; height:4.2rem; border-radius:50%;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 2px 12px rgba(0,0,0,.4);
+    clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+  }
+  .pd-play span{
+    position:absolute; width:0; height:0;
+    border-left:1.35rem solid #14110f;
+    border-top:.9rem solid transparent;
+    border-bottom:.9rem solid transparent;
+    margin-left:.35rem;
+  }
+  .pd-play:focus-visible{ outline:2px solid var(--heading); outline-offset:3px; }
+
+  /* The line that takes the pressure off, directly under the first button. */
+  .pf .st-reassure{
+    margin:.4rem 0 0; text-align:center;
+    font-size:.78rem; line-height:1.3; color:var(--pf-muted);
+  }
+  /* the shared .pf-cta padding leaves a large gap under the button on a page
+     this short, so tighten just the top of the form section here */
+  .pf-cta#start{ padding-top:1.3rem; }
+  /* match the hero column exactly, instead of .pf-wrap's wider default */
+  @media (min-width:700px){
+    .pf-cta#start{ max-width:34rem; padding-left:1rem; padding-right:1rem; }
+  }
+  .st-formhead{
+    font-family:var(--pf-font-h); font-weight:400;
+    font-size:clamp(1.15rem,4.6vw,1.5rem); line-height:1.15;
+    color:var(--pf-heading); margin:0 0 1rem;
+  }
+  /* ---------- testimonial ----------
+     Sits in the hero now, under the first button, so the proof arrives on
+     the same screen as the ask. Deliberately outside the sticky button
+     logic, which watches only #topCta and #start. */
+  .st-quote-block{ margin:.7rem 0 0; text-align:center; }
+  .st-quote-block blockquote{
+    margin:0 0 .2rem; font-style:italic;
+    font-size:.86rem; line-height:1.35; color:var(--pf-heading);
+  }
+  .st-quote-block figcaption{
+    font-size:.72rem; letter-spacing:.02em; color:var(--pf-muted);
+  }
+  .st-more{ max-width:34rem; margin:1.4rem auto 0; padding:0 1rem; text-align:center; }
+
+  /* ---------- below screen one ----------
+     The lesson, how it works, the video, the call and the questions. One
+     column on the same 34rem measure as the hero, so the whole page reads
+     as a single line down the screen. Spacing is a little looser than the
+     hero, which is compressed to fit one screen. */
+  .st-body{ max-width:34rem; margin:0 auto; padding:0 1rem; }
+  .st-sec{ margin:1.5rem 0 0; }
+  .st-body h2{
+    font-family:var(--pf-font-h); font-weight:500;
+    font-size:clamp(1.05rem,4.2vw,1.3rem); line-height:1.15;
+    color:var(--pf-heading); margin:0 0 .45rem;
+  }
+  .st-body p{ margin:0; font-size:.9rem; line-height:1.45; }
+  .st-steps{ counter-reset:st; list-style:none; margin:0; padding:0; }
+  .st-steps li{
+    counter-increment:st; position:relative; padding-left:1.6rem;
+    margin:0 0 .5rem; font-size:.9rem; line-height:1.45;
+  }
+  .st-steps li:last-child{ margin-bottom:0; }
+  .st-steps li::before{
+    content:counter(st); position:absolute; left:0; top:0;
+    font-family:var(--pf-font-h); font-weight:600; font-size:.98rem;
+    color:var(--pf-accent);
+  }
+  .st-qa h3{
+    font-family:var(--pf-font-b); font-weight:500; font-size:.88rem;
+    line-height:1.3; color:var(--pf-heading); margin:.8rem 0 .15rem;
+  }
+  .st-qa h3:first-of-type{ margin-top:0; }
+  .st-body .st-watch{ margin:0 0 .4rem; }
+  /* Video review. base.css is not loaded on this page, so the handful of
+     rules the click-to-play thumbnail needs are copied here, the same way
+     /before-the-first-date does it. */
+  .story-video{
+    position:relative; margin:0; width:100%;
+    aspect-ratio:16/9; background:#14110f; overflow:hidden;
+  }
+  .story-video iframe, .story-video img{
+    position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover;
+  }
+  .story-video-play{
+    position:absolute; inset:0; width:100%; height:100%;
+    padding:0; border:0; background:none; cursor:pointer;
+  }
+  .story-video-btn{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:3.4rem; height:3.4rem; border-radius:50%; background:rgba(255,255,255,.88);
+  }
+  .story-video-btn::after{
+    content:""; position:absolute; top:50%; left:56%; transform:translate(-50%,-50%);
+    border-style:solid; border-width:.55rem 0 .55rem .9rem;
+    border-color:transparent transparent transparent #14110f;
+  }
+  .story-video-play:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; }
+  /* The main button now sits after the content it is asking them to act on,
+     so it needs more air above it than it did in the hero. */
+  .pf .st-body a.pf-btn.st-cta{ margin-top:1.7rem; }
+  .pf .st-ask{
+    margin:.65rem 0 0; text-align:center; font-size:.82rem; color:var(--pf-muted);
+  }
+
+  /* Cal.com's inline embed. It measures its own content and sets the iframe
+     height itself, so this only reserves room before that happens and keeps
+     it inside the column on a narrow phone. */
+  .cal-embed{
+    width:100%; margin:.8rem 0 .2rem;
+    min-height:28rem; overflow:hidden;
+  }
+  .cal-embed iframe{ width:100% !important; border:0; }
+</style>
+</head>
+<body class="pf">
+
+<header class="st-top">
+  <a class="st-logo" href="/">Nicole &amp; Casey</a>
+</header>
+
+<figure class="st-photo">
+  <picture>
+    <source srcset="/assets/bfd-start-restaurant.webp" type="image/webp">
+    <img src="/assets/bfd-start-restaurant.jpg" width="1200" height="633"
+         alt="Nicole and Casey" fetchpriority="high" decoding="async">
+  </picture>
+</figure>
+
+<!-- PC1's opening is written into the markup, so the main URL is complete
+     with JavaScript off. The two other paths swap the heading and the lead
+     through textContent, in the script below, before first paint. -->
+<section class="st-hero">
+  <h1>The dating practice most women never try</h1>
+  <p class="pd-lead">A practice relationship container is an agreed-on space to practice dating and relationship skills, with a set length, clear limits, and two coaches guiding every step.</p>
+  <a class="pf-btn st-cta" id="heroCta" href="#start">Book your free 30-minute call</a>
+  <p class="st-reassure">No pitch. We'll tell you honestly if we can help.</p>
+  <figure class="st-quote-block">
+    <blockquote>“I never felt dropped by him even for a second.”</blockquote>
+    <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
+  </figure>
+</section>
+
+<!-- Nicole, on what a container actually is. Tap to play, with sound: it is
+     the point of the page rather than decoration, so it never autoplays and
+     never plays silently behind the copy. -->
+<section class="pd-videowrap" id="pdVideoWrap" hidden>
+  <div class="pd-video" id="pdVideo" hidden></div>
+</section>
+
+
+<script>
+/* Which ad brought her, taken from the path rather than the query string.
+
+   Each ad has its own URL, and the Worker serves this one file at all three.
+   The path cannot be stripped by a link shortener, by someone sharing the
+   link, or by an in-app browser, which is what happens to utm_content. The
+   tag still rides along to Meta and Clarity either way.
+
+   Runs during parsing, after the markup above and before first paint, so
+   PC1's copy never flashes on the other two. textContent only: nothing here
+   touches innerHTML. */
+(function () {
+  var OPENINGS = {
+    '/practice-dating': {
+      key: 'PC1',
+      heading: 'The dating practice most women never try',
+      lead: 'A practice relationship container is an agreed-on space to practice dating and relationship skills, with a set length, clear limits, and two coaches guiding every step.'
+    },
+    '/practice-dating/safe': {
+      key: 'PC2',
+      heading: 'Practice dating, with safety built in',
+      lead: "We're an engaged couple, and we're both part of every chat, call, and in-person immersion, so you never wonder about motives or where the line is."
+    },
+    '/practice-dating/how-it-works': {
+      key: 'PC3',
+      heading: 'Weird at first. Then it works.',
+      lead: 'The awkwardness wears off fast, and what comes after is shifts, breakthroughs, and epiphanies. Every container is built around your needs and your boundaries.'
+    }
+  };
+
+  var path = location.pathname.replace(/\/+$/, '') || '/practice-dating';
+  var hit = OPENINGS[path] || OPENINGS['/practice-dating'];
+
+  // Read back by ncEvent and by the Pixel wrapper, so every event says which
+  // ad's page it came from even when the query string is gone.
+  window.__adVariant = hit.key;
+
+  if (hit.key !== 'PC1') {
+    var h = document.querySelector('.st-hero h1');
+    var lead = document.querySelector('.pd-lead');
+    if (h) h.textContent = hit.heading;
+    if (lead) lead.textContent = hit.lead;
+  }
+
+  try { if (window.clarity) window.clarity('set', 'ad_variant', hit.key); } catch (e) {}
+})();
+</script>
+
+<script>
+/* Nicole's video.
+
+   Naming a file in the two constants is the only change needed to turn this
+   on. Empty means the section stays out of the page entirely: no element, no
+   request, no empty box.
+
+   It never autoplays and never plays muted. The poster sits under a real
+   button so the first tap is a deliberate one, which is the only thing a
+   browser accepts as permission for sound.
+
+   Quartiles are reported once each, so a rewatch does not look like a second
+   viewer, and they are read off timeupdate rather than a timer, so a pause
+   or a scrub cannot inflate them. */
+(function () {
+  var VIDEO_SRC  = '';   // e.g. '/assets/nicole-containers-v1.mp4'
+  var POSTER_SRC = '';   // first frame, same folder
+
+  if (!VIDEO_SRC) return;
+  var slot = document.getElementById('pdVideo');
+  if (!slot) return;
+
+  var v = document.createElement('video');
+  v.src = VIDEO_SRC;
+  if (POSTER_SRC) v.poster = POSTER_SRC;
+  v.preload = 'none';
+  v.setAttribute('playsinline', '');
+  v.setAttribute('webkit-playsinline', '');
+  v.setAttribute('aria-label', 'Nicole on practice relationship containers');
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pd-play';
+  btn.setAttribute('aria-label', 'Play the video');
+  btn.appendChild(document.createElement('span'));
+
+  btn.addEventListener('click', function () {
+    btn.remove();
+    v.controls = true;
+    try { v.play(); } catch (e) {}
+    ncEvent('video_play', { percent: 0 });
+  });
+
+  // 25, 50, 75 and 100, each reported once.
+  var marks = [25, 50, 75, 100];
+  var done = {};
+  v.addEventListener('timeupdate', function () {
+    if (!v.duration || !isFinite(v.duration)) return;
+    var pct = (v.currentTime / v.duration) * 100;
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i];
+      if (pct >= m && !done[m]) {
+        done[m] = true;
+        ncEvent('video_' + m, { percent: m });
+      }
+    }
+  });
+  // A short file can end without timeupdate ever crossing 100.
+  v.addEventListener('ended', function () {
+    if (!done[100]) { done[100] = true; ncEvent('video_100', { percent: 100 }); }
+  });
+
+  slot.appendChild(v);
+  slot.appendChild(btn);
+  slot.hidden = false;
+  // The section carries the padding, so it stays hidden too until there is
+  // something in it. Otherwise an empty slot leaves a band of dead space.
+  var wrap = document.getElementById('pdVideoWrap');
+  if (wrap) wrap.hidden = false;
+})();
+</script>
+
+<main>
+  <div class="st-body">
+
+
+    <section class="st-sec">
+      <h2>How it works</h2>
+      <ol class="st-steps">
+        <li>A free 30-minute consult call with both of us, to see whether this is a fit.</li>
+        <li>An intake, where we map what you want to practice, what you have already tried, and where your limits are.</li>
+        <li>Containers built around that. Part online, and the main work in person in New York.</li>
+      </ol>
+    </section>
+
+    <section class="st-sec">
+      <p class="st-watch">Watch Maya's full review</p>
+      <div class="story-video" data-yt="21RdDgunwHM">
+        <button class="story-video-play" type="button" aria-label="Play Maya Kova's review">
+          <img src="https://img.youtube.com/vi/21RdDgunwHM/maxresdefault.jpg" alt=""
+               loading="lazy" decoding="async"
+               onerror="this.onerror=null;this.src='https://img.youtube.com/vi/21RdDgunwHM/hqdefault.jpg';">
+          <span class="story-video-btn" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="st-sec">
+      <h2>Who this is for</h2>
+      <p>Single women who have already done the inner work, through therapy, coaching, or programs, and are ready to practice rather than read more advice.</p>
+      <p>It is not for anyone currently seeing someone. Practice needs a real container, and that only works when you are free to be in one.</p>
+    </section>
+
+    <a class="pf-btn st-cta" id="topCta" href="#start">Book your free 30-minute call</a>
+    <p class="st-ask">Have a question first? <a id="askLink" href="mailto:hello@nicoleandcasey.com">Ask us</a></p>
+
+  </div>
+
+  <section class="pf-wrap pf-cta" id="start">
+    <h2 class="st-formhead">Tell us a little about you.</h2>
+    <form class="pf-form" id="ctaForm" data-clarity-mask="True" novalidate>
+      <input type="hidden" name="Program" value="Bridge to Healthy Love">
+      <input type="hidden" name="utm_source" id="utm_source">
+      <input type="hidden" name="utm_medium" id="utm_medium">
+      <input type="hidden" name="utm_campaign" id="utm_campaign">
+      <input type="hidden" name="utm_term" id="utm_term">
+      <input type="hidden" name="utm_content" id="utm_content">
+      <input type="hidden" name="Landing page" id="landing_path">
+      <!-- Filled by utm-touch.js: the trail after the first touch. Empty for
+           anyone who never arrived through an ad, so no empty rows get sent. -->
+      <input type="hidden" name="Last ad" id="last_ad">
+      <input type="hidden" name="Ad visits" id="ad_visits">
+      <input type="hidden" name="Ad path" id="ad_path">
+      <!-- Set by utm-touch.js only on a ?test=1 visit. Marks the email and
+           the Sheet row, and keeps the submission out of Meta entirely. -->
+      <input type="hidden" name="_test" id="nc_test">
+      <!-- The Facebook click id, kept by utm-touch.js from the landing URL.
+           The server uses it to rebuild Meta's _fbc only when the Pixel was
+           blocked and never wrote the real cookie. -->
+      <input type="hidden" name="_fbclid" id="fbclid_value">
+      <input type="hidden" name="_fbclidTs" id="fbclid_time">
+
+      <div class="pf-field">
+        <label for="fName">First name</label>
+        <input type="text" id="fName" name="First Name" autocomplete="given-name" required>
+      </div>
+
+      <div class="pf-field">
+        <label for="fEmail">Email</label>
+        <input type="email" id="fEmail" name="Email" autocomplete="email" required>
+      </div>
+
+      <div class="pf-field">
+        <label for="fPhone">Phone <span class="pf-opt">(optional, if you'd rather text)</span></label>
+        <input type="tel" id="fPhone" name="Phone" autocomplete="tel">
+      </div>
+
+      <!-- Screening. data-qualify lists the answers that count toward a
+           qualified lead (separated by |). cta-form.js adds "Qualified: Yes"
+           or "No" to the request, and the Pixel fires QualifiedLead on Yes. -->
+      <div class="pf-field">
+        <label for="fGrowth">Have you done therapy, coaching, or personal growth work before?</label>
+        <select id="fGrowth" name="Growth work" required
+                data-qualify="Yes, for a few years or more|Yes, some">
+          <option value="" selected disabled>Choose one</option>
+          <option>Yes, for a few years or more</option>
+          <option>Yes, some</option>
+          <option>Not yet</option>
+        </select>
+      </div>
+
+      <div class="pf-field">
+        <label for="fSeeing">Are you currently seeing anyone?</label>
+        <select id="fSeeing" name="Currently seeing anyone" required
+                data-qualify="No, I'm single">
+          <option value="" selected disabled>Choose one</option>
+          <option>No, I'm single</option>
+          <option>Yes, dating someone or in a new relationship</option>
+          <option>Yes, in a committed relationship</option>
+        </select>
+      </div>
+
+      <div class="pf-field">
+        <label for="fNyc">Are you in the New York City area, or able to come to New York for in-person sessions?</label>
+        <select id="fNyc" name="New York" required
+                data-qualify="Yes, I'm in the NYC area|No, but I can travel to New York">
+          <option value="" selected disabled>Choose one</option>
+          <option>Yes, I'm in the NYC area</option>
+          <option>No, but I can travel to New York</option>
+          <option>No, and I can't travel</option>
+        </select>
+      </div>
+
+      <div class="pf-field">
+        <label for="fInvest">If it's a good fit, are you open to investing in a paid program?</label>
+        <select id="fInvest" name="Open to paid program" required
+                data-qualify="Yes|Maybe, depending on cost">
+          <option value="" selected disabled>Choose one</option>
+          <option>Yes</option>
+          <option>Maybe, depending on cost</option>
+          <option>No, I'm looking for free support</option>
+        </select>
+      </div>
+
+      <div class="pf-field">
+        <label for="fCurious">What made you curious about practicing?</label>
+        <textarea id="fCurious" name="What made you curious" required minlength="15"></textarea>
+      </div>
+
+      <div class="pf-trap" aria-hidden="true">
+        <label for="_honey">Leave this blank</label>
+        <input type="text" id="_honey" name="_honey" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAEBPdzRvlBh8W6FV" data-theme="light"></div>
+      <p class="pf-alert" id="ctaTsNote">Please complete the verification check above.</p>
+
+      <button type="submit" class="cta-btn pf-submit">Next: pick a time</button>
+      <p class="pf-formnote">You'll choose a time on our calendar right after this.</p>
+      <p class="pf-alert" id="ctaError">Something went wrong sending that. You can email <a href="mailto:hello@nicoleandcasey.com">hello@nicoleandcasey.com</a> instead.</p>
+    </form>
+
+    <div class="pf-done" id="ctaSuccess">
+      <h3>Thank you.</h3>
+      <p>Next step: pick a time for your free 30-minute fit call with Nicole and Casey.</p>
+      <!-- Cal.com's inline embed is built here only once this block is shown,
+           so a visitor who never submits does not pay for loading it. -->
+      <div class="cal-embed" id="calEmbed"></div>
+      <!-- Plain link, always in the markup, so a visitor still books if the
+           embed is blocked or never loads. -->
+      <p class="pf-formnote"><a id="bookCta" target="_blank" rel="noopener"
+         href="https://cal.com/bridgetohealthylove/30min">Open the calendar in a new tab</a></p>
+      <p class="pf-formnote">We also sent a confirmation to your email. If you don't see it in a few minutes, check your spam or promotions folder.</p>
+    </div>
+  </section>
+
+  <p class="st-more">Want the full details first? <a href="/bridge-to-healthy-love/">See the full program</a></p>
+</main>
+
+<div class="st-sticky off" id="stickyCta" aria-hidden="true">
+  <a class="pf-btn" id="stickyCtaBtn" href="#start" tabindex="-1">Book your free 30-minute call</a>
+</div>
+
+<footer class="pf-wrap pf-foot">
+  <p>Bridge to Healthy Love is coaching and practice. It is not therapy and does not replace it.</p>
+  <p>&copy; 2026 CDWJ LLC &middot; <a href="/">Nicole &amp; Casey</a> &middot; <a href="/privacy/">Privacy</a></p>
+</footer>
+
+<script>
+/* First-touch ad source: save utm_ tags from the first visit in this browser,
+   then copy them into the form so each request shows which ad it came from. */
+(function () {
+  var KEY = 'nc_first_touch';
+  var keys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!saved) {
+    var q = new URLSearchParams(location.search), found = {}, any = false;
+    keys.forEach(function (k) { var v = q.get(k); if (v) { found[k] = v.slice(0, 200); any = true; } });
+    if (any) {
+      found.path = location.pathname;
+      saved = found;
+      try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (e) {}
+    }
+  }
+  keys.forEach(function (k) {
+    var el = document.getElementById(k);
+    if (el) el.value = (saved && saved[k]) || (k === 'utm_source' ? 'direct' : '');
+  });
+  var lp = document.getElementById('landing_path');
+  if (lp) lp.value = (saved && saved.path) || location.pathname;
+})();
+
+/* Booking, on the thank-you state.
+
+   Cal.com's calendar is embedded here rather than linked to, so the visitor
+   never leaves the page between asking and booking. It is built only when
+   the thank-you block is shown: an ad visitor who reads and leaves never
+   loads Cal.com at all.
+
+   Schedule now fires when Cal.com says a booking succeeded, not when a
+   button is clicked. The old button counted intent as a booking, so past
+   Schedule numbers are higher than the bookings that actually happened. */
+(function () {
+  var CAL_LINK = 'bridgetohealthylove/30min';
+  var NS = 'fitcall';
+
+  var box = document.getElementById('calEmbed');
+  var done = document.getElementById('ctaSuccess');
+  var link = document.getElementById('bookCta');
+  if (!box || !done) return;
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el && el.value ? el.value.trim() : '';
+  }
+
+  // Cal.com's published loader. Defines the queue synchronously and pulls
+  // embed.js in behind it, so the calls below are safe immediately.
+  function loadCal() {
+    (function (C, A, L) {
+      var p = function (a, ar) { a.q.push(ar); };
+      var d = C.document;
+      C.Cal = C.Cal || function () {
+        var cal = C.Cal, ar = arguments;
+        if (!cal.loaded) {
+          cal.ns = {}; cal.q = cal.q || [];
+          d.head.appendChild(d.createElement('script')).src = A;
+          cal.loaded = true;
+        }
+        if (ar[0] === L) {
+          var api = function () { p(api, arguments); };
+          var namespace = ar[1];
+          api.q = api.q || [];
+          if (typeof namespace === 'string') {
+            cal.ns[namespace] = cal.ns[namespace] || api;
+            p(cal.ns[namespace], ar);
+            p(cal, ['initNamespace', namespace]);
+          } else { p(cal, ar); }
+          return;
+        }
+        p(cal, ar);
+      };
+    })(window, 'https://app.cal.com/embed/embed.js', 'init');
+  }
+
+  // Nothing about the person goes into the events. The booking id is used
+  // only as a local key so one booking cannot be counted twice, and never
+  // leaves this browser.
+  // Cal emits more than one event for a single booking: bookingSuccessfulV2
+  // and the older bookingSuccessful it replaced. Their payloads are not the
+  // same shape, so a key read out of the payload can differ between them and
+  // dedupe nothing, which is what counted one booking twice.
+  //
+  // So the guard that matters does not depend on the event name, the payload
+  // or on storage working: once this page load has counted a booking, it is
+  // done. The id, where Cal gives us one, only adds survival across a
+  // refresh.
+  var fired = false;
+
+  function bookingUid(e) {
+    try {
+      var d = (e && e.detail) ? (e.detail.data || e.detail) : null;
+      if (!d) return '';
+      return String(d.uid || (d.booking && d.booking.uid) || '');
+    } catch (err) { return ''; }
+  }
+
+  function onBooked(e) {
+    if (fired) return;
+    fired = true;
+
+    var uid = bookingUid(e);
+    if (uid) {
+      try {
+        if (sessionStorage.getItem('nc_booked_' + uid)) return;
+        sessionStorage.setItem('nc_booked_' + uid, '1');
+      } catch (err) {
+        // Private window, or storage refused. fired already covers us.
+      }
+    }
+
+    var params = {};
+    if (window.__adVariant) params.ad_variant = window.__adVariant;
+    if (window.__landingPage) params.landing_page = window.__landingPage;
+    // A test session, flagged by a ?test=1 visit. Clarity still records it,
+    // so the session is there to watch, and Meta is told nothing. Read from
+    // sessionStorage rather than the hidden field, because /booked/ has no
+    // form; it is the same flag utm-touch.js writes.
+    var test = false;
+    try { test = sessionStorage.getItem('nc_test') === '1'; } catch (err) {}
+
+    // The same id the Cal.com webhook sends from the server, so one
+    // booking is one Schedule however it was made.
+    if (!test) {
+      try {
+        if (uid) fbq('track', 'Schedule', params, { eventID: 'cal-' + uid });
+        else fbq('track', 'Schedule', params);
+      } catch (err) {}
+    }
+    try { if (window.clarity) window.clarity('event', 'booking_confirmed'); } catch (err) {}
+  }
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+
+    // Read once the form is hidden but still holding what they typed, the
+    // same moment the old button used.
+    var name = val('fName'), email = val('fEmail');
+
+    if (link && name && email) {
+      link.href = 'https://cal.com/' + CAL_LINK +
+        '?name=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email);
+    }
+
+    loadCal();
+    var config = { layout: 'month_view' };
+    if (name) config.name = name;
+    if (email) config.email = email;
+
+    try {
+      Cal('init', NS, { origin: 'https://app.cal.com' });
+      Cal.ns[NS]('inline', {
+        elementOrSelector: '#calEmbed',
+        calLink: CAL_LINK,
+        config: config
+      });
+      // Cal.com's embed defaults to dark, which reads as a black slab on a
+      // cream page. Light with the site's accent on the selected day.
+      Cal.ns[NS]('ui', {
+        theme: 'light',
+        hideEventTypeDetails: false,
+        layout: 'month_view',
+        cssVarsPerTheme: { light: { 'cal-brand': '#A8654F' } }
+      });
+      // Both names: V2 is current, the older one is kept so a booking is
+      // still counted if this embed build emits that instead.
+      Cal.ns[NS]('on', { action: 'bookingSuccessfulV2', callback: onBooked });
+      Cal.ns[NS]('on', { action: 'bookingSuccessful', callback: onBooked });
+    } catch (err) {
+      // The link under the embed is already in the markup and still works.
+    }
+  }
+
+  function shown() {
+    return done.style.display && done.style.display !== 'none';
+  }
+  if (shown()) { start(); return; }
+  if (!window.MutationObserver) return;
+  var obs = new MutationObserver(function () {
+    if (shown()) { obs.disconnect(); start(); }
+  });
+  obs.observe(done, { attributes: true, attributeFilter: ['style'] });
+})();
+
+/* Video review: click-to-play. Nothing from YouTube loads until they tap,
+   so the thumbnail costs one image instead of the whole player. data-yt is
+   a literal in the markup above, never anything from the URL. */
+document.querySelectorAll('.story-video').forEach(function (box) {
+  box.addEventListener('click', function () {
+    ncEvent('video_play');
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + box.dataset.yt +
+      '?autoplay=1&rel=0&playsinline=1" title="Client review" ' +
+      'allow="autoplay; encrypted-media; fullscreen" allowfullscreen frameborder="0"></iframe>';
+  }, { once: true });
+});
+
+/* One place every behavioural event on this page goes through.
+
+   Clarity gets all of them. A few are also mirrored to the Meta Pixel as
+   custom events, so the same behaviour is visible in Ads Manager and can be
+   used to build audiences, each carrying the hook variant that brought the
+   visitor here.
+
+   Declared in the script, not inside an IIFE, because the video player above
+   calls it too. */
+function ncEvent(name, extra) {
+  try { if (window.clarity) window.clarity('event', name); } catch (e) {}
+
+  var mapped = ncEvent.MIRROR[name];
+  if (!mapped) return;
+
+  // Once per page load per Meta event. Both buttons map to CTAClick on
+  // purpose: tapping either one is the same decision, counted once.
+  //
+  // The video's milestones are the exception. They all map to VideoPlay but
+  // each is a different fact, so the key carries the percentage and 25, 50,
+  // 75 and 100 each get through once. Without this the guard would swallow
+  // everything after the first one.
+  var key = mapped;
+  if (extra && typeof extra.percent !== 'undefined') key += ':' + extra.percent;
+  if (ncEvent.sent[key]) return;
+  ncEvent.sent[key] = true;
+
+  // A ?test=1 session. Clarity above still recorded it, so the session is
+  // there to watch; Meta is told nothing, the same rule the form uses.
+  try {
+    if (sessionStorage.getItem('nc_test') === '1') return;
+  } catch (e) {}
+  try {
+    var params = {};
+    if (window.__adVariant) params.ad_variant = window.__adVariant;
+    if (window.__landingPage) params.landing_page = window.__landingPage;
+    // Extra parameters from the caller, such as which button was tapped.
+    // Only the hero button sets one, so an absent placement means the
+    // visitor used one of the others.
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) params[k] = extra[k];
+      }
+    }
+    fbq('trackCustom', mapped, params);
+  } catch (e) {}
+}
+ncEvent.MIRROR = {
+  hero_cta_click: 'CTAClick',
+  video_play: 'VideoPlay',
+  video_25: 'VideoPlay',
+  video_50: 'VideoPlay',
+  video_75: 'VideoPlay',
+  video_100: 'VideoPlay',
+  top_cta_click: 'CTAClick',
+  sticky_cta_click: 'CTAClick',
+  form_start: 'FormStart',
+  question_click: 'AskUs'
+};
+ncEvent.sent = {};
+
+/* ViewContent, once per page load.
+
+   A standard Meta event rather than a custom one, so it goes through
+   fbq('track') and not the trackCustom path above. Nothing else on the site
+   fires it today; it is here because these pages are the top of an ad
+   funnel and a view is the first thing worth counting.
+
+   PageView, which the Worker injects site-wide, is not gated on the test
+   flag. This one is, because it is new and gating costs nothing. */
+(function () {
+  try { if (window.clarity) window.clarity('event', 'view_content'); } catch (e) {}
+  try {
+    if (sessionStorage.getItem('nc_test') === '1') return;
+  } catch (e) {}
+  try {
+    var params = { content_name: 'Bridge to Healthy Love' };
+    if (window.__adVariant) params.ad_variant = window.__adVariant;
+    if (window.__landingPage) params.landing_page = window.__landingPage;
+    fbq('track', 'ViewContent', params);
+  } catch (e) {}
+})();
+
+/* Microsoft Clarity events, this page only. Same four events as the main
+   landing page, plus top_cta_click for the button on screen one.
+   cta-form.js is shared and untouched, so success and failure are read from
+   the elements it shows and hides.
+
+   No longer returns early when Clarity is absent: the Meta mirror has to
+   keep working for a visitor whose blocker stops Clarity but not the Pixel. */
+(function () {
+  var ev = ncEvent;
+
+  var form = document.getElementById('ctaForm');
+  if (form) {
+    form.addEventListener('focusin', function start() {
+      form.removeEventListener('focusin', start);
+      ev('form_start');
+    });
+  }
+
+  function onShown(id, name) {
+    var el = document.getElementById(id);
+    if (!el || !window.MutationObserver) return;
+    var obs = new MutationObserver(function () {
+      if (el.style.display && el.style.display !== 'none') {
+        obs.disconnect();
+        ev(name);
+      }
+    });
+    obs.observe(el, { attributes: true, attributeFilter: ['style'] });
+  }
+  onShown('ctaSuccess', 'form_submit');
+  onShown('ctaError', 'form_error');
+  onShown('ctaTsNote', 'form_error');
+
+  // The button in the hero. Its own Clarity event so the two are separable
+  // there too, mapped to the same CTAClick for Meta, tagged with where it
+  // was tapped. CTAClick still fires once per page load, so this records
+  // the button they actually reached for first.
+  var heroBtn = document.getElementById('heroCta');
+  if (heroBtn) {
+    heroBtn.addEventListener('click', function () {
+      ev('hero_cta_click', { placement: 'hero' });
+    });
+  }
+
+  var top = document.getElementById('topCta');
+  if (top) {
+    top.addEventListener('click', function () { ev('top_cta_click'); });
+  }
+
+  var sticky = document.getElementById('stickyCtaBtn');
+  if (sticky) {
+    sticky.addEventListener('click', function () { ev('sticky_cta_click'); });
+  }
+
+  var bookBtn = document.getElementById('bookCta');
+  if (bookBtn) {
+    bookBtn.addEventListener('click', function () { ev('book_click'); });
+  }
+
+  // The mailto under the main button. The Pixel worker.js injects already
+  // counts any mailto click as a Meta Contact event, so this is the Clarity
+  // half of the same signal.
+  var ask = document.getElementById('askLink');
+  if (ask) {
+    ask.addEventListener('click', function () { ev('question_click'); });
+  }
+})();
+</script>
+
+<script>
+/* Sticky button: on only while no other button is on screen, so the same
+   call to action is never offered twice at once.
+
+   It watches both buttons. The one in the hero is visible at load on most
+   screens, which keeps the bar off until it scrolls away. The lower one
+   takes over near the form. In the Facebook in-app browser, roughly 514px
+   of usable height, even the hero button can start below the fold, and the
+   bar is on immediately.
+
+   It starts hidden in the markup, so with JavaScript off the page simply
+   has its two ordinary buttons. */
+(function () {
+  var bar = document.getElementById('stickyCta');
+  var form = document.getElementById('start');
+  var buttons = [
+    document.getElementById('heroCta'),
+    document.getElementById('topCta')
+  ].filter(Boolean);
+  if (!bar || !buttons.length || !form || !('IntersectionObserver' in window)) return;
+
+  // One entry per button, so the bar stays off while any of them is in view.
+  var visible = buttons.map(function () { return true; });
+  var formOn = false;
+
+  function apply() {
+    var anyButtonOn = visible.some(function (v) { return v; });
+    var on = !anyButtonOn && !formOn;
+    bar.classList.toggle('off', !on);
+    bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+    var a = bar.querySelector('a');
+    if (a) a.tabIndex = on ? 0 : -1;
+  }
+
+  buttons.forEach(function (btn, i) {
+    new IntersectionObserver(function (entries) {
+      visible[i] = entries[entries.length - 1].isIntersecting;
+      apply();
+    }, { threshold: 0 }).observe(btn);
+  });
+
+  new IntersectionObserver(function (entries) {
+    formOn = entries[entries.length - 1].isIntersecting;
+    apply();
+  }, { threshold: 0 }).observe(form);
+})();
+</script>
+
+<script src="/utm-touch.js" defer></script>
+<script src="/cta-form.js" defer></script>
+
+</body>
+</html>
