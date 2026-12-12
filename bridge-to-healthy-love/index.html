@@ -37,6 +37,34 @@
     text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 1px;
   }
   .review-block .story-video-caption a:hover { color: var(--accent); }
+
+  /* memoir card: cover left, words right, stacked and centred on a phone */
+  .mm-card {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    margin: 3rem 0 2.2rem; padding: 2rem 0;
+    display: flex; gap: 1.6rem; align-items: flex-start;
+  }
+  .mm-card-cover {
+    display: block; flex: 0 0 auto; width: 128px;
+    border: 1px solid var(--border); background: var(--surface);
+    box-shadow: 0 2px 14px rgba(29,27,24,.10);
+  }
+  .mm-card-cover img { width: 100%; height: auto; display: block; }
+  .mm-card-body { flex: 1 1 auto; }
+  /* Without this the heading drops "here" on to a line of its own at
+     laptop width. Balancing evens the two lines; no size changes. */
+  .mm-card-body h2 { margin: 0 0 .5rem; text-wrap: balance; }
+  .mm-card-body p { margin: 0 0 .6rem; color: var(--text); }
+  .mm-card .mm-card-title { font-style: italic; color: var(--heading); }
+  .mm-card .mm-card-link { margin: 0; }
+  .mm-card .mm-card-link a {
+    text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+  .mm-card .mm-card-link a:hover { color: var(--accent); }
+  @media (max-width: 34rem) {
+    .mm-card { flex-direction: column; align-items: center; text-align: center; gap: 1.2rem; }
+    .mm-card-cover { width: 104px; }
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -136,6 +164,23 @@
           <a href="https://consciouslytransform.com/" target="_blank" rel="noopener">Maya Kova</a>
           &middot; Sensuality &amp; Love Coach, New York
         </p>
+      </div>
+
+      <!-- ============ THE MEMOIR ============
+           Sits between Maya's review and the stories line, both of which
+           answer the same question a reader has at this point: who are
+           these two people. Thin rules top and bottom to match the
+           review block above it. -->
+      <div class="mm-card">
+        <a class="mm-card-cover" href="/memoir/?utm_source=site&amp;utm_medium=book_link&amp;utm_campaign=memoir&amp;utm_content=bthl" target="_blank" rel="noopener">
+          <img src="/assets/book-cover.jpg" alt="Cover of Why You Keep Choosing the Same Pain by Casey Connell">
+        </a>
+        <div class="mm-card-body">
+          <h2>Who we are and how we got here</h2>
+          <p>I wrote about the years I spent breaking patterns I grew up with, and meeting Nicole along the way.</p>
+          <p class="mm-card-title">Why You Keep Choosing the Same Pain</p>
+          <p class="mm-card-link"><a href="/memoir/?utm_source=site&amp;utm_medium=book_link&amp;utm_campaign=memoir&amp;utm_content=bthl" target="_blank" rel="noopener">Read the full story &rarr;</a></p>
+        </div>
       </div>
 
       <p style="text-align:center;margin:0 0 1.4rem">Get to know us first: <a href="/stories/">read our stories</a>.</p>
