@@ -35,7 +35,10 @@
       { label: 'Personal Finance Coaching',    href: '/personal-finance-coaching' },
       { label: 'Divorce Coaching',             href: '/divorce-coaching' },
       { label: 'Divorce Mediation',            href: '/divorce-mediation' },
-      { label: 'The memoir: Choosing the Same Pain', href: 'https://www.amazon.com/dp/B0GZ7HNV9P?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_4', aside: true, ext: true }
+      // Points at /memoir/ rather than straight at Amazon. This item is on
+      // every page, /memoir/ included, so sending it to Amazon gave the
+      // memoir page's own menu a shortcut past itself.
+      { label: 'The memoir: Choosing the Same Pain', href: '/memoir/?utm_source=site&utm_medium=book_link&utm_campaign=memoir&utm_content=nav', aside: true }
     ]}
   ];
 
