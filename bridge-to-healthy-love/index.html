@@ -51,7 +51,9 @@
   }
   .mm-card-cover img { width: 100%; height: auto; display: block; }
   .mm-card-body { flex: 1 1 auto; }
-  .mm-card-body h2 { margin: 0 0 .5rem; }
+  /* Without this the heading drops "here" on to a line of its own at
+     laptop width. Balancing evens the two lines; no size changes. */
+  .mm-card-body h2 { margin: 0 0 .5rem; text-wrap: balance; }
   .mm-card-body p { margin: 0 0 .6rem; color: var(--text); }
   .mm-card .mm-card-title { font-style: italic; color: var(--heading); }
   .mm-card .mm-card-link { margin: 0; }
@@ -177,7 +179,7 @@
           <h2>Who we are and how we got here</h2>
           <p>I wrote about the years I spent breaking patterns I grew up with, and meeting Nicole along the way.</p>
           <p class="mm-card-title">Why You Keep Choosing the Same Pain</p>
-          <p class="mm-card-link"><a href="/memoir/?utm_source=site&amp;utm_medium=book_link&amp;utm_campaign=memoir&amp;utm_content=bthl" target="_blank" rel="noopener">Read our story &rarr;</a></p>
+          <p class="mm-card-link"><a href="/memoir/?utm_source=site&amp;utm_medium=book_link&amp;utm_campaign=memoir&amp;utm_content=bthl" target="_blank" rel="noopener">Read the full story &rarr;</a></p>
         </div>
       </div>
 
