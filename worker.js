@@ -536,17 +536,18 @@ const BOOK_LINKS = {
     book: "paperback",
     label: "memoir_buy_paperback",
     url: "https://www.amazon.com/dp/B0GZ7HNV9P",
-    // Amazon Attribution tag for this book, if there is one. Paste the query
-    // string Amazon gives you, with no leading "?" and no leading "&", for
-    // example maas=maas_adg_abc123&ref_=aa_maas. Empty means the plain
-    // Amazon URL is used, which is the current state.
-    tag: "",
+    // Amazon Attribution tag for this book. The query string Amazon gives
+    // you, with no leading "?" and no leading "&". Empty would mean the
+    // plain Amazon URL. Note the ASIN above carries no trailing hyphen:
+    // Amazon's own tag URL for the paperback has one after B0GZ7HNV9P and
+    // it is not part of the ASIN.
+    tag: "maas=maas_adg_98F7D07C08C57DE50F05E3A9E0D00E55_afap_abs&ref_=aa_maas&tag=maas",
   },
   "/go/kindle": {
     book: "kindle",
     label: "memoir_buy_kindle",
     url: "https://www.amazon.com/dp/B0GZWS9453",
-    tag: "",
+    tag: "maas=maas_adg_2002466339EC06477E69A049A807247D_afap_abs&ref_=aa_maas&tag=maas",
   },
 };
 
