@@ -319,15 +319,21 @@ function sheetRow(info) {
 //
 // Both halves must be Worker Secrets. A plaintext Variable set in the
 // dashboard is wiped by the next deploy from wrangler.jsonc, silently.
-async function sendToSheet(env, row) {
+// tab is optional. Left out, the row goes to the first tab with the lead
+// columns, which is what every lead has always done and still does. Named,
+// it goes to that tab. The script refuses a name it does not know rather
+// than creating one, so a typo here shows up in the log below.
+async function sendToSheet(env, row, tab) {
   if (!env.SHEET_URL || !env.SHEET_SECRET) {
     console.log("sheet skipped: not configured");
     return;
   }
+  const body = { secret: env.SHEET_SECRET, row };
+  if (tab) body.tab = tab;
   const res = await fetch(env.SHEET_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ secret: env.SHEET_SECRET, row }),
+    body: JSON.stringify(body),
   });
   const detail = await res.text().catch(() => "");
 
@@ -508,6 +514,173 @@ function buildFbc(cookieValue, fbclid, ts) {
   const ms = Math.floor(Number(ts));
   if (!Number.isFinite(ms) || ms <= 0) return "";
   return "fb.1." + ms + "." + fbclid;
+}
+
+// ---------------------------------------------------------------------------
+// Book links: /go/paperback and /go/kindle
+// ---------------------------------------------------------------------------
+//
+// The buy buttons point here rather than straight at Amazon, for three
+// reasons. A click is recorded even when the Pixel is blocked, which on this
+// site is most of the traffic, since it arrives through the Facebook and
+// Instagram in-app browsers. The redirect is served before any phone hands
+// off to the Amazon app, so a click is recorded there too, where the browser
+// would never have painted a page. And the Amazon Attribution tag lives in
+// one place, so adding or changing it never touches the page.
+//
+// Nothing here may delay the visitor. The redirect is returned at once and
+// the Sheet and Meta calls run behind it on ctx.waitUntil.
+
+const BOOK_LINKS = {
+  "/go/paperback": {
+    book: "paperback",
+    label: "memoir_buy_paperback",
+    url: "https://www.amazon.com/dp/B0GZ7HNV9P",
+    // Amazon Attribution tag for this book. The query string Amazon gives
+    // you, with no leading "?" and no leading "&". Empty would mean the
+    // plain Amazon URL. Note the ASIN above carries no trailing hyphen:
+    // Amazon's own tag URL for the paperback has one after B0GZ7HNV9P and
+    // it is not part of the ASIN.
+    tag: "maas=maas_adg_98F7D07C08C57DE50F05E3A9E0D00E55_afap_abs&ref_=aa_maas&tag=maas",
+  },
+  "/go/kindle": {
+    book: "kindle",
+    label: "memoir_buy_kindle",
+    url: "https://www.amazon.com/dp/B0GZWS9453",
+    tag: "maas=maas_adg_2002466339EC06477E69A049A807247D_afap_abs&ref_=aa_maas&tag=maas",
+  },
+};
+
+// Link scanners and crawlers fetch any URL that appears in a post, a message
+// or an email, and /go/ is public. Left alone they would inflate both the
+// Sheet and the Meta event with clicks no person ever made.
+const BOT_UA = /bot|crawler|spider|crawling|facebookexternalhit|facebookcatalog|slurp|bingpreview|preview|fetcher|monitor|scanner|curl|wget|python-requests|headless|lighthouse|pingdom|uptime|validator|whatsapp|telegram|discord|slack|skype|embedly|quora link preview|vkshare|redditbot|applebot|petalbot|ahrefs|semrush|mj12|dotbot|screaming frog/i;
+
+function bookTargetUrl(link) {
+  const tag = String(link.tag || "").replace(/^[?&]+/, "");
+  if (!tag) return link.url;
+  return link.url + (link.url.indexOf("?") === -1 ? "?" : "&") + tag;
+}
+
+async function sendCapiBookClick(env, info) {
+  if (!env.META_CAPI_TOKEN) {
+    console.log("capi skipped: no token");
+    return;
+  }
+
+  const user_data = {};
+  if (info.ip) user_data.client_ip_address = info.ip;
+  if (info.ua) user_data.client_user_agent = info.ua;
+  // Same origin navigation, so Meta's own cookies arrive with the hop. These
+  // are the whole reason the server copy matches as well as it does.
+  if (info.fbp) user_data.fbp = info.fbp;
+  if (info.fbc) user_data.fbc = info.fbc;
+
+  const event = {
+    event_name: "BookClick",
+    event_time: Math.floor(Date.now() / 1000),
+    // The id the browser minted for this very click. Meta collapses the pair
+    // on event_name plus event_id, so both have to match exactly.
+    event_id: info.eventId,
+    action_source: "website",
+    user_data,
+    custom_data: { content_name: "memoir", book_link: info.label },
+  };
+  if (info.sourceUrl) event.event_source_url = info.sourceUrl;
+
+  const payload = { data: [event], access_token: env.META_CAPI_TOKEN };
+  if (env.META_TEST_EVENT_CODE) payload.test_event_code = env.META_TEST_EVENT_CODE;
+
+  const res = await fetch(
+    `https://graph.facebook.com/${META_API_VERSION}/${info.pixelId}/events`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const detail = await res.text().catch(() => "");
+  console.log(
+    "capi",
+    res.ok ? "ok" : "failed",
+    res.status,
+    "pixel=" + info.pixelId,
+    "events=BookClick",
+    "book=" + info.book,
+    detail.slice(0, 300)
+  );
+}
+
+function handleBookLink(request, env, ctx, url, path) {
+  const link = BOOK_LINKS[path];
+  const target = bookTargetUrl(link);
+  const ua = request.headers.get("user-agent") || "";
+
+  // A crawler gets the redirect and nothing else: no row, no event. Checked
+  // first, so a bot can never reach the Sheet even with an id in hand.
+  if (BOT_UA.test(ua)) {
+    console.log("book click: bot, redirect only", "book=" + link.book);
+    return Response.redirect(target, 302);
+  }
+
+  const q = url.searchParams;
+  const eventId = clean(q.get("eid")).slice(0, 80);
+  const isTest = q.get("t") === "1";
+  const referrerPage = clean(q.get("r")).slice(0, 200);
+
+  // Three outcomes, and only the first reaches Meta.
+  //   ok      a real click, with the browser's event id to match against
+  //   test    our own click; logged so the logging can be proved, never sent
+  //   no_id   a bookmark, a shared link or a stripped referrer. Counted in
+  //           our own records, never sent, because an unmatched server event
+  //           is indistinguishable from a real one afterwards.
+  const status = isTest ? "test" : eventId ? "ok" : "no_id";
+
+  ctx.waitUntil(
+    sendToSheet(
+      env,
+      {
+        "Received": sheetStamp(),
+        "Book": link.book,
+        "Event ID": eventId,
+        "Status": status,
+        "Test": isTest ? "1" : "",
+        "utm_source": clean(q.get("s")).slice(0, 120),
+        "utm_medium": clean(q.get("m")).slice(0, 120),
+        "utm_campaign": clean(q.get("c")).slice(0, 120),
+        "utm_content": clean(q.get("n")).slice(0, 120),
+        "Last ad": clean(q.get("la")).slice(0, 120),
+        "Ad visits": clean(q.get("av")).slice(0, 10),
+        "Referrer page": referrerPage,
+        "Notes": "",
+      },
+      "BookClicks"
+    )
+  );
+
+  if (status === "ok") {
+    const cookies = request.headers.get("cookie") || "";
+    ctx.waitUntil(
+      sendCapiBookClick(env, {
+        eventId,
+        book: link.book,
+        label: link.label,
+        // The pixel the page itself would have used, not this path's.
+        pixelId: pixelForPath(referrerPage || "/memoir/"),
+        sourceUrl: referrerPage
+          ? new URL(referrerPage, url).toString()
+          : new URL("/memoir/", url).toString(),
+        ip: request.headers.get("cf-connecting-ip") || "",
+        ua,
+        fbp: readCookie(cookies, "_fbp"),
+        fbc: readCookie(cookies, "_fbc"),
+      })
+    );
+  } else {
+    console.log("book click:", status, "book=" + link.book, "no meta event");
+  }
+
+  return Response.redirect(target, 302);
 }
 
 function readCookie(header, name) {
@@ -1143,6 +1316,10 @@ export default {
     // Cal.com posts here when a booking is made. Verified by signature, so
     // an unsigned request never reaches the Conversions API.
     if (path === "/api/cal-webhook") return handleCalWebhook(request, env, ctx);
+
+    // Before canonicalPath, for the same reason /api/lead is: these paths
+    // carry no trailing slash and must not be redirected to one first.
+    if (BOOK_LINKS[path]) return handleBookLink(request, env, ctx, url, path);
 
     // The theme editor is an internal tool. It stays in the repo so it can be
     // opened locally from a clone, but it is not served to the public. 404

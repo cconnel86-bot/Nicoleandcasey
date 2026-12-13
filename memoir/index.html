@@ -88,6 +88,22 @@
     color: var(--muted); font-size: .82rem; line-height: 1.5;
     text-align: center; margin: 2.4rem 0 0;
   }
+
+  /* The way onward, last on the page and after the content note, so the
+     order stays story, book, buy. */
+  .mm-onward {
+    border-top: 1px solid var(--border);
+    margin-top: 2.6rem; padding-top: 1.8rem; text-align: center;
+  }
+  .mm-onward p { margin: 0 0 .7rem; }
+  .mm-onward .mm-onward-link { margin: 0; }
+
+  /* Same treatment as every other memoir mention on the site. */
+  a.memoir-link {
+    color: var(--heading); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+  a.memoir-link:hover { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -141,15 +157,26 @@
         <p class="mm-strap">A Memoir About Toxic Relationship Patterns and Breaking the Cycle</p>
 
         <div class="mm-buys">
+          <!-- These point at our own redirect rather than at Amazon. It
+               records the click server side, where a blocked pixel and a
+               phone handing off to the Amazon app cannot lose it, then
+               sends the visitor straight on. Still a new tab, so this page
+               stays open behind it. -->
           <a class="mm-buy mm-buy-solid" id="buyPaperback"
-             href="https://www.amazon.com/dp/B0GZ7HNV9P"
+             href="/go/paperback"
              target="_blank" rel="noopener">Paperback, $9.99</a>
           <a class="mm-buy mm-buy-line" id="buyKindle"
-             href="https://www.amazon.com/dp/B0GZWS9453"
+             href="/go/kindle"
              target="_blank" rel="noopener">Kindle, $4.99<small>Free with Kindle Unlimited</small></a>
         </div>
 
         <p class="mm-note">This book talks about suicide attempts and emotional abuse. Please read with care.</p>
+      </div>
+
+      <div class="mm-onward">
+        <p>Nicole and I are both coaches. This is what we do now.</p>
+        <p class="mm-onward-link"><a class="memoir-link" id="memoirExit"
+           href="/?utm_source=site&amp;utm_medium=memoir_exit&amp;utm_campaign=memoir&amp;utm_content=memoir_footer">Nicole &amp; Casey &rarr;</a></p>
       </div>
     </div>
   </div>
@@ -183,34 +210,208 @@
   </footer>
 
 <script>
-/* Buy button clicks.
+/* What this page reports.
 
-   Same shape as the landing pages: a local helper rather than anything
-   shared, because no shared file carries one today. fbq and clarity are
-   already on the page, injected into every HTML response by the Worker,
-   so nothing has to be loaded here.
+   Ads point here, so the page has to say more than "somebody loaded it".
+   Every event below is local to this file: fbq and clarity are already
+   present, injected into every HTML response by the Worker, so nothing is
+   loaded here and no shared file changes.
 
-   The test gate is the one utm-touch.js sets from ?test=1. A visit of
-   ours is not a buy click, so it reports nothing. */
+   One gate covers all of it, the same one the landing pages use: a visit
+   carrying ?test=1 sets nc_test in sessionStorage and reports nothing, to
+   Meta or to Clarity. Each event fires at most once per page view.
+
+   Attribution comes from nc_touches in localStorage, written by
+   utm-touch.js. Its shape, which both files depend on and neither should
+   change alone:
+
+     nc_touches = { n: <total touches ever>, list: [ {
+       c: utm_content, s: utm_source, g: utm_campaign,
+       p: pathname, t: epoch ms } , ... ] }
+
+   The last entry is the most recent touch. Reading it rather than this
+   page's own query string means a visitor who arrived from an ad on
+   another page and reached this one through the menu is still credited
+   to that ad. */
 (function () {
+  var sent = {};
+
+  // The URL is checked as well as the flag, and on purpose. utm-touch.js
+  // is deferred, so it has not run yet when the first event fires at parse
+  // time, and reading sessionStorage alone let a test visit report its
+  // ViewContent before the flag was ever written. Checking both removes
+  // the dependency on script order entirely.
   function isTest() {
+    try {
+      if (new URLSearchParams(location.search).get('test') === '1') return true;
+    } catch (e) {}
     try { return sessionStorage.getItem('nc_test') === '1'; }
     catch (e) { return false; }
   }
 
-  function report(name) {
-    if (isTest()) return;
-    try { if (window.fbq) fbq('trackCustom', 'BookClick', { book_link: name }); }
-    catch (e) {}
-    try { if (window.clarity) clarity('event', name); } catch (e) {}
+  // Last touch and the running count. See the note above for the shape.
+  function touch() {
+    try {
+      var o = JSON.parse(localStorage.getItem('nc_touches') || 'null');
+      if (!o || !o.list || !o.list.length) return {};
+      var last = o.list[o.list.length - 1] || {};
+      return {
+        utm_source: last.s || '', utm_medium: '',
+        utm_campaign: last.g || '', utm_content: last.c || '',
+        last_ad: last.c || '',
+        ad_visits: typeof o.n === 'number' ? o.n : o.list.length
+      };
+    } catch (e) { return {}; }
   }
 
-  var map = { buyPaperback: 'memoir_buy_paperback', buyKindle: 'memoir_buy_kindle' };
-  Object.keys(map).forEach(function (id) {
+  // Meta name, Clarity name, extra parameters. Once each, test gated.
+  function report(metaName, clarityName, extra, opts) {
+    var key = clarityName;
+    if (sent[key]) return;
+    sent[key] = true;
+    if (isTest()) return;
+
+    var params = touch();
+    params.content_name = 'memoir';
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) params[k] = extra[k];
+      }
+    }
+    try {
+      if (window.fbq) {
+        if (metaName === 'ViewContent') fbq('track', metaName, params, opts);
+        else fbq('trackCustom', metaName, params, opts);
+      }
+    } catch (e) {}
+    try { if (window.clarity) clarity('event', clarityName); } catch (e) {}
+  }
+
+  function newEventId() {
+    try {
+      if (window.crypto && crypto.randomUUID) return 'bk-' + crypto.randomUUID();
+    } catch (e) {}
+    return 'bk-' + Date.now().toString(36) + '-' +
+           Math.random().toString(36).slice(2, 10);
+  }
+
+  // ---- arrival ----------------------------------------------------------
+  report('ViewContent', 'memoir_view');
+
+  // ---- how far down they got -------------------------------------------
+  // 100 is left out on purpose: MemoirRead below fires on the buy buttons
+  // coming into view, which is the same moment within a second.
+  var marks = [25, 50, 75];
+  function onScroll() {
+    var doc = document.documentElement;
+    var scrollable = doc.scrollHeight - window.innerHeight;
+    if (scrollable <= 0) return;
+    var pct = ((window.pageYOffset || doc.scrollTop) / scrollable) * 100;
+    for (var i = 0; i < marks.length; i++) {
+      if (pct >= marks[i]) {
+        report('MemoirDepth', 'memoir_depth_' + marks[i], { depth: marks[i] });
+      }
+    }
+    if (sent['memoir_depth_75']) {
+      window.removeEventListener('scroll', onScroll);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---- thirty seconds with the page actually visible --------------------
+  // Counts visible time only, so a tab left open in the background behind
+  // something else never qualifies.
+  var visibleMs = 0, since = document.visibilityState === 'visible' ? Date.now() : 0;
+  var timer = setInterval(function () {
+    if (document.visibilityState === 'visible') {
+      if (!since) since = Date.now();
+      visibleMs += Date.now() - since;
+      since = Date.now();
+    } else {
+      since = 0;
+    }
+    if (visibleMs >= 30000) {
+      clearInterval(timer);
+      report('MemoirEngaged', 'memoir_engaged', { seconds: 30 });
+    }
+  }, 1000);
+
+  // ---- reached the buy buttons -----------------------------------------
+  var buys = document.querySelector('.mm-buys');
+  if (buys && window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          report('MemoirRead', 'memoir_read');
+          io.disconnect();
+        }
+      }
+    }, { threshold: 0.4 });
+    io.observe(buys);
+  }
+
+  // ---- left for the rest of the site ------------------------------------
+  var exit = document.getElementById('memoirExit');
+  if (exit) {
+    exit.addEventListener('click', function () {
+      report('MemoirExit', 'memoir_exit');
+    });
+  }
+
+  // ---- the buy buttons --------------------------------------------------
+  // Each click mints its own id, so two clicks are two events rather than
+  // one deduplicated into nothing. The id rides to /go/ in the query
+  // string, where the Worker reuses it for the server copy and Meta
+  // collapses the pair. On a test visit no browser event fires, so no id
+  // is sent and the redirect is told it is a test instead: it still logs
+  // the row, and still sends nothing to Meta.
+  var books = { buyPaperback: 'memoir_buy_paperback', buyKindle: 'memoir_buy_kindle' };
+  Object.keys(books).forEach(function (id) {
     var el = document.getElementById(id);
-    // The link opens in a new tab, so this page stays alive and the
-    // request goes out normally. No beacon or delay needed.
-    if (el) el.addEventListener('click', function () { report(map[id]); });
+    if (!el) return;
+    var base = el.getAttribute('href');
+    el.addEventListener('click', function () {
+      var t = touch();
+      var q = [];
+      function add(k, v) {
+        if (v !== '' && v !== undefined && v !== null) {
+          q.push(k + '=' + encodeURIComponent(String(v).slice(0, 120)));
+        }
+      }
+      var test = isTest();
+      if (test) {
+        add('t', '1');
+      } else {
+        var eid = newEventId();
+        add('eid', eid);
+        // fbq's fourth argument is where the id goes. Without it Meta has
+        // nothing to match the server copy against.
+        try {
+          if (window.fbq) {
+            fbq('trackCustom', 'BookClick',
+                { content_name: 'memoir', book_link: books[id],
+                  utm_source: t.utm_source || '', utm_content: t.utm_content || '' },
+                { eventID: eid });
+          }
+        } catch (e) {}
+      }
+      add('s', t.utm_source); add('c', t.utm_campaign); add('n', t.utm_content);
+      add('la', t.last_ad); add('av', t.ad_visits);
+      add('r', location.pathname);
+
+      // Set before the default action runs, so the new tab opens on the
+      // tagged URL. The href is rebuilt from the original each time.
+      el.setAttribute('href', base + (q.length ? '?' + q.join('&') : ''));
+
+      // Gated like everything else. This sat outside the test branch and
+      // sent Clarity a buy click on our own test visits. A local harness
+      // read it as clean because the page navigated away to /go/ before
+      // the recorder could be read, so it only showed up in a real
+      // browser with the navigation held back.
+      if (test) return;
+      try { if (window.clarity) clarity('event', books[id]); } catch (e) {}
+    });
   });
 })();
 </script>

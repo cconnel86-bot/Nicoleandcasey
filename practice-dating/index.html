@@ -838,6 +838,23 @@ document.querySelectorAll('.story-video').forEach(function (box) {
   }, { once: true });
 });
 
+/* Is this a test visit of ours?
+
+   The URL is checked as well as the stored flag, and that is the whole
+   point of this helper. utm-touch.js writes nc_test, and it is loaded with
+   defer, so it has not run yet when an event fires at parse time. Reading
+   the flag alone meant the ViewContent below reached Meta on the first
+   page of a fresh ?test=1 tab, every time, since this page shipped. A
+   second page in the same tab was always fine, which is what made it easy
+   to miss. */
+function ncIsTest() {
+  try {
+    if (new URLSearchParams(location.search).get('test') === '1') return true;
+  } catch (e) {}
+  try { return sessionStorage.getItem('nc_test') === '1'; }
+  catch (e) { return false; }
+}
+
 /* One place every behavioural event on this page goes through.
 
    Clarity gets all of them. A few are also mirrored to the Meta Pixel as
@@ -867,9 +884,7 @@ function ncEvent(name, extra) {
 
   // A ?test=1 session. Clarity above still recorded it, so the session is
   // there to watch; Meta is told nothing, the same rule the form uses.
-  try {
-    if (sessionStorage.getItem('nc_test') === '1') return;
-  } catch (e) {}
+  if (ncIsTest()) return;
   try {
     var params = {};
     if (window.__adVariant) params.ad_variant = window.__adVariant;
@@ -910,9 +925,7 @@ ncEvent.sent = {};
    flag. This one is, because it is new and gating costs nothing. */
 (function () {
   try { if (window.clarity) window.clarity('event', 'view_content'); } catch (e) {}
-  try {
-    if (sessionStorage.getItem('nc_test') === '1') return;
-  } catch (e) {}
+  if (ncIsTest()) return;
   try {
     var params = { content_name: 'Bridge to Healthy Love' };
     if (window.__adVariant) params.ad_variant = window.__adVariant;
