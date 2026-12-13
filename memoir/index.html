@@ -379,7 +379,8 @@
           q.push(k + '=' + encodeURIComponent(String(v).slice(0, 120)));
         }
       }
-      if (isTest()) {
+      var test = isTest();
+      if (test) {
         add('t', '1');
       } else {
         var eid = newEventId();
@@ -403,6 +404,12 @@
       // tagged URL. The href is rebuilt from the original each time.
       el.setAttribute('href', base + (q.length ? '?' + q.join('&') : ''));
 
+      // Gated like everything else. This sat outside the test branch and
+      // sent Clarity a buy click on our own test visits. A local harness
+      // read it as clean because the page navigated away to /go/ before
+      // the recorder could be read, so it only showed up in a real
+      // browser with the navigation held back.
+      if (test) return;
       try { if (window.clarity) clarity('event', books[id]); } catch (e) {}
     });
   });
