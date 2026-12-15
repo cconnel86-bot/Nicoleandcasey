@@ -62,14 +62,15 @@
 
     <div class="group">
       <h2>Colors</h2>
-      <div class="ctrl"><label>Background</label><input type="color" data-var="--bg"><input type="text" data-var="--bg"></div>
+      <div class="ctrl"><label>Plum</label><input type="color" data-var="--plum"><input type="text" data-var="--plum"></div>
+      <div class="ctrl"><label>Cream</label><input type="color" data-var="--cream"><input type="text" data-var="--cream"></div>
+      <div class="ctrl"><label>Terracotta</label><input type="color" data-var="--terracotta"><input type="text" data-var="--terracotta"></div>
+      <div class="ctrl"><label>Tan</label><input type="color" data-var="--tan"><input type="text" data-var="--tan"></div>
+      <div class="ctrl"><label>Blush</label><input type="color" data-var="--blush"><input type="text" data-var="--blush"></div>
+      <div class="ctrl"><label>Body text</label><input type="color" data-var="--ink"><input type="text" data-var="--ink"></div>
+      <div class="ctrl"><label>Small labels</label><input type="color" data-var="--label"><input type="text" data-var="--label"></div>
       <div class="ctrl"><label>Surface</label><input type="color" data-var="--surface"><input type="text" data-var="--surface"></div>
-      <div class="ctrl"><label>Text</label><input type="color" data-var="--text"><input type="text" data-var="--text"></div>
-      <div class="ctrl"><label>Heading</label><input type="color" data-var="--heading"><input type="text" data-var="--heading"></div>
-      <div class="ctrl"><label>Accent</label><input type="color" data-var="--accent"><input type="text" data-var="--accent"></div>
-      <div class="ctrl"><label>Muted</label><input type="color" data-var="--muted"><input type="text" data-var="--muted"></div>
-      <div class="ctrl"><label>Border</label><input type="color" data-var="--border"><input type="text" data-var="--border"></div>
-      <p class="hint">Text fields accept hex (#1d1b18) or rgb(29,27,24).</p>
+      <p class="hint">These are the guide's colours. Background, text, heading, accent, muted and border are written for you from them, so every page follows.</p>
     </div>
 
     <div class="group">
@@ -81,8 +82,13 @@
 
     <div class="group">
       <h2>Sizes</h2>
-      <div class="ctrl"><label>H1 / Banner</label><input type="number" data-var="--fs-h1" step="0.1"><span class="unit">rem</span></div>
-      <div class="ctrl"><label>H2 / Names</label><input type="number" data-var="--fs-h2" step="0.1"><span class="unit">rem</span></div>
+      <div class="ctrl"><label>Root</label><input type="number" data-var="--root-pct" step="1"><span class="unit">%</span></div>
+      <div class="ctrl"><label>H1</label><input type="number" data-var="--fs-h1" step="0.1"><span class="unit">rem</span></div>
+      <div class="ctrl"><label>H2</label><input type="number" data-var="--fs-h2" step="0.1"><span class="unit">rem</span></div>
+      <div class="ctrl"><label>H3</label><input type="number" data-var="--fs-h3" step="0.1"><span class="unit">rem</span></div>
+      <div class="ctrl"><label>Big number</label><input type="number" data-var="--fs-number" step="0.1"><span class="unit">rem</span></div>
+      <div class="ctrl"><label>Pull quote</label><input type="number" data-var="--fs-quote" step="0.1"><span class="unit">rem</span></div>
+      <div class="ctrl"><label>Small label</label><input type="number" data-var="--fs-label" step="0.01"><span class="unit">rem</span></div>
       <div class="ctrl"><label>Program</label><input type="number" data-var="--fs-program" step="0.05"><span class="unit">rem</span></div>
       <div class="ctrl"><label>Body</label><input type="number" data-var="--fs-body" step="0.05"><span class="unit">rem</span></div>
     </div>
@@ -134,13 +140,28 @@
 
 <script>
   const DEFAULTS = {
-    '--bg':'#f4f2ee','--surface':'#ffffff','--text':'#2f2c28','--heading':'#1d1b18',
-    '--accent':'#8a7d6b','--muted':'#8c867d','--border':'#e3ded6',
-    '--font-heading':'"Cormorant Garamond", Georgia, serif',
-    '--font-body':'"Jost", system-ui, sans-serif',
-    '--fs-h1':'3.4','--fs-h2':'2','--fs-program':'1.15','--fs-body':'1'
+    // The guide's palette. Everything else is written from these.
+    '--plum':'#402936','--cream':'#faf5eb','--terracotta':'#a45d48',
+    '--tan':'#cda98b','--blush':'#eedfd2','--ink':'#30292d','--label':'#53665c',
+    '--surface':'#fffdf8',
+    '--font-heading':'"Noto Serif", Georgia, serif',
+    '--font-body':'"Lato", system-ui, sans-serif',
+    '--root-pct':'118',
+    '--fs-h1':'3.7','--fs-h2':'2.6','--fs-h3':'2.3','--fs-number':'5.5',
+    '--fs-quote':'2.1','--fs-label':'0.77','--fs-program':'1.05','--fs-body':'1'
   };
-  const SIZE_VARS = ['--fs-h1','--fs-h2','--fs-program','--fs-body'];
+  const PALETTE = ['--plum','--cream','--terracotta','--tan','--blush','--ink','--label','--surface'];
+  const SIZE_VARS = ['--fs-h1','--fs-h2','--fs-h3','--fs-number','--fs-quote',
+                     '--fs-label','--fs-program','--fs-body'];
+  // Each clamp's floor and viewport term, so the preview and the file agree.
+  const CLAMPS = {
+    '--fs-h1':    ['2.1rem','7vw'],
+    '--fs-h2':    ['1.6rem','5vw'],
+    '--fs-h3':    ['1.35rem','4vw'],
+    '--fs-number':['3rem','11vw'],
+    '--fs-quote': ['1.25rem','3.6vw'],
+    '--fs-label': ['.66rem','1.6vw']
+  };
   const canvas = document.getElementById('canvas');
   let state = {};
 
@@ -150,21 +171,50 @@
     const m = v.match(/\d+/g); if(!m) return '#000000';
     return '#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');
   }
+  function sizeValue(k){
+    const c = CLAMPS[k];
+    return c ? 'clamp('+c[0]+', '+c[1]+', '+state[k]+'rem)' : state[k]+'rem';
+  }
   function apply(){
     for(const k in state){
-      const val = SIZE_VARS.includes(k) ? state[k]+'rem' : state[k];
-      canvas.style.setProperty(k, val);
+      if(k === '--root-pct') continue;
+      canvas.style.setProperty(k, SIZE_VARS.includes(k) ? sizeValue(k) : state[k]);
     }
+    // The preview needs the aliases too, because every page is written
+    // in those names rather than in the palette names.
+    canvas.style.setProperty('--bg', state['--cream']);
+    canvas.style.setProperty('--text', state['--ink']);
+    canvas.style.setProperty('--heading', state['--plum']);
+    canvas.style.setProperty('--accent', state['--terracotta']);
+    canvas.style.setProperty('--muted', state['--label']);
+    canvas.style.setProperty('--border', state['--tan']);
+    canvas.style.setProperty('--on-dark', state['--cream']);
+    canvas.style.setProperty('--on-dark-soft', state['--tan']);
     buildOutput();
   }
   function buildOutput(){
-    let css = ':root {\n  /* Colors */\n';
-    ['--bg','--surface','--text','--heading','--accent','--muted','--border'].forEach(k=>{ css+='  '+k+': '+state[k]+';\n'; });
+    // Writes the whole file, root size and aliases included, so nothing
+    // that theme.css carries can be lost by downloading from here.
+    let css = '/* Generated by /admin. Replaces theme.css whole. */\n\n';
+    css += 'html { font-size: '+state['--root-pct']+'%; }\n\n';
+    css += ':root {\n  /* The guide\'s palette */\n';
+    // surface is written in the aliases block below, where it belongs
+    PALETTE.filter(k=>k!=='--surface').forEach(k=>{ css+='  '+k+': '+state[k]+';\n'; });
+    css += '\n  /* The names every page is written in */\n';
+    css += '  --bg:       var(--cream);\n';
+    css += '  --surface:  '+state['--surface']+';\n';
+    css += '  --text:     var(--ink);\n';
+    css += '  --heading:  var(--plum);\n';
+    css += '  --accent:   var(--terracotta);\n';
+    css += '  --muted:    var(--label);\n';
+    css += '  --border:   var(--tan);\n';
+    css += '  --on-dark:      var(--cream);\n';
+    css += '  --on-dark-soft: var(--tan);\n';
     css += '\n  /* Fonts */\n';
     css += '  --font-heading: '+state['--font-heading']+';\n';
     css += '  --font-body:    '+state['--font-body']+';\n';
     css += '\n  /* Sizes */\n';
-    SIZE_VARS.forEach(k=>{ css+='  '+k+': '+state[k]+'rem;\n'; });
+    SIZE_VARS.forEach(k=>{ css+='  '+k+': '+sizeValue(k)+';\n'; });
     css += '}\n';
     document.getElementById('output').value = css;
     return css;
