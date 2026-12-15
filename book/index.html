@@ -15,13 +15,13 @@
 
 <style>
   :root{
-    --bk-bg:      var(--bg,      #FBF8F4);
-    --bk-surface: var(--surface, #FFFFFF);
-    --bk-text:    var(--text,    #2F2A26);
-    --bk-heading: var(--heading, #1E1B19);
-    --bk-accent:  var(--accent,  #A8654F);
-    --bk-muted:   var(--muted,   #6B625B);
-    --bk-border:  var(--border,  #E4DDD4);
+    --bk-bg:      var(--bg,        #FAF5EB);
+    --bk-surface: var(--surface,   #FFFDF8);
+    --bk-text:    var(--text,      #30292D);
+    --bk-heading: var(--heading,   #402936);
+    --bk-accent:  var(--accent,    #A45D48);
+    --bk-muted:   var(--muted,     #53665C);
+    --bk-border:  var(--border,    #CDA98B);
     --bk-font-h:  var(--font-heading, 'Noto Serif', Georgia, serif);
     --bk-font-b:  var(--font-body,    'Lato', system-ui, sans-serif);
   }
@@ -86,7 +86,7 @@
 
   .bk-btn{
     width:100%; cursor:pointer;
-    background:var(--bk-accent); color:#fff;
+    background:var(--bk-accent); color:var(--cream);
     border:1px solid var(--bk-accent);
     padding:1.05rem 1rem;
     font-family:var(--bk-font-b); font-size:.82rem; font-weight:500;
@@ -94,11 +94,11 @@
     transition:background .25s, color .25s;
   }
   .bk-btn:hover{ background:transparent; color:var(--bk-accent); }
-  .bk-btn:disabled{ background:var(--bk-muted); border-color:var(--bk-muted); color:#fff; cursor:wait; }
+  .bk-btn:disabled{ background:var(--bk-muted); border-color:var(--bk-muted); color:var(--cream); cursor:wait; }
   .bk-btn:focus-visible{ outline:2px solid var(--bk-heading); outline-offset:3px; }
 
   .bk-note{ font-size:.85rem; color:var(--bk-muted); margin-top:1rem; text-align:center; }
-  .bk-error{ display:none; font-size:.9rem; color:#A0442F; margin-top:1rem; text-align:center; }
+  .bk-error{ display:none; font-size:.9rem; color:var(--terracotta); margin-top:1rem; text-align:center; }
   .bk-error a{ color:inherit; }
 
   .bk-success{ display:none; padding-block:1rem 2rem; }
@@ -120,7 +120,7 @@
   .bk-foot a{ color:var(--bk-accent); text-decoration:none; }
 
   .cf-turnstile{ margin:0 0 1.25rem; display:flex; justify-content:center; }
-  .bk-tsnote{ display:none; font-size:.9rem; color:#A0442F; margin-bottom:1rem; text-align:center; }
+  .bk-tsnote{ display:none; font-size:.9rem; color:var(--terracotta); margin-bottom:1rem; text-align:center; }
 
   @media (max-width:34rem){
     .bk-row2{ grid-template-columns:1fr; gap:0; }

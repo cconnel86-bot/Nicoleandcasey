@@ -22,13 +22,13 @@
 
 <style>
   :root{
-    --pf-bg:        var(--bg,        #FBF8F4);
-    --pf-surface:   var(--surface,   #FFFFFF);
-    --pf-text:      var(--text,      #2F2A26);
-    --pf-heading:   var(--heading,   #1E1B19);
-    --pf-accent:    var(--accent,    #A8654F);
-    --pf-muted:     var(--muted,     #6B625B);
-    --pf-border:    var(--border,    #E4DDD4);
+    --pf-bg:        var(--bg,        #FAF5EB);
+    --pf-surface:   var(--surface,   #FFFDF8);
+    --pf-text:      var(--text,      #30292D);
+    --pf-heading:   var(--heading,   #402936);
+    --pf-accent:    var(--accent,    #A45D48);
+    --pf-muted:     var(--muted,     #53665C);
+    --pf-border:    var(--border,    #CDA98B);
     --pf-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
     --pf-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --pf-max: 46rem;
@@ -58,7 +58,7 @@
      side is filled with a gradient sampled from that photo's own edge
      pixels at this crop. Copied here rather than pulled from base.css,
      because this page is self-styled and does not load base.css. */
-  .pbanner{ position:relative; width:100%; overflow:hidden; background:#11161c; }
+  .pbanner{ position:relative; width:100%; overflow:hidden; background:var(--plum); }
   .pbanner-frame{ position:relative; z-index:2; max-width:900px; margin:0 auto; aspect-ratio:5/4; overflow:hidden; }
   .pbanner-frame > img{
     position:absolute; inset:0; width:100%; height:100%; z-index:0;
@@ -76,7 +76,7 @@
   .pbanner-inner .pf-eyebrow, .pbanner-inner h1{ margin-left:auto; margin-right:auto; max-width:30rem; }
   .pbanner .pf-eyebrow{ font-size:.66rem; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:rgba(255,255,255,.85); margin:0 0 .8rem; }
   .pbanner h1{
-    font-family:var(--pf-font-h); font-weight:400; color:#fff; line-height:1; letter-spacing:.01em;
+    font-family:var(--pf-font-h); font-weight:400; color:var(--cream); line-height:1; letter-spacing:.01em;
     font-size:clamp(2.2rem,5.4vw,3.6rem); margin:0; text-shadow:0 2px 26px rgba(4,9,16,.6);
   }
   .pf a.back{
@@ -84,7 +84,7 @@
     color:rgba(255,255,255,.85); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
     text-shadow:0 1px 10px rgba(4,9,16,.6);
   }
-  .pf a.back:hover{ color:#fff; border-bottom:none; }
+  .pf a.back:hover{ color:var(--cream); border-bottom:none; }
   .pbanner .side{ position:absolute; top:0; bottom:0; z-index:1; width:calc((100% - 900px) / 2); }
   .pbanner .side.l{ left:0; background:linear-gradient(to bottom,#65625a 0%,#565b5f 25%,#4e535b 50%,#64554b 75%,#2d2725 100%); }
   .pbanner .side.r{ right:0; background:linear-gradient(to bottom,#e2e2e1 0%,#e6e3e0 25%,#212630 50%,#0c0d13 75%,#10131a 100%); }
@@ -100,7 +100,7 @@
 
   .pf a.pf-btn{
     display:inline-block; max-width:100%; text-align:center;
-    background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent);
+    background:var(--pf-accent); color:var(--cream); border:1px solid var(--pf-accent);
     font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem; transition:background .2s ease, color .2s ease;
   }
@@ -154,11 +154,11 @@
   /* review video: click to load, no YouTube code until then */
   /* full column width: a 720px cap left the video indented inside the
      text column, so it was the only block on the page not flush left */
-  .story-video{ position:relative; margin:1.5rem 0 0; width:100%; aspect-ratio:16/9; background:#14110f; overflow:hidden; }
+  .story-video{ position:relative; margin:1.5rem 0 0; width:100%; aspect-ratio:16/9; background:var(--plum); overflow:hidden; }
   .story-video iframe, .story-video img{ position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover; }
   .story-video-play{ position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:none; cursor:pointer; }
   .story-video-btn{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:4.5rem; height:4.5rem; border-radius:50%; background:rgba(255,255,255,.88); }
-  .story-video-btn::after{ content:""; position:absolute; top:50%; left:56%; transform:translate(-50%,-50%); border-style:solid; border-width:.7rem 0 .7rem 1.15rem; border-color:transparent transparent transparent #14110f; }
+  .story-video-btn::after{ content:""; position:absolute; top:50%; left:56%; transform:translate(-50%,-50%); border-style:solid; border-width:.7rem 0 .7rem 1.15rem; border-color:transparent transparent transparent var(--plum); }
   .story-video-play:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; }
   /* hang the opening quote mark into the margin so the first word lines
      up with the paragraphs above and below it */
@@ -194,14 +194,14 @@
   .pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
   .pf-submit{
-    width:100%; cursor:pointer; background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent); padding:1.05rem 1rem;
+    width:100%; cursor:pointer; background:var(--pf-accent); color:var(--cream); border:1px solid var(--pf-accent); padding:1.05rem 1rem;
     font-family:var(--pf-font-b); font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     transition:background .25s, color .25s;
   }
   .pf-submit:hover{ background:transparent; color:var(--pf-accent); }
   .pf-submit:disabled{ background:var(--pf-muted); border-color:var(--pf-muted); cursor:wait; }
   .pf .pf-formnote{ font-size:.85rem; color:var(--pf-muted); margin-top:.9rem; text-align:center; }
-  .pf .pf-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+  .pf .pf-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
   .pf-alert a{ color:inherit; }
   .pf-done{ display:none; max-width:34rem; margin-top:2rem; }
   .pf-done h3{ font-family:var(--pf-font-h); font-weight:400; font-size:1.6rem; color:var(--pf-heading); margin:0 0 .75rem; }
@@ -240,7 +240,7 @@
     bottom:max(1rem, env(safe-area-inset-bottom, 0px));
     display:inline-flex; align-items:center; gap:.5rem;
     padding:.8rem 1.15rem; border-radius:999px; border:1px solid var(--pf-accent);
-    background:var(--pf-accent); color:#fff;
+    background:var(--pf-accent); color:var(--cream);
     font-family:var(--pf-font-b); font-size:.74rem; font-weight:500;
     letter-spacing:.12em; text-transform:uppercase; text-decoration:none;
     box-shadow:0 6px 20px rgba(30,27,25,.22);
@@ -251,7 +251,7 @@
     opacity:1; transform:none; pointer-events:auto; visibility:visible;
     transition:opacity .2s ease, transform .2s ease;
   }
-  .pf a.pf-float:hover{ background:var(--pf-heading); border-color:var(--pf-heading); color:#fff; }
+  .pf a.pf-float:hover{ background:var(--pf-heading); border-color:var(--pf-heading); color:var(--cream); }
   .pf a.pf-float:focus-visible{ outline:2px solid var(--pf-heading); outline-offset:3px; }
   .pf a.pf-float svg{ width:.9em; height:.9em; flex:0 0 auto; }
   .pf a.pf-float .pf-float-short{ display:none; }

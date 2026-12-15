@@ -11,8 +11,8 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --stone: #f5f0ea; --warm-white: #faf8f5; --bark: #3d3530;
-    --clay: #9c7b6a; --sage: #7a8c7e; --mist: #e8e2d9;
+    --stone: #FAF5EB; --warm-white: #FFFDF8; --bark: #402936;
+    --clay: #A45D48; --sage: #53665C; --mist: #EEDFD2;
   }
   html { scroll-behavior: smooth; }
   body { font-family: 'DM Sans', sans-serif; background: var(--warm-white); color: var(--bark); font-weight: 300; line-height: 1.7; }
@@ -32,7 +32,7 @@
     font-weight: 300; line-height: 1.15; margin-bottom: 24px;
   }
   h1 em { font-style: italic; color: var(--clay); }
-  .lead { font-size: 15px; color: #6b5e56; max-width: 420px; margin-bottom: 18px; line-height: 1.85; }
+  .lead { font-size: 15px; color: var(--ink); max-width: 420px; margin-bottom: 18px; line-height: 1.85; }
   .lead-price {
     font-family: var(--font-heading); font-size: 19px; color: var(--bark);
     line-height: 1.5; max-width: 420px; margin-bottom: 32px;
@@ -69,9 +69,9 @@
     width: 100%;
   }
   .btn-primary:hover { background: var(--clay); }
-  .btn-primary:disabled { background: #a89f97; cursor: wait; }
+  .btn-primary:disabled { background: var(--tan); cursor: wait; }
   .cf-turnstile { margin: 0 0 18px; display: flex; justify-content: center; }
-  .ts-note { display:none; font-size: 12px; color: #a05c4a; margin-bottom: 14px; text-align:center; }
+  .ts-note { display:none; font-size: 12px; color: var(--terracotta); margin-bottom: 14px; text-align:center; }
   .form-note { font-size: 12px; color: var(--clay); font-style: italic; margin-top: 14px; text-align: center; }
 
   .success {
@@ -82,8 +82,8 @@
     margin-bottom: 16px;
   }
   .success h2 em { font-style: italic; color: var(--clay); }
-  .success p { font-size: 14px; color: #6b5e56; line-height: 1.85; }
-  .error-note { display:none; font-size: 12px; color: #a05c4a; margin-top: 14px; text-align:center; }
+  .success p { font-size: 14px; color: var(--ink); line-height: 1.85; }
+  .error-note { display:none; font-size: 12px; color: var(--terracotta); margin-top: 14px; text-align:center; }
 
   footer {
     background: var(--bark); padding: 32px 80px;

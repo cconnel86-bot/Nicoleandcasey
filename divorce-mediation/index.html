@@ -23,13 +23,13 @@
 
 <style>
   :root{
-    --dm-bg:        var(--bg,        #FBF8F4);
-    --dm-surface:   var(--surface,   #FFFFFF);
-    --dm-text:      var(--text,      #2F2A26);
-    --dm-heading:   var(--heading,   #1E1B19);
-    --dm-accent:    var(--accent,    #A8654F);
-    --dm-muted:     var(--muted,     #6B625B);
-    --dm-border:    var(--border,    #E4DDD4);
+    --dm-bg:        var(--bg,        #FAF5EB);
+    --dm-surface:   var(--surface,   #FFFDF8);
+    --dm-text:      var(--text,      #30292D);
+    --dm-heading:   var(--heading,   #402936);
+    --dm-accent:    var(--accent,    #A45D48);
+    --dm-muted:     var(--muted,     #53665C);
+    --dm-border:    var(--border,    #CDA98B);
     --dm-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
     --dm-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --dm-max: 46rem;
@@ -227,7 +227,7 @@
     max-width:100%;
     text-align:center;
     background:var(--dm-accent);
-    color:#fff;
+    color:var(--cream);
     font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem;
     border:1px solid var(--dm-accent);
@@ -321,7 +321,7 @@
   .dm-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .dm-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
   .dm-submit{
-    width:100%; cursor:pointer; background:var(--dm-accent); color:#fff;
+    width:100%; cursor:pointer; background:var(--dm-accent); color:var(--cream);
     border:1px solid var(--dm-accent); padding:1.05rem 1rem;
     font-family:var(--dm-font-b); font-size:.82rem; font-weight:500;
     letter-spacing:.12em; text-transform:uppercase;
@@ -330,7 +330,7 @@
   .dm-submit:hover{ background:transparent; color:var(--dm-accent); }
   .dm-submit:disabled{ background:var(--dm-muted); border-color:var(--dm-muted); cursor:wait; }
   .dm-formnote{ font-size:.85rem; color:var(--dm-muted); margin-top:.9rem; text-align:center; }
-  .dm-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+  .dm-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
   .dm-alert a{ color:inherit; }
   .dm-done{ display:none; max-width:34rem; margin-top:2rem; }
   @media (max-width:34rem){ .dm-row2{ grid-template-columns:1fr; gap:0; } }

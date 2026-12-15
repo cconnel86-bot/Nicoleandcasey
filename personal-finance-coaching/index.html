@@ -23,13 +23,13 @@
 
 <style>
   :root{
-    --pf-bg:        var(--bg,        #FBF8F4);
-    --pf-surface:   var(--surface,   #FFFFFF);
-    --pf-text:      var(--text,      #2F2A26);
-    --pf-heading:   var(--heading,   #1E1B19);
-    --pf-accent:    var(--accent,    #A8654F);
-    --pf-muted:     var(--muted,     #6B625B);
-    --pf-border:    var(--border,    #E4DDD4);
+    --pf-bg:        var(--bg,        #FAF5EB);
+    --pf-surface:   var(--surface,   #FFFDF8);
+    --pf-text:      var(--text,      #30292D);
+    --pf-heading:   var(--heading,   #402936);
+    --pf-accent:    var(--accent,    #A45D48);
+    --pf-muted:     var(--muted,     #53665C);
+    --pf-border:    var(--border,    #CDA98B);
     --pf-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
     --pf-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --pf-max: 46rem;
@@ -165,7 +165,7 @@
     max-width:100%;
     text-align:center;
     background:var(--pf-accent);
-    color:#fff;
+    color:var(--cream);
     font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem;
     border:1px solid var(--pf-accent);
@@ -263,7 +263,7 @@
   .pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
   .pf-submit{
-    width:100%; cursor:pointer; background:var(--pf-accent); color:#fff;
+    width:100%; cursor:pointer; background:var(--pf-accent); color:var(--cream);
     border:1px solid var(--pf-accent); padding:1.05rem 1rem;
     font-family:var(--pf-font-b); font-size:.82rem; font-weight:500;
     letter-spacing:.12em; text-transform:uppercase;
@@ -272,7 +272,7 @@
   .pf-submit:hover{ background:transparent; color:var(--pf-accent); }
   .pf-submit:disabled{ background:var(--pf-muted); border-color:var(--pf-muted); cursor:wait; }
   .pf-formnote{ font-size:.85rem; color:var(--pf-muted); margin-top:.9rem; text-align:center; }
-  .pf-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+  .pf-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
   .pf-alert a{ color:inherit; }
   .pf-done{ display:none; max-width:34rem; margin-top:2rem; }
   @media (max-width:34rem){ .pf-row2{ grid-template-columns:1fr; gap:0; } }

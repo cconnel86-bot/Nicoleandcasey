@@ -20,13 +20,13 @@
 
 <style>
 :root{
-    --pf-bg:        var(--bg,        #FBF8F4);
-    --pf-surface:   var(--surface,   #FFFFFF);
-    --pf-text:      var(--text,      #2F2A26);
-    --pf-heading:   var(--heading,   #1E1B19);
-    --pf-accent:    var(--accent,    #A8654F);
-    --pf-muted:     var(--muted,     #6B625B);
-    --pf-border:    var(--border,    #E4DDD4);
+    --pf-bg:        var(--bg,        #FAF5EB);
+    --pf-surface:   var(--surface,   #FFFDF8);
+    --pf-text:      var(--text,      #30292D);
+    --pf-heading:   var(--heading,   #402936);
+    --pf-accent:    var(--accent,    #A45D48);
+    --pf-muted:     var(--muted,     #53665C);
+    --pf-border:    var(--border,    #CDA98B);
     --pf-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
     --pf-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --pf-max: 46rem;
@@ -50,7 +50,7 @@ body.pf{
 .pf a:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; border-radius:2px; }
 .pf a.pf-btn{
     display:inline-block; max-width:100%; text-align:center;
-    background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent);
+    background:var(--pf-accent); color:var(--cream); border:1px solid var(--pf-accent);
     font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem; transition:background .2s ease, color .2s ease;
   }
@@ -75,14 +75,14 @@ body.pf{
 .pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
 .pf-submit{
-    width:100%; cursor:pointer; background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent); padding:1.05rem 1rem;
+    width:100%; cursor:pointer; background:var(--pf-accent); color:var(--cream); border:1px solid var(--pf-accent); padding:1.05rem 1rem;
     font-family:var(--pf-font-b); font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     transition:background .25s, color .25s;
   }
 .pf-submit:hover{ background:transparent; color:var(--pf-accent); }
 .pf-submit:disabled{ background:var(--pf-muted); border-color:var(--pf-muted); cursor:wait; }
 .pf .pf-formnote{ font-size:.85rem; color:var(--pf-muted); margin-top:.9rem; text-align:center; }
-.pf .pf-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+.pf .pf-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
 .pf-alert a{ color:inherit; }
 .pf-done{ display:none; max-width:34rem; margin-top:2rem; }
 .pf-done h3{ font-family:var(--pf-font-h); font-weight:400; font-size:1.6rem; color:var(--pf-heading); margin:0 0 .75rem; }
@@ -189,7 +189,7 @@ body.pf{
   }
   .pd-video video{
     display:block; max-width:100%; max-height:min(70vh,560px);
-    height:auto; width:auto; background:#14110f;
+    height:auto; width:auto; background:var(--plum);
   }
   /* The poster sits under a real button, so the first tap is a deliberate
      one and the browser allows sound. */
@@ -200,13 +200,13 @@ body.pf{
   }
   .pd-play::after{
     content:''; width:4.2rem; height:4.2rem; border-radius:50%;
-    background:rgba(255,255,255,.94);
+    background:rgba(250,245,235,.94);
     box-shadow:0 2px 12px rgba(0,0,0,.4);
     clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
   }
   .pd-play span{
     position:absolute; width:0; height:0;
-    border-left:1.35rem solid #14110f;
+    border-left:1.35rem solid var(--plum);
     border-top:.9rem solid transparent;
     border-bottom:.9rem solid transparent;
     margin-left:.35rem;
@@ -279,7 +279,7 @@ body.pf{
      /before-the-first-date does it. */
   .story-video{
     position:relative; margin:0; width:100%;
-    aspect-ratio:16/9; background:#14110f; overflow:hidden;
+    aspect-ratio:16/9; background:var(--plum); overflow:hidden;
   }
   .story-video iframe, .story-video img{
     position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover;
@@ -295,7 +295,7 @@ body.pf{
   .story-video-btn::after{
     content:""; position:absolute; top:50%; left:56%; transform:translate(-50%,-50%);
     border-style:solid; border-width:.55rem 0 .55rem .9rem;
-    border-color:transparent transparent transparent #14110f;
+    border-color:transparent transparent transparent var(--plum);
   }
   .story-video-play:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; }
   /* The main button now sits after the content it is asking them to act on,
