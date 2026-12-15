@@ -72,6 +72,29 @@
     } catch (e) { return uuid('gd-'); }
   }
 
+  // The request id, for a reader who came through the form. It arrives once
+  // on the URL, from the redirect after the form or from a link in the
+  // reminder email, and is kept for the rest of the tab so the other eight
+  // pages do not need it in their address bar.
+  //
+  // Same shape the Worker accepts, checked here too: a junk value in the URL
+  // should never be stored and sent back on every page.
+  var RID_OK = /^[A-Za-z0-9_-]{1,64}$/;
+
+  function rid() {
+    var fromUrl = '';
+    try { fromUrl = new URLSearchParams(location.search).get('r') || ''; }
+    catch (e) {}
+    if (fromUrl && RID_OK.test(fromUrl)) {
+      try { sessionStorage.setItem('nc_guide_rid', fromUrl); } catch (e) {}
+      return fromUrl;
+    }
+    try {
+      var kept = sessionStorage.getItem('nc_guide_rid') || '';
+      return RID_OK.test(kept) ? kept : '';
+    } catch (e) { return ''; }
+  }
+
   function touch() {
     try {
       var o = JSON.parse(localStorage.getItem('nc_touches') || 'null');
@@ -105,24 +128,7 @@
     try { if (window.clarity) clarity('event', clarityName); } catch (e) {}
   }
 
-  // ---- arrival ----------------------------------------------------------
-  report('GuideStep', 'guide_step_' + STEP);
-  if (STEP === TOTAL) report('GuideComplete', 'guide_complete');
-
-  // ---- tap questions -----------------------------------------------------
-  // The answer goes to the sheet whether or not Meta hears about it, because
-  // a test visit still tells us the question works.
-  function postAnswer(qid, index) {
-    var payload = {
-      kind: 'answer',
-      sid: sid(),
-      q: qid,
-      a: String(index),
-      page: SLUG,
-      _test: isTest() ? '1' : ''
-    };
-    var t = touch();
-    payload.utm_content = t.utm_content || '';
+  function post(payload) {
     try {
       fetch('/api/guide', {
         method: 'POST',
@@ -131,6 +137,38 @@
         keepalive: true
       }).catch(function () {});
     } catch (e) {}
+  }
+
+  // ---- arrival ----------------------------------------------------------
+  report('GuideStep', 'guide_step_' + STEP);
+  if (STEP === TOTAL) report('GuideComplete', 'guide_complete');
+
+  // Tells the Worker where they got to. The last page is also what sends
+  // the guide, so this one post is the whole delivery trigger: it goes on
+  // every page, test visit included, because a test has to be able to walk
+  // the same path. The Worker decides what a test may set off, not this.
+  //
+  // A reader with no request id is someone who opened a guide page without
+  // ever filling in the form. The Worker answers tracked:false and records
+  // nothing, which is the right outcome rather than an error.
+  post({ kind: 'step', rid: rid(), page: SLUG, _test: isTest() ? '1' : '' });
+
+  // ---- tap questions -----------------------------------------------------
+  // The answer goes to the sheet whether or not Meta hears about it, because
+  // a test visit still tells us the question works.
+  function postAnswer(qid, index) {
+    var payload = {
+      kind: 'answer',
+      rid: rid(),
+      sid: sid(),
+      q: qid,
+      a: String(index),
+      page: SLUG,
+      _test: isTest() ? '1' : ''
+    };
+    var t = touch();
+    payload.utm_content = t.utm_content || '';
+    post(payload);
   }
 
   var asks = document.querySelectorAll('.g-ask');

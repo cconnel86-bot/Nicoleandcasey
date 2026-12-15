@@ -1158,12 +1158,65 @@ async function handleLead(request, env, ctx) {
 // The Five Shifts guide
 // ---------------------------------------------------------------------------
 //
-// Two things post here. The request page asks for the guide, which writes a
-// GuideRequests row and lets Apps Script send the email. The nine reading
-// pages post a tap answer, which writes a GuideAnswers row and nothing else.
+// The request page takes a first name and an email and sends the reader
+// straight into the guide. The nine reading pages report where they got to
+// and what they tapped. The guide email is sent from here, by the Worker,
+// when they reach the last page, or once at the 24 hour sweep if they never
+// did. Apps Script does not send anything any more, so one request cannot be
+// emailed twice by two different senders.
 //
-// One route rather than two, so the origin check, the body limits and the
-// logging are written once.
+// Progress lives in KV, not in the sheet. Tying progress to the request
+// means writing as they move, and against the sheet that would be nine
+// round trips through Apps Script per reader. The sheet row is written once
+// when the request arrives, so a request is never invisible, and is updated
+// once more when the email goes out.
+
+// Hard off switch. Nothing is emailed while this is false: the reader still
+// gets the guide on screen, the row still records where they got to, and
+// the Email sent column reads "held, not live" so the held ones are visible.
+// Flip it to true once the live pages are checked.
+const GUIDE_EMAIL_LIVE = false;
+
+// Two forms on purpose. The emails need the absolute address; what is handed
+// back to the request page has to be a path, because that page refuses
+// anything that does not start with a slash rather than follow a redirect to
+// wherever an answer tells it to go.
+const GUIDE_PATH = "/before-the-first-date/guide/";
+const GUIDE_BASE = "https://nicoleandcasey.com" + GUIDE_PATH;
+const GUIDE_PDF_URL =
+  "https://nicoleandcasey.com/assets/Five-Shifts-Before-the-First-Date-Guide.pdf";
+const GUIDE_CALL_URL =
+  "https://nicoleandcasey.com/before-the-first-date/start/" +
+  "?utm_source=guide&utm_medium=email&utm_campaign=btfd_guide";
+const GUIDE_SITE_URL = "https://nicoleandcasey.com";
+const GUIDE_SUBJECT = "Your guide: Five Shifts That Make Dating Feel Good Again";
+
+// Held for 60 days. Long enough that a reader who comes back a month later
+// is still tied to their row, short enough that nothing accumulates.
+const GUIDE_TTL_SECONDS = 60 * 24 * 60 * 60;
+const GUIDE_REMINDER_AFTER_MS = 24 * 60 * 60 * 1000;
+
+// The nine, in order. The label is how the page is named in the reminder
+// email, which is why it reads as a sentence rather than as a slug.
+const GUIDE_STEPS = [
+  { slug: "1-start", label: "the introduction" },
+  { slug: "2-why-listen", label: "our story" },
+  { slug: "3-dating-is-a-process", label: "Dating is a process" },
+  { slug: "4-beauty", label: "Shift 1, looking for the beauty in the person in front of you" },
+  { slug: "5-boundaries", label: "Shift 2, trusting your boundaries" },
+  { slug: "6-behavior", label: "Shift 3, waiting for the behavior" },
+  { slug: "7-chemistry", label: "Shift 4, giving it time" },
+  { slug: "8-practice", label: "Shift 5, choosing what's best for you" },
+  { slug: "9-next-step", label: "your next step" },
+];
+const GUIDE_LAST = GUIDE_STEPS[GUIDE_STEPS.length - 1].slug;
+
+function guideStepIndex(slug) {
+  for (let i = 0; i < GUIDE_STEPS.length; i++) {
+    if (GUIDE_STEPS[i].slug === slug) return i;
+  }
+  return -1;
+}
 
 // The eight tap questions, worded exactly as the nine pages show them. A page
 // sends only a question id and the index of the answer; the words that reach
@@ -1213,8 +1266,155 @@ const GUIDE_QUESTIONS = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// The two emails
+// ---------------------------------------------------------------------------
+//
+// Approved by Casey and Nicole. Copy, not code: no edit here without them.
+
+// Sent when they reach the last page. They have just read the guide, so this
+// one leads with the PDF rather than inviting them to go and read it.
+function guideEmailA(firstName) {
+  const hi = firstName ? "Hi " + firstName + "," : "Hi,";
+  return (
+    hi + "\n\n" +
+    "We're Nicole and Casey, wellness and relationship coaches. We believe " +
+    "finding healthy love is less about luck and more about developing skills " +
+    "that most of us were never taught. We created this guide to introduce you " +
+    "to five shifts that can fundamentally change how you approach dating, even " +
+    "before the first date.\n\n" +
+    "Here's the PDF to keep:\n" +
+    GUIDE_PDF_URL + "\n\n" +
+    "We'd love to hear what resonates with you, challenges your perspective, or " +
+    "brings up questions. You can reply directly to this email or schedule a free " +
+    "conversation with us:\n" +
+    GUIDE_CALL_URL + "\n\n" +
+    "Warmly,\n" +
+    "Nicole and Casey\n" +
+    GUIDE_SITE_URL
+  );
+}
+
+// Sent once, 24 hours on, to someone who never reached the last page. The
+// approved body, with the guide link pointing at where they stopped.
+function guideEmailB(firstName, slug, rid) {
+  const hi = firstName ? "Hi " + firstName + "," : "Hi,";
+  const i = Math.max(0, guideStepIndex(slug));
+  const step = GUIDE_STEPS[i];
+  const back =
+    GUIDE_BASE + step.slug + "/" +
+    "?utm_source=guide&utm_medium=email&utm_campaign=btfd_guide" +
+    "&utm_content=reminder&r=" + encodeURIComponent(rid);
+  return (
+    hi + "\n\n" +
+    "We're Nicole and Casey, wellness and relationship coaches. We believe " +
+    "finding healthy love is less about luck and more about developing skills " +
+    "that most of us were never taught. We created this guide to introduce you " +
+    "to five shifts that can fundamentally change how you approach dating, even " +
+    "before the first date.\n\n" +
+    "You made it to " + step.label + ". Pick up where you left off here:\n" +
+    back + "\n\n" +
+    "Or save the PDF for later:\n" +
+    GUIDE_PDF_URL + "\n\n" +
+    "We'd love to hear what resonates with you, challenges your perspective, or " +
+    "brings up questions. You can reply directly to this email or schedule a free " +
+    "conversation with us:\n" +
+    GUIDE_CALL_URL + "\n\n" +
+    "Warmly,\n" +
+    "Nicole and Casey\n" +
+    GUIDE_SITE_URL
+  );
+}
+
+// Through Resend, on the address the fit call confirmation already sends
+// from, so nothing new has to be verified and no address is added anywhere.
+// Returns what to write in the sheet, never throws at the caller.
+async function sendGuideEmail(env, toEmail, text) {
+  if (!GUIDE_EMAIL_LIVE) return "held, not live";
+  if (!env.RESEND_API_KEY) return "no key";
+  if (!toEmail) return "no address";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        from: CONFIRM_FROM,
+        to: [toEmail],
+        reply_to: CONFIRM_REPLY_TO,
+        subject: GUIDE_SUBJECT,
+        text,
+      }),
+    });
+    if (res.ok) return "sent";
+    const detail = await res.text().catch(() => "");
+    console.log("guide email failed", res.status, detail.slice(0, 200));
+    return "failed " + res.status;
+  } catch (err) {
+    console.log("guide email threw", err && err.message);
+    return "threw";
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Where a reader is, between pages
+// ---------------------------------------------------------------------------
+//
+// One KV entry per request. The metadata carries everything the 24 hour
+// sweep needs to decide, so the sweep lists rather than reading every entry.
+
+function guideKey(rid) {
+  return "guide:" + rid;
+}
+
+async function guideRead(env, rid) {
+  if (!env.GUIDE_KV) return null;
+  try {
+    return await env.GUIDE_KV.get(guideKey(rid), { type: "json" });
+  } catch (err) {
+    console.log("kv read threw", err && err.message);
+    return null;
+  }
+}
+
+async function guideWrite(env, rid, state) {
+  if (!env.GUIDE_KV) return false;
+  try {
+    await env.GUIDE_KV.put(guideKey(rid), JSON.stringify(state), {
+      expirationTtl: GUIDE_TTL_SECONDS,
+      metadata: {
+        t: state.started,
+        f: state.finished ? 1 : 0,
+        e: state.emailedAt ? 1 : 0,
+        r: state.reminderAt ? 1 : 0,
+        x: state.test ? 1 : 0,
+      },
+    });
+    return true;
+  } catch (err) {
+    console.log("kv write threw", err && err.message);
+    return false;
+  }
+}
+
+// Fills in the four columns the row cannot have when it is first written.
+function guideUpdateRow(env, rid, fields) {
+  return sendToSheet(env, Object.assign({ "Event ID": rid }, fields),
+                     "GuideRequests", { update: true });
+}
+
+function guideStamp() {
+  return sheetStamp();
+}
+
+// ---------------------------------------------------------------------------
+// Meta
+// ---------------------------------------------------------------------------
+
 // Server copy of a guide request, paired with the browser's GuideRequest on
-// the same id. Not a Lead on purpose: Lead is a fit call request, and mixing
+// the same id. Not a Lead on purpose: Lead is a fit call request, and folding
 // a guide download into it would move the cost per lead on every fit call
 // campaign without anything actually changing.
 async function sendCapiGuideRequest(env, info) {
@@ -1270,6 +1470,10 @@ async function sendCapiGuideRequest(env, info) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// /api/guide
+// ---------------------------------------------------------------------------
+
 async function handleGuide(request, env, ctx) {
   const origin = request.headers.get("Origin") || "";
   const allowed = ALLOWED_ORIGINS.includes(origin);
@@ -1311,8 +1515,6 @@ async function handleGuide(request, env, ctx) {
     return jsonResponse(400, { error: "bad_json" }, origin);
   }
 
-  // The page that posted. Decides the pixel and what Meta records as the
-  // source URL, the same way /api/lead works it out.
   const ref = request.headers.get("Referer") || "";
   let refPath = "";
   try {
@@ -1324,9 +1526,8 @@ async function handleGuide(request, env, ctx) {
   const isTest = clean(body._test) === "1";
   const kind = clean(body.kind);
 
-  if (kind === "answer") {
-    return handleGuideAnswer(body, env, ctx, origin, refPath, isTest);
-  }
+  if (kind === "step") return handleGuideStep(body, env, ctx, origin, isTest);
+  if (kind === "answer") return handleGuideAnswer(body, env, ctx, origin, refPath, isTest);
   if (kind !== "request") {
     return jsonResponse(400, { error: "bad_kind" }, origin);
   }
@@ -1334,7 +1535,7 @@ async function handleGuide(request, env, ctx) {
   // Honeypot. 200 so a bot reads it as success and does not come back, but
   // nothing is written and nothing is sent.
   if (clean(body._honey)) {
-    return jsonResponse(200, { ok: true }, origin);
+    return jsonResponse(200, { ok: true, next: GUIDE_PATH }, origin);
   }
 
   const email = clean(body.email);
@@ -1355,15 +1556,29 @@ async function handleGuide(request, env, ctx) {
   // The browser's id when it sent one, ours with the srv- marker when it did
   // not, for the same reason /api/lead does it: an invented id can never pair
   // with a browser event, so it has to be countable as the server's own.
+  // This id is also the request id: it keys the KV entry, it is what the
+  // guide pages carry, and it is the Event ID on the row and on every answer.
   const stamped = clean(body._eventId);
-  const eventId = SAFE_ID.test(stamped) ? stamped : "srv-" + crypto.randomUUID();
+  const rid = SAFE_ID.test(stamped) ? stamped : "srv-" + crypto.randomUUID();
 
-  // Test marked "1", not "TEST". The Apps Script reads this exact value to
-  // decide whether to hold the email back, and a lead row's "TEST" would
-  // slip past it and send a real email on a test submission.
+  const started = Date.now();
+  await guideWrite(env, rid, {
+    rid,
+    email,
+    firstName,
+    started,
+    furthest: GUIDE_STEPS[0].slug,
+    finished: false,
+    emailedAt: "",
+    reminderAt: "",
+    test: isTest,
+  });
+
+  // Test marked "1", not "TEST". Everything downstream reads this exact
+  // value to decide whether a real email may go out.
   const row = {
-    "Received": sheetStamp(),
-    "Event ID": eventId,
+    "Received": guideStamp(),
+    "Event ID": rid,
     "Test": isTest ? "1" : "",
     "First Name": firstName,
     "Email": email,
@@ -1376,15 +1591,19 @@ async function handleGuide(request, env, ctx) {
     "Last ad": clean(body.last_ad),
     "Ad visits": clean(body.ad_visits),
     "Referrer page": refPath || "/",
+    "Furthest page": GUIDE_STEPS[0].slug,
+    "Finished": "no",
+    "Email sent at": "",
+    "Reminder sent": "",
     "Notes": "",
   };
 
-  // Awaited, not fired and forgotten. The sheet row is what sends the email,
-  // so if the write fails the visitor has to be told rather than shown a
-  // page promising something that is not coming.
+  // Awaited, not fired and forgotten. The row is the record of the request,
+  // and the reader is about to be sent into the guide: if the row did not
+  // land, nothing afterwards can find them, so they have to be told now.
   let wrote = false;
   try {
-    wrote = await sendToSheet(env, row, "GuideRequests", { sendGuide: true });
+    wrote = await sendToSheet(env, row, "GuideRequests");
   } catch (err) {
     console.log("guide sheet threw", err && err.message);
   }
@@ -1399,7 +1618,7 @@ async function handleGuide(request, env, ctx) {
     ctx.waitUntil(
       sendCapiGuideRequest(env, {
         pixelId: pixelForPath(refPath || "/"),
-        eventId,
+        eventId: rid,
         email,
         firstName,
         utmContent: clean(body.utm_content),
@@ -1418,7 +1637,71 @@ async function handleGuide(request, env, ctx) {
     );
   }
 
-  return jsonResponse(200, { ok: true }, origin);
+  // Where to send them. Built here rather than in the page so the id and the
+  // first page are decided in one place.
+  return jsonResponse(
+    200,
+    { ok: true, next: GUIDE_PATH + GUIDE_STEPS[0].slug + "/?r=" + encodeURIComponent(rid) },
+    origin
+  );
+}
+
+// A page of the guide, reached. Moves the furthest page forward, never back,
+// and sends the guide the moment they land on the last one.
+async function handleGuideStep(body, env, ctx, origin, isTest) {
+  const rid = clean(body.rid);
+  const page = clean(body.page);
+  const idx = guideStepIndex(page);
+  if (idx < 0) {
+    return jsonResponse(400, { error: "bad_page" }, origin);
+  }
+  // A reader who opened a guide page without ever filling in the form has no
+  // request to tie progress to. Their events still reach Meta and Clarity
+  // from the page; there is simply nothing here to record.
+  if (!SAFE_ID.test(rid)) {
+    return jsonResponse(200, { ok: true, tracked: false }, origin);
+  }
+
+  const state = await guideRead(env, rid);
+  if (!state) {
+    return jsonResponse(200, { ok: true, tracked: false }, origin);
+  }
+
+  const was = guideStepIndex(state.furthest);
+  const moved = idx > was;
+  if (moved) state.furthest = page;
+
+  const finishing = page === GUIDE_LAST && !state.finished;
+  if (finishing) state.finished = true;
+
+  // Only the last page sends. Marked before the send rather than after, so a
+  // reader who reloads the page twice in a second cannot start two sends.
+  let outcome = "";
+  if (finishing && !state.emailedAt) {
+    state.emailedAt = guideStamp();
+    await guideWrite(env, rid, state);
+    outcome = state.test
+      ? "skipped, test"
+      : await sendGuideEmail(env, state.email, guideEmailA(state.firstName));
+    ctx.waitUntil(
+      guideUpdateRow(env, rid, {
+        "Furthest page": state.furthest,
+        "Finished": "yes",
+        "Email sent": outcome,
+        "Email sent at": state.emailedAt,
+      }).catch((err) => console.log("guide row threw", err && err.message))
+    );
+    return jsonResponse(200, { ok: true, tracked: true, finished: true }, origin);
+  }
+
+  if (moved) {
+    await guideWrite(env, rid, state);
+    ctx.waitUntil(
+      guideUpdateRow(env, rid, { "Furthest page": state.furthest })
+        .catch((err) => console.log("guide row threw", err && err.message))
+    );
+  }
+  return jsonResponse(200, { ok: true, tracked: true, finished: state.finished }, origin);
 }
 
 // A tap on one of the nine pages. No email, no Meta event from here: the
@@ -1443,14 +1726,19 @@ function handleGuideAnswer(body, env, ctx, origin, refPath, isTest) {
     return jsonResponse(400, { error: "bad_answer" }, origin);
   }
 
+  // The request id when they came through the form, so every answer sits
+  // with the request it belongs to. The page's own session id when they
+  // did not, so a direct reader's answers still hold together.
+  const rid = clean(body.rid);
   const sid = clean(body.sid);
-  if (!SAFE_ID.test(sid)) {
+  const key = SAFE_ID.test(rid) ? rid : sid;
+  if (!SAFE_ID.test(key)) {
     return jsonResponse(400, { error: "bad_sid" }, origin);
   }
 
   const row = {
-    "Received": sheetStamp(),
-    "Event ID": sid,
+    "Received": guideStamp(),
+    "Event ID": key,
     "Test": isTest ? "1" : "",
     "Page": item.page,
     "Question": item.q,
@@ -1466,6 +1754,73 @@ function handleGuideAnswer(body, env, ctx, origin, refPath, isTest) {
   );
 
   return jsonResponse(200, { ok: true }, origin);
+}
+
+// ---------------------------------------------------------------------------
+// The 24 hour sweep
+// ---------------------------------------------------------------------------
+//
+// Runs on a cron trigger. Reads the metadata on each KV entry rather than
+// the entry itself, so deciding who is owed a reminder costs one list call
+// rather than one read per reader.
+//
+// At most one reminder, ever. The entry is marked before the send, so a
+// sweep that overlaps the one before it cannot send the same reminder twice.
+async function sweepGuideReminders(env) {
+  if (!env.GUIDE_KV) {
+    console.log("sweep skipped: no KV binding");
+    return;
+  }
+  const now = Date.now();
+  let cursor;
+  let looked = 0;
+  let sent = 0;
+
+  for (let page = 0; page < 20; page++) {
+    let list;
+    try {
+      list = await env.GUIDE_KV.list({ prefix: "guide:", cursor });
+    } catch (err) {
+      console.log("sweep list threw", err && err.message);
+      return;
+    }
+
+    for (const key of list.keys) {
+      looked++;
+      const m = key.metadata || {};
+      if (m.f || m.e || m.r) continue;                 // finished, or already written to
+      if (!m.t || now - m.t < GUIDE_REMINDER_AFTER_MS) continue;
+
+      const rid = key.name.slice("guide:".length);
+      const state = await guideRead(env, rid);
+      if (!state || state.finished || state.emailedAt || state.reminderAt) continue;
+
+      state.reminderAt = guideStamp();
+      await guideWrite(env, rid, state);
+
+      const outcome = state.test
+        ? "skipped, test"
+        : await sendGuideEmail(
+            env, state.email,
+            guideEmailB(state.firstName, state.furthest, rid)
+          );
+      sent++;
+
+      await guideUpdateRow(env, rid, {
+        "Furthest page": state.furthest,
+        "Finished": "no",
+        "Email sent": outcome,
+        "Email sent at": state.reminderAt,
+        "Reminder sent": state.reminderAt,
+      }).catch((err) => console.log("guide row threw", err && err.message));
+    }
+
+    if (list.list_complete) break;
+    cursor = list.cursor;
+  }
+
+  console.log("guide sweep: looked at " + looked + ", reminded " + sent +
+              ", live=" + GUIDE_EMAIL_LIVE);
 }
 
 // ---------------------------------------------------------------------------
@@ -1625,6 +1980,12 @@ function claritySnippet(id) {
 }
 
 export default {
+  // Cron trigger. The only thing on a schedule here: the 24 hour guide
+  // reminder. Everything else is request driven.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sweepGuideReminders(env));
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;

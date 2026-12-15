@@ -33,6 +33,28 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
+  },
+
+  // Where a guide reader is, between pages. One small entry per request,
+  // expiring on its own after 60 days. Progress is written as they move,
+  // which against the Sheet would be nine Apps Script round trips each; the
+  // Sheet row is written once at the request and updated once at the email.
+  //
+  // The id below is this account's namespace id, filled in after the
+  // namespace is created. A deploy with the placeholder still here fails
+  // loudly at build rather than quietly serving a Worker with no binding.
+  "kv_namespaces": [
+    {
+      "binding": "GUIDE_KV",
+      "id": "PASTE_GUIDE_KV_NAMESPACE_ID"
+    }
+  ],
+
+  // The 24 hour reminder sweep, hourly on the hour. It reads KV metadata
+  // rather than each entry, so a run with nothing to do costs one list call.
+  // Nothing else in this Worker is on a schedule.
+  "triggers": {
+    "crons": ["0 * * * *"]
   }
 
   // Secrets this Worker needs (set them with `wrangler secret put` or as

@@ -48,7 +48,6 @@
 .gr-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .gr-note{ font-size:.88rem; color:var(--label); margin-top:1rem; }
 .gr-error{ color:var(--terracotta); font-weight:700; margin-top:1rem; }
-.gr-done .g-btn{ margin-bottom:.9rem; }
 .gr-list{ list-style:none; margin:1.6rem 0; padding:0; counter-reset:gr; }
 .gr-list li{
     display:grid; grid-template-columns:2.4rem 1fr; gap:.9rem; align-items:baseline;
@@ -96,8 +95,8 @@
 
     <hr class="g-rule">
 
-    <h2 id="get">Where should we send it?</h2>
-    <p>We&rsquo;ll email you the guide as a PDF, and a link to read it on the site one shift at a time.</p>
+    <h2 id="get">Start reading</h2>
+    <p>Read it here on the site, one shift at a time. We&rsquo;ll also email you the PDF to keep.</p>
 
     <form class="gr-form" id="gr-form" novalidate>
       <div class="gr-field">
@@ -116,19 +115,10 @@
 
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAEBPdzRvlBh8W6FV" data-theme="light"></div>
 
-      <button class="g-btn" type="submit" id="gr-send">Send me the guide</button>
-      <p class="gr-note">One email with the guide. No list, no sequence, no sharing your address.</p>
+      <button class="g-btn" type="submit" id="gr-send">Start reading</button>
+      <p class="gr-note">No spam. We never share your address.</p>
       <p class="gr-error" id="gr-error" hidden></p>
     </form>
-
-    <div class="gr-done" id="gr-done" hidden>
-      <h2>It&rsquo;s on its way.</h2>
-      <p>Check your inbox in the next few minutes. In the meantime, here it is:</p>
-      <p>
-        <a class="g-btn" href="/before-the-first-date/guide/1-start/">Start reading</a>
-      </p>
-      <p><a href="/assets/Five-Shifts-Before-the-First-Date-Guide.pdf">Or save the PDF</a></p>
-    </div>
 
   </main>
 
@@ -139,11 +129,11 @@
 
 <script>
 /* The request form. Deliberately its own script rather than cta-form.js:
-   that file is shared by six other pages and this form has different fields,
-   a different endpoint and a different success state. */
+   that file is shared by six other pages, and this form has different
+   fields, a different endpoint, and ends by sending the reader into the
+   guide rather than by showing a thank you. */
 (function () {
   var form  = document.getElementById('gr-form');
-  var done  = document.getElementById('gr-done');
   var err   = document.getElementById('gr-error');
   var send  = document.getElementById('gr-send');
   if (!form) return;
@@ -182,7 +172,7 @@
     err.textContent = msg;
     err.hidden = false;
     send.disabled = false;
-    send.textContent = 'Send me the guide';
+    send.textContent = 'Start reading';
   }
 
   form.addEventListener('submit', function (ev) {
@@ -200,7 +190,7 @@
     if (!token) return fail('Please complete the checkbox above, then try again.');
 
     send.disabled = true;
-    send.textContent = 'Sending';
+    send.textContent = 'Opening the guide';
 
     var eventId = newId();
     var t = touch();
@@ -228,19 +218,29 @@
       .then(function (out) {
         if (!out || out.ok !== true) return fail(SORRY);
 
-        form.hidden = true;
-        done.hidden = false;
-        try { done.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        // The browser half of the pair, fired before leaving. The Worker
+        // sends the server copy on the same id, so Meta merges them instead
+        // of counting two.
+        if (!isTest()) {
+          var params = touch();
+          params.content_name = 'five_shifts_guide';
+          try {
+            if (window.fbq) fbq('trackCustom', 'GuideRequest', params, { eventID: eventId });
+          } catch (e) {}
+          try { if (window.clarity) clarity('event', 'guide_request'); } catch (e) {}
+        }
 
-        // The browser half of the pair. The Worker sends the server copy on
-        // the same id, so Meta merges them instead of counting two.
-        if (isTest()) return;
-        var params = touch();
-        params.content_name = 'five_shifts_guide';
-        try {
-          if (window.fbq) fbq('trackCustom', 'GuideRequest', params, { eventID: eventId });
-        } catch (e) {}
-        try { if (window.clarity) clarity('event', 'guide_request'); } catch (e) {}
+        // Straight into the guide. The Worker builds the address, so the
+        // request id and the first page are decided in one place. A test
+        // visit keeps its flag across the hop, since the pages read the URL
+        // as well as the session.
+        var next = typeof out.next === 'string' && out.next.charAt(0) === '/'
+          ? out.next
+          : '/before-the-first-date/guide/1-start/';
+        if (isTest()) next += (next.indexOf('?') === -1 ? '?' : '&') + 'test=1';
+
+        // A beat, so the beacon above is on the wire before the page goes.
+        setTimeout(function () { location.assign(next); }, 150);
       })
       .catch(function () { fail(SORRY); });
   });
