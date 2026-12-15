@@ -323,13 +323,18 @@ function sheetRow(info) {
 // columns, which is what every lead has always done and still does. Named,
 // it goes to that tab. The script refuses a name it does not know rather
 // than creating one, so a typo here shows up in the log below.
-async function sendToSheet(env, row, tab) {
+// extra is optional too, and is merged into the request beside row and tab.
+// Only the guide uses it, to set sendGuide, and only Apps Script reads it.
+// Returns whether the row actually landed. Every caller but the guide
+// request ignores that, which is why it can be added without touching them.
+async function sendToSheet(env, row, tab, extra) {
   if (!env.SHEET_URL || !env.SHEET_SECRET) {
     console.log("sheet skipped: not configured");
-    return;
+    return false;
   }
   const body = { secret: env.SHEET_SECRET, row };
   if (tab) body.tab = tab;
+  if (extra && typeof extra === "object") Object.assign(body, extra);
   const res = await fetch(env.SHEET_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -353,6 +358,7 @@ async function sendToSheet(env, row, tab) {
   // Every outcome is logged, not only failures. A silent success that is
   // not actually arriving is the hardest kind of break to find.
   console.log("sheet", wrote ? "ok" : "FAILED", res.status, detail.slice(0, 200));
+  return wrote;
 }
 
 function notifyBodies(program, rows) {
@@ -1149,6 +1155,320 @@ async function handleLead(request, env, ctx) {
 }
 
 // ---------------------------------------------------------------------------
+// The Five Shifts guide
+// ---------------------------------------------------------------------------
+//
+// Two things post here. The request page asks for the guide, which writes a
+// GuideRequests row and lets Apps Script send the email. The nine reading
+// pages post a tap answer, which writes a GuideAnswers row and nothing else.
+//
+// One route rather than two, so the origin check, the body limits and the
+// logging are written once.
+
+// The eight tap questions, worded exactly as the nine pages show them. A page
+// sends only a question id and the index of the answer; the words that reach
+// the sheet come from here. So a page edited in the browser can still pick a
+// wrong answer, but it cannot put its own text in the sheet, and an id or an
+// index this table does not have is refused outright.
+const GUIDE_QUESTIONS = {
+  q1: {
+    page: "1-start",
+    q: "Which of these sounds most like dating right now?",
+    a: ["Exhausting", "Hopeful but slow", "I have stopped trying"],
+  },
+  q2: {
+    page: "2-why-listen",
+    q: "How much work have you already done on yourself?",
+    a: ["Years of it", "Some", "Just starting"],
+  },
+  q3: {
+    page: "3-dating-is-a-process",
+    q: "How soon do you usually decide about someone?",
+    a: ["By the end of the first date", "In the first few weeks", "I give it months"],
+  },
+  q4: {
+    page: "4-beauty",
+    q: "Do you walk into a date with a checklist?",
+    a: ["Yes, a long one", "A short one", "Not really"],
+  },
+  q5: {
+    page: "5-boundaries",
+    q: "Which is closer to how you show up?",
+    a: ["Guarded", "Open, with boundaries", "Somewhere in between"],
+  },
+  q6: {
+    page: "6-behavior",
+    q: "Have you ever given the title before the behavior showed up?",
+    a: ["More than once", "Once", "No"],
+  },
+  q7: {
+    page: "7-chemistry",
+    q: "When chemistry hits hard, what happens?",
+    a: ["I move faster than I mean to", "I pull back", "I stay steady"],
+  },
+  q8: {
+    page: "8-practice",
+    q: "Which one is harder for you?",
+    a: ["Knowing what to do", "Being able to do it in the moment"],
+  },
+};
+
+// Server copy of a guide request, paired with the browser's GuideRequest on
+// the same id. Not a Lead on purpose: Lead is a fit call request, and mixing
+// a guide download into it would move the cost per lead on every fit call
+// campaign without anything actually changing.
+async function sendCapiGuideRequest(env, info) {
+  if (!env.META_CAPI_TOKEN) {
+    console.log("capi skipped: no token");
+    return;
+  }
+
+  const user_data = {};
+  if (info.ip) user_data.client_ip_address = info.ip;
+  if (info.ua) user_data.client_user_agent = info.ua;
+  if (info.email) user_data.em = [await sha256Hex(info.email.trim().toLowerCase())];
+  const fn = normName(info.firstName);
+  if (fn) user_data.fn = [await sha256Hex(fn)];
+  if (info.fbp) user_data.fbp = info.fbp;
+  if (info.fbc) user_data.fbc = info.fbc;
+
+  const custom_data = { content_name: "five_shifts_guide" };
+  if (info.utmContent) custom_data.utm_content = info.utmContent;
+  if (info.utmSource) custom_data.utm_source = info.utmSource;
+  if (info.utmCampaign) custom_data.utm_campaign = info.utmCampaign;
+
+  const event = {
+    event_name: "GuideRequest",
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: info.eventId,
+    action_source: "website",
+    user_data,
+    custom_data,
+  };
+  if (info.sourceUrl) event.event_source_url = info.sourceUrl;
+
+  const payload = { data: [event], access_token: env.META_CAPI_TOKEN };
+  if (env.META_TEST_EVENT_CODE) payload.test_event_code = env.META_TEST_EVENT_CODE;
+
+  const res = await fetch(
+    `https://graph.facebook.com/${META_API_VERSION}/${info.pixelId}/events`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const detail = await res.text().catch(() => "");
+  console.log(
+    "capi",
+    res.ok ? "ok" : "failed",
+    res.status,
+    "pixel=" + info.pixelId,
+    "events=GuideRequest",
+    "test_code=" + (env.META_TEST_EVENT_CODE ? "set" : "unset"),
+    detail.slice(0, 300)
+  );
+}
+
+async function handleGuide(request, env, ctx) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = ALLOWED_ORIGINS.includes(origin);
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: allowed ? 204 : 403,
+      headers: allowed
+        ? {
+            "access-control-allow-origin": origin,
+            "access-control-allow-methods": "POST, OPTIONS",
+            "access-control-allow-headers": "content-type",
+            "access-control-max-age": "86400",
+            vary: "Origin",
+          }
+        : {},
+    });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse(405, { error: "method_not_allowed" });
+  }
+  if (!allowed) {
+    return jsonResponse(403, { error: "bad_origin" });
+  }
+
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) {
+    return jsonResponse(413, { error: "too_large" }, origin);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch (err) {
+    return jsonResponse(400, { error: "bad_json" }, origin);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonResponse(400, { error: "bad_json" }, origin);
+  }
+
+  // The page that posted. Decides the pixel and what Meta records as the
+  // source URL, the same way /api/lead works it out.
+  const ref = request.headers.get("Referer") || "";
+  let refPath = "";
+  try {
+    refPath = new URL(ref).pathname.replace(/\/+$/, "") || "/";
+  } catch (err) {
+    refPath = "";
+  }
+
+  const isTest = clean(body._test) === "1";
+  const kind = clean(body.kind);
+
+  if (kind === "answer") {
+    return handleGuideAnswer(body, env, ctx, origin, refPath, isTest);
+  }
+  if (kind !== "request") {
+    return jsonResponse(400, { error: "bad_kind" }, origin);
+  }
+
+  // Honeypot. 200 so a bot reads it as success and does not come back, but
+  // nothing is written and nothing is sent.
+  if (clean(body._honey)) {
+    return jsonResponse(200, { ok: true }, origin);
+  }
+
+  const email = clean(body.email);
+  if (!EMAIL_RE.test(email)) {
+    return jsonResponse(400, { error: "bad_email" }, origin);
+  }
+  const firstName = clean(body.firstName).slice(0, 80);
+
+  const ts = await verifyTurnstile(
+    clean(body["cf-turnstile-response"]),
+    request.headers.get("CF-Connecting-IP"),
+    env.TURNSTILE_SECRET
+  );
+  if (!ts.ok) {
+    return jsonResponse(400, { error: "turnstile_failed", why: ts.why }, origin);
+  }
+
+  // The browser's id when it sent one, ours with the srv- marker when it did
+  // not, for the same reason /api/lead does it: an invented id can never pair
+  // with a browser event, so it has to be countable as the server's own.
+  const stamped = clean(body._eventId);
+  const eventId = SAFE_ID.test(stamped) ? stamped : "srv-" + crypto.randomUUID();
+
+  // Test marked "1", not "TEST". The Apps Script reads this exact value to
+  // decide whether to hold the email back, and a lead row's "TEST" would
+  // slip past it and send a real email on a test submission.
+  const row = {
+    "Received": sheetStamp(),
+    "Event ID": eventId,
+    "Test": isTest ? "1" : "",
+    "First Name": firstName,
+    "Email": email,
+    "Email sent": "",
+    "utm_source": clean(body.utm_source),
+    "utm_medium": "",
+    "utm_campaign": clean(body.utm_campaign),
+    "utm_term": "",
+    "utm_content": clean(body.utm_content),
+    "Last ad": clean(body.last_ad),
+    "Ad visits": clean(body.ad_visits),
+    "Referrer page": refPath || "/",
+    "Notes": "",
+  };
+
+  // Awaited, not fired and forgotten. The sheet row is what sends the email,
+  // so if the write fails the visitor has to be told rather than shown a
+  // page promising something that is not coming.
+  let wrote = false;
+  try {
+    wrote = await sendToSheet(env, row, "GuideRequests", { sendGuide: true });
+  } catch (err) {
+    console.log("guide sheet threw", err && err.message);
+  }
+  if (!wrote) {
+    return jsonResponse(502, { error: "sheet_failed" }, origin);
+  }
+
+  if (isTest) {
+    console.log("capi skipped: test guide request");
+  } else {
+    const cookies = request.headers.get("Cookie") || "";
+    ctx.waitUntil(
+      sendCapiGuideRequest(env, {
+        pixelId: pixelForPath(refPath || "/"),
+        eventId,
+        email,
+        firstName,
+        utmContent: clean(body.utm_content),
+        utmSource: clean(body.utm_source),
+        utmCampaign: clean(body.utm_campaign),
+        sourceUrl: ref,
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        ua: request.headers.get("User-Agent") || "",
+        fbp: readCookie(cookies, "_fbp"),
+        fbc: buildFbc(
+          readCookie(cookies, "_fbc"),
+          clean(body._fbclid),
+          clean(body._fbclidTs)
+        ),
+      }).catch((err) => console.log("capi threw", err && err.message))
+    );
+  }
+
+  return jsonResponse(200, { ok: true }, origin);
+}
+
+// A tap on one of the nine pages. No email, no Meta event from here: the
+// page fires GuideAnswer itself, because an answer is worth nothing to Meta
+// without the browser's own match data. This writes the row and stops.
+//
+// No Turnstile either, because a challenge on every tap would cost more
+// reading than the answer is worth. What keeps it honest instead is that
+// both the question and the answer have to exist in GUIDE_QUESTIONS above,
+// so the worst a script can do is add rows that were already possible.
+function handleGuideAnswer(body, env, ctx, origin, refPath, isTest) {
+  const qid = clean(body.q);
+  const item = Object.prototype.hasOwnProperty.call(GUIDE_QUESTIONS, qid)
+    ? GUIDE_QUESTIONS[qid]
+    : null;
+  if (!item) {
+    return jsonResponse(400, { error: "bad_question" }, origin);
+  }
+
+  const index = parseInt(clean(body.a), 10);
+  if (!Number.isInteger(index) || index < 0 || index >= item.a.length) {
+    return jsonResponse(400, { error: "bad_answer" }, origin);
+  }
+
+  const sid = clean(body.sid);
+  if (!SAFE_ID.test(sid)) {
+    return jsonResponse(400, { error: "bad_sid" }, origin);
+  }
+
+  const row = {
+    "Received": sheetStamp(),
+    "Event ID": sid,
+    "Test": isTest ? "1" : "",
+    "Page": item.page,
+    "Question": item.q,
+    "Answer": item.a[index],
+    "utm_content": clean(body.utm_content),
+    "Notes": "",
+  };
+
+  ctx.waitUntil(
+    sendToSheet(env, row, "GuideAnswers").catch((err) =>
+      console.log("guide answer threw", err && err.message)
+    )
+  );
+
+  return jsonResponse(200, { ok: true }, origin);
+}
+
+// ---------------------------------------------------------------------------
 // Meta Pixel
 // ---------------------------------------------------------------------------
 
@@ -1316,6 +1636,11 @@ export default {
     // Cal.com posts here when a booking is made. Verified by signature, so
     // an unsigned request never reaches the Conversions API.
     if (path === "/api/cal-webhook") return handleCalWebhook(request, env, ctx);
+
+    // The guide request page and the nine reading pages both post here.
+    // Beside /api/lead for the same reason: it carries no trailing slash
+    // and must not be sent to one first.
+    if (path === "/api/guide") return handleGuide(request, env, ctx);
 
     // Before canonicalPath, for the same reason /api/lead is: these paths
     // carry no trailing slash and must not be redirected to one first.
