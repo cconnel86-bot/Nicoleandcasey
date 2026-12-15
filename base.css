@@ -45,7 +45,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
   position: relative;
   min-height: 88svh;
   display: grid; place-items: center;
-  background: #14110f;
+  background: var(--plum);
   overflow: hidden;
   text-align: center;
 }
@@ -84,20 +84,20 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .hero-inner h1 {
   font-size: var(--fs-h1);
   letter-spacing: .01em;
-  color: #fff;
+  color: var(--on-dark);
 }
 .hero-inner .mission {
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: clamp(1.1rem, 2.2vw, 1.5rem);
   line-height: 1.5;
-  color: #fff;
+  color: var(--on-dark);
   max-width: 620px; margin: 1.3rem auto 0;
 }
 .hero-inner .story-jump {
   display: inline-block; margin-top: 1.8rem; text-decoration: none;
   font-family: var(--font-heading); font-weight: 600; font-size: var(--fs-program);
-  color: #fff; border-bottom: 1px solid #fff;
+  color: var(--on-dark); border-bottom: 1px solid var(--on-dark);
   padding-bottom: 2px; transition: color .25s, border-color .25s;
 }
 .hero-inner .story-jump:hover { color: var(--accent); border-bottom-color: var(--accent); }
@@ -129,7 +129,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 /* ---------- OUR STORY VIDEO (click to play, with sound) ---------- */
 .story-video {
   position: relative; margin: 2.5rem auto 0; max-width: 720px;
-  aspect-ratio: 16/9; background: #14110f; overflow: hidden;
+  aspect-ratio: 16/9; background: var(--plum); overflow: hidden;
 }
 .story-video iframe,
 .story-video img {
@@ -149,9 +149,9 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
   content: ""; position: absolute; top: 50%; left: 56%;
   transform: translate(-50%,-50%);
   border-style: solid; border-width: .7rem 0 .7rem 1.15rem;
-  border-color: transparent transparent transparent #14110f;
+  border-color: transparent transparent transparent var(--plum);
 }
-.story-video-play:hover .story-video-btn { background: #fff; }
+.story-video-play:hover .story-video-btn { background: var(--cream); }
 .story-video-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .story-video-caption {
   margin: .9rem auto 0; color: var(--muted);
@@ -339,7 +339,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .cta-btn:disabled { background: var(--muted); border-color: var(--muted); cursor: wait; }
 .cta-btn:focus-visible { outline: 2px solid var(--heading); outline-offset: 3px; }
 .cta-consent { font-size: .78rem; color: var(--muted); margin-top: .9rem; line-height: 1.6; }
-.cta-note { display: none; font-size: .85rem; color: #A0442F; margin-top: .9rem; }
+.cta-note { display: none; font-size: .85rem; color: var(--terracotta); margin-top: .9rem; }
 .cta-note a { color: inherit; }
 .cta-success { display: none; max-width: 34rem; }
 .cta-success h2 { margin-bottom: 1rem; }
@@ -355,7 +355,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
    Colours are per page, set in the .soulmaps / .neurodiverse modifiers. */
 .pbanner {
   position: relative; width: 100%;
-  overflow: hidden; background: #11161c;
+  overflow: hidden; background: var(--plum);
 }
 .pbanner-frame {
   position: relative; z-index: 2;
@@ -387,7 +387,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
   color: rgba(255,255,255,.85); margin-bottom: .8rem;
 }
 .pbanner h1 {
-  font-family: var(--font-heading); font-weight: 400; color: #fff;
+  font-family: var(--font-heading); font-weight: 400; color: var(--on-dark);
   line-height: 1; letter-spacing: .01em;
   font-size: clamp(2.2rem,5.4vw,3.6rem);
   text-shadow: 0 2px 26px rgba(4,9,16,.55);
@@ -397,7 +397,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
   color: rgba(255,255,255,.85); text-decoration: none;
   font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
 }
-.pbanner .back:hover { color: #fff; }
+.pbanner .back:hover { color: var(--on-dark); }
 
 /* the side fills */
 .pbanner .side {
@@ -625,3 +625,123 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 /* the proposal frame: held wider than the other portraits so it lands */
 .sp-final { max-width: 520px; margin-left: auto; margin-right: auto; }
 .sp-final figcaption { margin-left: auto; margin-right: auto; text-align: center; }
+
+
+/* ============================================================
+   THE GUIDE'S COMPONENTS
+   Five pieces lifted from the Five Shifts PDF so any page can use
+   them without writing its own CSS. Everything here is additive:
+   no existing class changes behaviour because of it.
+   ============================================================ */
+
+/* ---------- callout: blush box, terracotta left edge ---------- */
+.g-callout {
+  background: var(--blush);
+  border-left: 2px solid var(--terracotta);
+  color: var(--plum);
+  padding: 1.15rem 1.3rem;
+  margin: 1.6rem 0;
+}
+.g-callout p { margin: 0 0 .7rem; }
+.g-callout p:last-child { margin-bottom: 0; }
+
+/* ---------- dark band: the guide's cover and closing pages ---------- */
+.g-band {
+  background: var(--plum);
+  color: var(--on-dark);
+  padding: clamp(2.4rem, 7vw, 4.5rem) 1.2rem;
+}
+.g-band h1, .g-band h2, .g-band h3 { color: var(--on-dark); }
+.g-band .g-label { color: var(--on-dark-soft); }
+.g-band .g-quote { color: var(--on-dark-soft); }
+.g-band .g-rule { background: var(--on-dark-soft); opacity: .5; }
+.g-band a { color: var(--on-dark-soft); }
+.g-band-inner { max-width: 44rem; margin: 0 auto; }
+
+/* ---------- button: tan fill, plum bold text, square ---------- */
+.g-btn {
+  display: inline-block;
+  background: var(--tan);
+  color: var(--plum);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: .02em;
+  text-decoration: none;
+  border: 0; border-radius: 0;
+  padding: 1rem 1.6rem;
+  cursor: pointer;
+  transition: background .25s, color .25s;
+}
+.g-btn:hover { background: var(--terracotta); color: var(--cream); }
+.g-btn:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
+/* Full width on a phone, where most of this traffic lands. */
+@media (max-width: 34rem) { .g-btn { display: block; text-align: center; } }
+
+/* ---------- thin tan rule between sections ---------- */
+.g-rule {
+  height: 1px; border: 0;
+  background: var(--tan);
+  margin: clamp(1.8rem, 5vw, 3rem) 0;
+}
+
+/* ---------- small caps label, Lato bold ---------- */
+.g-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-label);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin: 0 0 .6rem;
+}
+
+/* ---------- pull quote: Noto Serif italic, terracotta ---------- */
+.g-quote {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: var(--fs-quote);
+  line-height: 1.35;
+  color: var(--terracotta);
+  margin: 1.4rem 0;
+}
+
+/* ---------- the big section number, as on the shift pages ---------- */
+.g-number {
+  font-family: var(--font-heading);
+  font-size: var(--fs-number);
+  line-height: .9;
+  color: var(--terracotta);
+  margin: 0;
+}
+
+/* ---------- numbered list with terracotta serif numbers ---------- */
+.g-numbered { list-style: none; margin: 1.4rem 0; padding: 0; }
+.g-numbered li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: .9rem;
+  align-items: baseline;
+  padding: .85rem 0;
+  border-bottom: 1px solid var(--tan);
+}
+.g-numbered li:first-child { border-top: 1px solid var(--tan); }
+.g-numbered li::before {
+  content: counter(g-num, decimal-leading-zero);
+  counter-increment: g-num;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--terracotta);
+  line-height: 1;
+}
+.g-numbered { counter-reset: g-num; }
+
+/* ---------- section illustration ----------
+   Decoration only. Never behind text, and hidden from screen
+   readers at the point of use with alt="". */
+.g-art { display: block; width: 100%; height: auto; }
+.g-art-sm { max-width: 190px; }
+.g-art-md { max-width: 300px; }
+.g-art-lg { max-width: 420px; }
+.g-art-right { margin-left: auto; }
+.g-art-center { margin-left: auto; margin-right: auto; }
