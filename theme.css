@@ -2,6 +2,9 @@
    THEME — edit these values (or use /admin to generate them),
    then redeploy this one file to update colors, fonts & sizes
    across the homepage and all program pages.
+
+   The palette and type scale come from the Five Shifts guide,
+   so the site and the guide read as one piece of work.
    ============================================================ */
 
 /* Base size for the whole site. Every rem-based size on every page
@@ -10,25 +13,58 @@
    100% = 16px (browser default) | 125% = 20px | 150% = 24px
    NOTE: /admin does not currently generate this line. If you
    download a new theme.css from /admin, re-add it at the top. */
-html { font-size: 125%; }
+html { font-size: 118%; }
 
 :root {
-  /* Colors (hex or rgb both work) */
-  --bg:       #f4f2ee;   /* page background        */
-  --surface:  #ffffff;   /* cards / panels         */
-  --text:     #2f2c28;   /* body text              */
-  --heading:  #1d1b18;   /* headings / names       */
-  --accent:   #8a7d6b;   /* links / highlights     */
-  --muted:    #8c867d;   /* labels / secondary     */
-  --border:   #e3ded6;   /* lines / borders        */
+  /* ---- The guide's palette --------------------------------
+     Named by what they are, so a glance at a rule says which
+     part of the guide it came from. The seven tokens below
+     them are the ones every page already uses; each points at
+     one of these. */
+  --plum:       #402936;   /* dark sections, headings          */
+  --cream:      #faf5eb;   /* page background                  */
+  --terracotta: #a45d48;   /* accents, numbers, pull quotes    */
+  --tan:        #cda98b;   /* rules, buttons, accents on plum  */
+  --blush:      #eedfd2;   /* callout boxes                    */
+  --ink:        #30292d;   /* body text                        */
+  --label:      #53665c;   /* small footer and label text      */
 
-  /* Fonts (any loaded font name; see <link> in each page to add Google Fonts) */
-  --font-heading: "Cormorant Garamond", Georgia, serif;
-  --font-body:    "Jost", system-ui, sans-serif;
+  /* ---- Colors (hex or rgb both work) ----------------------
+     These are the names the rest of the site is written in.
+     Changing what they point at restyles every page at once. */
+  --bg:       var(--cream);       /* page background        */
+  --surface:  #fffdf8;            /* cards / panels         */
+  --text:     var(--ink);         /* body text              */
+  --heading:  var(--plum);        /* headings / names       */
+  --accent:   var(--terracotta);  /* links / highlights     */
+  --muted:    var(--label);       /* labels / secondary     */
+  --border:   var(--tan);         /* lines / borders        */
 
-  /* Sizes */
-  --fs-h1:      clamp(2.6rem, 6vw, 4.2rem);
-  --fs-h2:      clamp(1.6rem, 3vw, 2.2rem);
-  --fs-program: 1.15rem;
+  /* Two more the guide needs that the old seven had no room for. */
+  --on-dark:      var(--cream);   /* text on a plum band    */
+  --on-dark-soft: var(--tan);     /* accents on a plum band */
+
+  /* ---- Fonts ----------------------------------------------
+     Noto Serif for headings and pull quotes, Lato for body and
+     for the small caps labels. Loaded per page; see the Google
+     Fonts <link> in each file. */
+  --font-heading: "Noto Serif", Georgia, serif;
+  --font-body:    "Lato", system-ui, sans-serif;
+
+  /* ---- Sizes ----------------------------------------------
+     The guide sets its scale against 13pt body. Those ratios are
+     kept here as the desktop ceiling of each clamp, so the page
+     matches the PDF on a laptop and scales down on a phone
+     rather than overflowing it.
+       H1 48/13 = 3.7x   H2 34-40/13 = 2.6-3.1x
+       H3 30/13 = 2.3x   numbers 72/13 = 5.5x
+       quotes 21-27/13 = 1.6-2.1x   labels 8-10/13 = .6-.77x  */
+  --fs-h1:      clamp(2.1rem, 7vw, 3.7rem);
+  --fs-h2:      clamp(1.6rem, 5vw, 2.6rem);
+  --fs-h3:      clamp(1.35rem, 4vw, 2.3rem);
+  --fs-number:  clamp(3rem, 11vw, 5.5rem);
+  --fs-quote:   clamp(1.25rem, 3.6vw, 2.1rem);
+  --fs-label:   clamp(.66rem, 1.6vw, .77rem);
+  --fs-program: 1.05rem;
   --fs-body:    1rem;
 }
