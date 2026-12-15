@@ -330,8 +330,8 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .cta-text .cf-turnstile { margin: .4rem 0 1.2rem; }
 .cta-btn {
   width: 100%; cursor: pointer;
-  background: var(--heading); color: var(--bg); border: 1px solid var(--heading);
-  padding: 1rem; font-family: var(--font-body); font-size: .8rem; font-weight: 500;
+  background: var(--tan); color: var(--plum); border: 1px solid var(--tan); font-weight: 700;
+  padding: 1rem; font-family: var(--font-body); font-size: .8rem; font-weight:700;
   letter-spacing: .12em; text-transform: uppercase;
   transition: background .25s, color .25s, border-color .25s;
 }
@@ -745,3 +745,56 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .g-art-lg { max-width: 420px; }
 .g-art-right { margin-left: auto; }
 .g-art-center { margin-left: auto; margin-right: auto; }
+
+
+/* ---------- the guide's button, everywhere ----------
+   Tan fill, plum bold text, square corners, as on the guide's last page.
+   These override the per-page button rules rather than replacing them, so
+   no element, id or class moves and nothing bound to them comes loose. */
+.cta-btn,
+.pf a.pf-btn,
+.pf button.pf-btn,
+.home-book .btn-amazon,
+.book-callout .btn-amazon,
+.bk-btn,
+.dc-btn,
+.dm-btn,
+.btn-primary,
+a.g-btn, button.g-btn {
+  background: var(--tan);
+  color: var(--plum);
+  border: 1px solid var(--tan);
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cta-btn:hover,
+.pf a.pf-btn:hover,
+.pf button.pf-btn:hover,
+.home-book .btn-amazon:hover,
+.book-callout .btn-amazon:hover,
+.bk-btn:hover,
+.dc-btn:hover,
+.dm-btn:hover,
+.btn-primary:hover,
+a.g-btn:hover, button.g-btn:hover {
+  background: var(--terracotta);
+  color: var(--cream);
+  border-color: var(--terracotta);
+  opacity: 1;
+}
+.cta-btn:disabled,
+.bk-btn:disabled,
+.btn-primary:disabled {
+  background: var(--blush);
+  border-color: var(--blush);
+  color: var(--label);
+}
+/* A button sitting on a plum band inverts, or it disappears into it. */
+.g-band .cta-btn,
+.g-band .pf a.pf-btn,
+.g-band a.g-btn {
+  background: var(--tan);
+  color: var(--plum);
+}

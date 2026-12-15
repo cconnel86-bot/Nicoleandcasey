@@ -49,11 +49,11 @@ body.pf{
 .pf a:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; border-radius:2px; }
 .pf a.pf-btn{
     display:inline-block; max-width:100%; text-align:center;
-    background:var(--pf-accent); color:var(--cream); border:1px solid var(--pf-accent);
-    font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    background:var(--tan); color:var(--plum); border:1px solid var(--tan); font-weight:700;
+    font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem; transition:background .2s ease, color .2s ease;
   }
-.pf a.pf-btn:hover{ background:transparent; color:var(--pf-accent); }
+.pf a.pf-btn:hover{ background:var(--terracotta); color:var(--cream); border-color:var(--terracotta); }
 .pf-cta{ padding-block:3.5rem 4rem; border-top:1px solid var(--pf-border); }
 .pf-form{ max-width:32rem; margin-top:2rem; }
 .pf-field{ margin-bottom:1.2rem; }
@@ -74,8 +74,8 @@ body.pf{
 .pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
 .pf-submit{
-    width:100%; cursor:pointer; background:var(--pf-accent); color:var(--cream); border:1px solid var(--pf-accent); padding:1.05rem 1rem;
-    font-family:var(--pf-font-b); font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    width:100%; cursor:pointer; background:var(--tan); color:var(--plum); border:1px solid var(--tan); font-weight:700; padding:1.05rem 1rem;
+    font-family:var(--pf-font-b); font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
     transition:background .25s, color .25s;
   }
 .pf-submit:hover{ background:transparent; color:var(--pf-accent); }
@@ -133,7 +133,7 @@ body.pf{
   .st-sticky{
     position:fixed; z-index:40; left:0; right:0; bottom:0;
     padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom, 0px));
-    background:linear-gradient(to top, var(--pf-bg) 62%, rgba(251,248,244,0));
+    background:linear-gradient(to top, var(--pf-bg) 62%, rgba(250,245,235,0));
     transition:opacity .18s ease, transform .18s ease, visibility 0s linear 0s;
   }
 
