@@ -861,7 +861,12 @@ a.g-btn:hover, button.g-btn:hover {
 }
 .gp a:hover { border-bottom-color: var(--terracotta); }
 .gp a:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
-.gp a.g-btn { border-bottom: 0; }
+/* The link colour above is terracotta, which beat .g-btn's own plum on
+   specificity and left every button in the guide at terracotta on tan,
+   about 2.2:1. Plum on tan is 6.07:1, and it is what the guide's own
+   button uses. */
+.gp a.g-btn { color: var(--plum); border-bottom: 0; }
+.gp a.g-btn:hover { color: var(--cream); }
 
 /* ---------- where they are in the nine ---------- */
 .gp-progress {
