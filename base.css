@@ -1,5 +1,5 @@
 /* ============================================================
-   BASE STYLES — uses the variables from theme.css.
+   BASE STYLES: uses the variables from theme.css.
    You normally never edit this file; change look via theme.css.
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -657,6 +657,9 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .g-band .g-rule { background: var(--on-dark-soft); opacity: .5; }
 .g-band a { color: var(--on-dark-soft); }
 .g-band-inner { max-width: 44rem; margin: 0 auto; }
+/* The closing page opens with the band, as the PDF's last page does, so it
+   needs air under it before the heading rather than sitting flush against. */
+.gp-band-top { margin-bottom: clamp(1.6rem, 5vw, 2.4rem); }
 
 /* ---------- button: tan fill, plum bold text, square ---------- */
 .g-btn {
@@ -798,3 +801,203 @@ a.g-btn:hover, button.g-btn:hover {
   background: var(--tan);
   color: var(--plum);
 }
+
+
+/* ===========================================================
+   THE WEB GUIDE  /before-the-first-date/guide/
+   The nine pages share this; each page's HTML carries only its
+   own words. Built on the .g-* components above, so the guide
+   on screen and the guide as a PDF stay the same guide.
+   =========================================================== */
+
+.gp {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.72;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+.gp-wrap { max-width: 44rem; margin: 0 auto; padding: 0 1.5rem; }
+.gp-main { padding-block: clamp(2rem, 6vw, 3.2rem) clamp(2.5rem, 7vw, 4rem); }
+
+.gp h1 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: var(--fs-h2);
+  line-height: 1.14;
+  color: var(--plum);
+  margin: 0 0 1.2rem;
+  text-wrap: balance;
+}
+.gp h2 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+  color: var(--plum);
+  margin: 2.2rem 0 1rem;
+  text-wrap: balance;
+}
+.gp h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.22rem;
+  color: var(--plum);
+  margin: 1.6rem 0 .5rem;
+}
+.gp p { margin: 0 0 1.25rem; }
+.gp p:last-child { margin-bottom: 0; }
+.gp strong { font-weight: 700; color: var(--plum); }
+.gp .gp-lede { font-size: 1.18rem; color: var(--plum); }
+
+.gp a {
+  color: var(--terracotta);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(164, 93, 72, .35);
+}
+.gp a:hover { border-bottom-color: var(--terracotta); }
+.gp a:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+.gp a.g-btn { border-bottom: 0; }
+
+/* ---------- where they are in the nine ---------- */
+.gp-progress {
+  display: flex; align-items: center; gap: .8rem;
+  padding-top: clamp(1.4rem, 5vw, 2.2rem);
+}
+.gp-progress-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-label);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--label);
+  white-space: nowrap;
+}
+.gp-progress-track {
+  flex: 1; height: 2px; background: var(--blush);
+}
+.gp-progress-fill { display: block; height: 2px; background: var(--terracotta); }
+
+/* ---------- a tap question ---------- */
+.g-ask {
+  background: var(--surface);
+  border: 1px solid var(--tan);
+  padding: 1.25rem 1.3rem;
+  margin: 2rem 0;
+}
+.g-ask-q {
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  color: var(--plum);
+  margin: 0 0 1rem;
+}
+.g-ask-opts { display: flex; flex-wrap: wrap; gap: .6rem; }
+.g-ask button {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: .97rem;
+  color: var(--plum);
+  background: var(--cream);
+  border: 1px solid var(--tan);
+  border-radius: 0;
+  padding: .62rem 1rem;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.g-ask button:hover:not(:disabled) { background: var(--tan); }
+.g-ask button:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+.g-ask button:disabled { cursor: default; opacity: .55; }
+.g-ask button.is-picked {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: var(--cream);
+  font-weight: 700;
+  opacity: 1;
+}
+.g-ask-thanks {
+  margin: .9rem 0 0;
+  font-size: .9rem;
+  color: var(--label);
+}
+/* One tap, a full-width row each, on a phone. */
+@media (max-width: 34rem) {
+  .g-ask-opts { display: grid; grid-template-columns: 1fr; }
+  .g-ask button { width: 100%; text-align: left; }
+}
+
+/* ---------- the two bios on the story page ---------- */
+.gp-bios {
+  display: grid; gap: 1.6rem;
+  margin: 1.8rem 0;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--tan);
+  border-bottom: 1px solid var(--tan);
+}
+@media (min-width: 42rem) { .gp-bios { grid-template-columns: 1fr 1fr; gap: 2.2rem; } }
+.gp-bios h3 { margin-top: 0; }
+.gp-bios p { font-size: .98rem; margin-bottom: 0; }
+
+/* ---------- the big figure, as on the PDF's story page ---------- */
+.gp-stat { margin: 2rem 0 1.6rem; }
+.gp-stat .gp-stat-n {
+  font-family: var(--font-heading);
+  font-size: var(--fs-number);
+  line-height: .9;
+  color: var(--terracotta);
+  display: block;
+}
+.gp-stat .gp-stat-l {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-label);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--label);
+  display: block;
+  margin-top: .4rem;
+}
+
+/* ---------- the three texts, same message three ways ---------- */
+.gp-text-sample {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.22rem;
+  color: var(--plum);
+  background: var(--blush);
+  padding: 1rem 1.2rem;
+  margin: 1.6rem 0 1.2rem;
+}
+
+/* ---------- moving between the nine ---------- */
+.gp-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+  padding-block: clamp(2rem, 6vw, 3rem);
+  border-top: 1px solid var(--tan);
+}
+.gp-nav .gp-back {
+  font-family: var(--font-body);
+  font-size: .9rem;
+  color: var(--label);
+  border-bottom: 1px solid transparent;
+}
+.gp-nav .gp-back:hover { color: var(--terracotta); border-bottom-color: var(--terracotta); }
+.gp-nav .gp-next { margin-left: auto; }
+@media (max-width: 34rem) {
+  .gp-nav { flex-direction: column-reverse; align-items: stretch; }
+  .gp-nav .gp-next { margin-left: 0; }
+  .gp-nav .gp-back { text-align: center; padding-top: .4rem; }
+}
+
+/* ---------- the quiet line under everything ---------- */
+.gp-foot {
+  padding-block: 2rem 3rem;
+  border-top: 1px solid var(--tan);
+  font-size: .9rem;
+  color: var(--label);
+}
+.gp-foot p { margin: 0 0 .5rem; }
