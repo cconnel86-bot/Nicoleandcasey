@@ -14,7 +14,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
 <!-- Inherits site theme variables. Every var() below has a hardcoded fallback,
      so this page still renders correctly if theme.css is missing or renamed. -->
@@ -23,15 +23,15 @@
 
 <style>
   :root{
-    --pf-bg:        var(--bg,        #FBF8F4);
-    --pf-surface:   var(--surface,   #FFFFFF);
-    --pf-text:      var(--text,      #2F2A26);
-    --pf-heading:   var(--heading,   #1E1B19);
-    --pf-accent:    var(--accent,    #A8654F);
-    --pf-muted:     var(--muted,     #6B625B);
-    --pf-border:    var(--border,    #E4DDD4);
-    --pf-font-h:    var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-    --pf-font-b:    var(--font-body,    'Jost', system-ui, sans-serif);
+    --pf-bg:        var(--bg,        #FAF5EB);
+    --pf-surface:   var(--surface,   #FFFDF8);
+    --pf-text:      var(--text,      #30292D);
+    --pf-heading:   var(--heading,   #402936);
+    --pf-accent:    var(--accent,    #A45D48);
+    --pf-muted:     var(--muted,     #53665C);
+    --pf-border:    var(--border,    #CDA98B);
+    --pf-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
+    --pf-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --pf-max: 46rem;
   }
 
@@ -44,7 +44,7 @@
     background:var(--pf-bg);
     color:var(--pf-text);
     font-family:var(--pf-font-b);
-    font-weight:300;
+    font-weight:400;
     font-size:1.0625rem;
     line-height:1.72;
     overflow-x:hidden;
@@ -165,13 +165,13 @@
     max-width:100%;
     text-align:center;
     background:var(--pf-accent);
-    color:#fff;
+    color:var(--cream);
     font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem;
     border:1px solid var(--pf-accent);
     transition:background .2s ease, color .2s ease;
   }
-  .pf a.pf-btn:hover{ background:transparent; color:var(--pf-accent); }
+  .pf a.pf-btn:hover{ background:var(--terracotta); color:var(--cream); border-color:var(--terracotta); }
   .pf a.pf-btn:focus-visible{ outline:2px solid var(--pf-heading); outline-offset:3px; }
   .pf a.pf-alt{
     font-size:.82rem; letter-spacing:.12em; text-transform:uppercase; font-weight:500;
@@ -250,11 +250,11 @@
     display:block; font-size:.7rem; font-weight:500; letter-spacing:.16em;
     text-transform:uppercase; color:var(--pf-muted); margin-bottom:.45rem;
   }
-  .pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:300; }
+  .pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:400; }
   .pf-form input, .pf-form textarea{
     width:100%; background:var(--pf-surface); border:1px solid var(--pf-border);
     padding:.8rem .95rem; border-radius:0;
-    font-family:var(--pf-font-b); font-weight:300; font-size:1rem;
+    font-family:var(--pf-font-b); font-weight:400; font-size:1rem;
     color:var(--pf-text); outline:none; transition:border-color .25s;
     -webkit-appearance:none; appearance:none;
   }
@@ -263,16 +263,16 @@
   .pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
   .pf-submit{
-    width:100%; cursor:pointer; background:var(--pf-accent); color:#fff;
+    width:100%; cursor:pointer; background:var(--tan); color:var(--plum); font-weight:700;
     border:1px solid var(--pf-accent); padding:1.05rem 1rem;
-    font-family:var(--pf-font-b); font-size:.82rem; font-weight:500;
+    font-family:var(--pf-font-b); font-size:.82rem; font-weight:700;
     letter-spacing:.12em; text-transform:uppercase;
     transition:background .25s, color .25s;
   }
   .pf-submit:hover{ background:transparent; color:var(--pf-accent); }
   .pf-submit:disabled{ background:var(--pf-muted); border-color:var(--pf-muted); cursor:wait; }
   .pf-formnote{ font-size:.85rem; color:var(--pf-muted); margin-top:.9rem; text-align:center; }
-  .pf-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+  .pf-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
   .pf-alert a{ color:inherit; }
   .pf-done{ display:none; max-width:34rem; margin-top:2rem; }
   @media (max-width:34rem){ .pf-row2{ grid-template-columns:1fr; gap:0; } }

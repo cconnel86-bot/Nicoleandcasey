@@ -13,29 +13,29 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <link rel="stylesheet" href="/theme.css">
 
 <style>
 :root{
-    --pf-bg:        var(--bg,        #FBF8F4);
-    --pf-surface:   var(--surface,   #FFFFFF);
-    --pf-text:      var(--text,      #2F2A26);
-    --pf-heading:   var(--heading,   #1E1B19);
-    --pf-accent:    var(--accent,    #A8654F);
-    --pf-muted:     var(--muted,     #6B625B);
-    --pf-border:    var(--border,    #E4DDD4);
-    --pf-font-h:    var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-    --pf-font-b:    var(--font-body,    'Jost', system-ui, sans-serif);
+    --pf-bg:        var(--bg,        #FAF5EB);
+    --pf-surface:   var(--surface,   #FFFDF8);
+    --pf-text:      var(--text,      #30292D);
+    --pf-heading:   var(--heading,   #402936);
+    --pf-accent:    var(--accent,    #A45D48);
+    --pf-muted:     var(--muted,     #53665C);
+    --pf-border:    var(--border,    #CDA98B);
+    --pf-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
+    --pf-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --pf-max: 46rem;
   }
 *,*::before,*::after{ box-sizing:border-box; }
 html{ overflow-x:hidden; }
 body.pf{
     margin:0; background:var(--pf-bg); color:var(--pf-text);
-    font-family:var(--pf-font-b); font-weight:300; font-size:1.0625rem; line-height:1.72;
+    font-family:var(--pf-font-b); font-weight:400; font-size:1.0625rem; line-height:1.72;
     overflow-x:hidden; overflow-wrap:break-word; -webkit-font-smoothing:antialiased;
   }
 .pf-wrap{ max-width:var(--pf-max); margin:0 auto; padding:0 1.5rem; }
@@ -50,19 +50,19 @@ body.pf{
 .pf a:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; border-radius:2px; }
 .pf a.pf-btn{
     display:inline-block; max-width:100%; text-align:center;
-    background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent);
-    font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    background:var(--tan); color:var(--plum); border:1px solid var(--tan); font-weight:700;
+    font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem; transition:background .2s ease, color .2s ease;
   }
-.pf a.pf-btn:hover{ background:transparent; color:var(--pf-accent); }
+.pf a.pf-btn:hover{ background:var(--terracotta); color:var(--cream); border-color:var(--terracotta); }
 .pf-cta{ padding-block:3.5rem 4rem; border-top:1px solid var(--pf-border); }
 .pf-form{ max-width:32rem; margin-top:2rem; }
 .pf-field{ margin-bottom:1.2rem; }
 .pf-form label{ display:block; font-size:.7rem; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--pf-muted); margin-bottom:.45rem; }
-.pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:300; }
+.pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:400; }
 .pf-form input, .pf-form textarea, .pf-form select{
     width:100%; background:var(--pf-surface); border:1px solid var(--pf-border); padding:.8rem .95rem; border-radius:0;
-    font-family:var(--pf-font-b); font-weight:300; font-size:1rem; color:var(--pf-text); outline:none;
+    font-family:var(--pf-font-b); font-weight:400; font-size:1rem; color:var(--pf-text); outline:none;
     transition:border-color .25s; -webkit-appearance:none; appearance:none;
   }
 .pf-form select{
@@ -75,14 +75,14 @@ body.pf{
 .pf-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .pf-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
 .pf-submit{
-    width:100%; cursor:pointer; background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent); padding:1.05rem 1rem;
-    font-family:var(--pf-font-b); font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+    width:100%; cursor:pointer; background:var(--tan); color:var(--plum); border:1px solid var(--tan); font-weight:700; padding:1.05rem 1rem;
+    font-family:var(--pf-font-b); font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
     transition:background .25s, color .25s;
   }
 .pf-submit:hover{ background:transparent; color:var(--pf-accent); }
 .pf-submit:disabled{ background:var(--pf-muted); border-color:var(--pf-muted); cursor:wait; }
 .pf .pf-formnote{ font-size:.85rem; color:var(--pf-muted); margin-top:.9rem; text-align:center; }
-.pf .pf-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+.pf .pf-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
 .pf-alert a{ color:inherit; }
 .pf-done{ display:none; max-width:34rem; margin-top:2rem; }
 .pf-done h3{ font-family:var(--pf-font-h); font-weight:400; font-size:1.6rem; color:var(--pf-heading); margin:0 0 .75rem; }
@@ -134,7 +134,7 @@ body.pf{
   .st-sticky{
     position:fixed; z-index:40; left:0; right:0; bottom:0;
     padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom, 0px));
-    background:linear-gradient(to top, var(--pf-bg) 62%, rgba(251,248,244,0));
+    background:linear-gradient(to top, var(--pf-bg) 62%, rgba(250,245,235,0));
     transition:opacity .18s ease, transform .18s ease, visibility 0s linear 0s;
   }
 
@@ -184,20 +184,20 @@ body.pf{
   }
   .at-video video{
     display:block; width:100%; aspect-ratio:1/1;
-    object-fit:cover; background:#14110f;
+    object-fit:cover; background:var(--plum);
   }
   /* Light pill, not a dark one: the control has to stay readable whatever
      the frame behind it happens to be. */
   .pf .at-sound{
     position:absolute; right:.6rem; bottom:.6rem;
-    background:rgba(255,255,255,.94); color:#14110f;
+    background:rgba(250,245,235,.94); color:var(--plum);
     border:0; border-radius:999px;
     font-family:var(--pf-font-b); font-weight:500;
     font-size:.72rem; letter-spacing:.05em;
     padding:.5rem .85rem; cursor:pointer; line-height:1;
-    box-shadow:0 1px 6px rgba(0,0,0,.35);
+    box-shadow:0 1px 6px rgba(64,41,54,.35);
   }
-  .pf .at-sound:focus-visible{ outline:2px solid #14110f; outline-offset:2px; }
+  .pf .at-sound:focus-visible{ outline:2px solid var(--plum); outline-offset:2px; }
   .at-list{ margin:0; padding:0 0 0 1.1rem; }
   .at-list li{ margin:0 0 .5rem; font-size:.9rem; line-height:1.45; }
   .at-list li:last-child{ margin-bottom:0; }
@@ -267,7 +267,7 @@ body.pf{
      /before-the-first-date does it. */
   .story-video{
     position:relative; margin:0; width:100%;
-    aspect-ratio:16/9; background:#14110f; overflow:hidden;
+    aspect-ratio:16/9; background:var(--plum); overflow:hidden;
   }
   .story-video iframe, .story-video img{
     position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover;
@@ -283,7 +283,7 @@ body.pf{
   .story-video-btn::after{
     content:""; position:absolute; top:50%; left:56%; transform:translate(-50%,-50%);
     border-style:solid; border-width:.55rem 0 .55rem .9rem;
-    border-color:transparent transparent transparent #14110f;
+    border-color:transparent transparent transparent var(--plum);
   }
   .story-video-play:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; }
   /* The main button now sits after the content it is asking them to act on,

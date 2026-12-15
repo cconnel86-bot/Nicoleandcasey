@@ -14,7 +14,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
 <!-- Inherits site theme variables. Every var() below has a hardcoded fallback,
      so this page still renders correctly if theme.css is missing or renamed. -->
@@ -23,15 +23,15 @@
 
 <style>
   :root{
-    --dc-bg:        var(--bg,        #FBF8F4);
-    --dc-surface:   var(--surface,   #FFFFFF);
-    --dc-text:      var(--text,      #2F2A26);
-    --dc-heading:   var(--heading,   #1E1B19);
-    --dc-accent:    var(--accent,    #A8654F);
-    --dc-muted:     var(--muted,     #6B625B);
-    --dc-border:    var(--border,    #E4DDD4);
-    --dc-font-h:    var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-    --dc-font-b:    var(--font-body,    'Jost', system-ui, sans-serif);
+    --dc-bg:        var(--bg,        #FAF5EB);
+    --dc-surface:   var(--surface,   #FFFDF8);
+    --dc-text:      var(--text,      #30292D);
+    --dc-heading:   var(--heading,   #402936);
+    --dc-accent:    var(--accent,    #A45D48);
+    --dc-muted:     var(--muted,     #53665C);
+    --dc-border:    var(--border,    #CDA98B);
+    --dc-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
+    --dc-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --dc-max: 46rem;
   }
 
@@ -44,7 +44,7 @@
     background:var(--dc-bg);
     color:var(--dc-text);
     font-family:var(--dc-font-b);
-    font-weight:300;
+    font-weight:400;
     font-size:1.0625rem;
     line-height:1.72;
     overflow-x:hidden;
@@ -218,7 +218,7 @@
     max-width:100%;
     text-align:center;
     background:var(--dc-accent);
-    color:#fff;
+    color:var(--cream);
     font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem;
     border:1px solid var(--dc-accent);
@@ -301,11 +301,11 @@
     display:block; font-size:.7rem; font-weight:500; letter-spacing:.16em;
     text-transform:uppercase; color:var(--dc-muted); margin-bottom:.45rem;
   }
-  .dc-form .dc-opt{ text-transform:none; letter-spacing:0; font-weight:300; }
+  .dc-form .dc-opt{ text-transform:none; letter-spacing:0; font-weight:400; }
   .dc-form input, .dc-form textarea{
     width:100%; background:var(--dc-surface); border:1px solid var(--dc-border);
     padding:.8rem .95rem; border-radius:0;
-    font-family:var(--dc-font-b); font-weight:300; font-size:1rem;
+    font-family:var(--dc-font-b); font-weight:400; font-size:1rem;
     color:var(--dc-text); outline:none; transition:border-color .25s;
     -webkit-appearance:none; appearance:none;
   }
@@ -314,16 +314,16 @@
   .dc-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .dc-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
   .dc-submit{
-    width:100%; cursor:pointer; background:var(--dc-accent); color:#fff;
+    width:100%; cursor:pointer; background:var(--tan); color:var(--plum); font-weight:700;
     border:1px solid var(--dc-accent); padding:1.05rem 1rem;
-    font-family:var(--dc-font-b); font-size:.82rem; font-weight:500;
+    font-family:var(--dc-font-b); font-size:.82rem; font-weight:700;
     letter-spacing:.12em; text-transform:uppercase;
     transition:background .25s, color .25s;
   }
   .dc-submit:hover{ background:transparent; color:var(--dc-accent); }
   .dc-submit:disabled{ background:var(--dc-muted); border-color:var(--dc-muted); cursor:wait; }
   .dc-formnote{ font-size:.85rem; color:var(--dc-muted); margin-top:.9rem; text-align:center; }
-  .dc-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+  .dc-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
   .dc-alert a{ color:inherit; }
   .dc-done{ display:none; max-width:34rem; margin-top:2rem; }
   @media (max-width:34rem){ .dc-row2{ grid-template-columns:1fr; gap:0; } }

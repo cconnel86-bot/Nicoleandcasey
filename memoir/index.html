@@ -8,7 +8,7 @@
 <meta name="description" content="Casey Connell's memoir about breaking the patterns he grew up with, and meeting Nicole along the way.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/base.css">
 <style>
@@ -19,7 +19,7 @@
   .mm-cover {
     display: block; width: clamp(170px, 46vw, 220px);
     margin: 0 auto 1.6rem; border: 1px solid var(--border);
-    background: var(--surface); box-shadow: 0 2px 18px rgba(29,27,24,.10);
+    background: var(--surface); box-shadow: 0 2px 18px rgba(64,41,54,.10);
   }
   .mm-cover img { width: 100%; height: auto; display: block; }
   @media (min-width: 40rem) {
@@ -53,15 +53,16 @@
     display: inline-flex; flex-direction: column; align-items: center;
     justify-content: center; text-decoration: none; min-width: 13.5rem;
     font-family: var(--font-body); font-size: .95rem; letter-spacing: .08em;
-    padding: .85rem 1.8rem; transition: opacity .25s, background .25s, color .25s;
+    font-weight: 700;
+    padding: .85rem 1.8rem; transition: background .25s, color .25s;
   }
-  .mm-buy-solid { background: var(--heading); color: var(--bg); }
-  .mm-buy-solid:hover { opacity: .85; }
+  .mm-buy-solid { background: var(--tan); color: var(--plum); }
+  .mm-buy-solid:hover { background: var(--terracotta); color: var(--cream); }
   .mm-buy-line {
-    background: transparent; color: var(--heading);
-    border: 1px solid var(--heading);
+    background: transparent; color: var(--plum);
+    border: 1px solid var(--tan);
   }
-  .mm-buy-line:hover { background: var(--heading); color: var(--bg); }
+  .mm-buy-line:hover { background: var(--terracotta); color: var(--cream); border-color: var(--terracotta); }
   .mm-buy small {
     display: block; margin-top: .25rem; font-size: .72rem;
     letter-spacing: .04em; opacity: .8; text-transform: none;

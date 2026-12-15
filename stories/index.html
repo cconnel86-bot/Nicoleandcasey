@@ -15,27 +15,27 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css">
 
 <style>
   :root{
-    --pf-bg:        var(--bg,        #FBF8F4);
-    --pf-surface:   var(--surface,   #FFFFFF);
-    --pf-text:      var(--text,      #2F2A26);
-    --pf-heading:   var(--heading,   #1E1B19);
-    --pf-accent:    var(--accent,    #A8654F);
-    --pf-muted:     var(--muted,     #6B625B);
-    --pf-border:    var(--border,    #E4DDD4);
-    --pf-font-h:    var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-    --pf-font-b:    var(--font-body,    'Jost', system-ui, sans-serif);
+    --pf-bg:        var(--bg,        #FAF5EB);
+    --pf-surface:   var(--surface,   #FFFDF8);
+    --pf-text:      var(--text,      #30292D);
+    --pf-heading:   var(--heading,   #402936);
+    --pf-accent:    var(--accent,    #A45D48);
+    --pf-muted:     var(--muted,     #53665C);
+    --pf-border:    var(--border,    #CDA98B);
+    --pf-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
+    --pf-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --pf-max: 42rem;
   }
   *,*::before,*::after{ box-sizing:border-box; }
   html{ overflow-x:hidden; }
   body.pf{
     margin:0; background:var(--pf-bg); color:var(--pf-text);
-    font-family:var(--pf-font-b); font-weight:300; font-size:1.0625rem; line-height:1.72;
+    font-family:var(--pf-font-b); font-weight:400; font-size:1.0625rem; line-height:1.72;
     overflow-x:hidden; overflow-wrap:break-word; -webkit-font-smoothing:antialiased;
   }
   .pf-wrap{ max-width:var(--pf-max); margin:0 auto; padding:0 1.5rem; }
@@ -45,25 +45,25 @@
   .pf a:focus-visible, .pf button:focus-visible{ outline:2px solid var(--pf-accent); outline-offset:3px; border-radius:2px; }
 
   /* ---------- banner: same treatment as the program pages ---------- */
-  .pbanner{ position:relative; width:100%; overflow:hidden; background:#9a9fa6; }
+  .pbanner{ position:relative; width:100%; overflow:hidden; background:var(--plum); }
   .pbanner-frame{ position:relative; z-index:2; max-width:900px; margin:0 auto; aspect-ratio:5/4; overflow:hidden; }
   .pbanner-frame > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 60%; }
   .pbanner-frame .scrim{
     position:absolute; inset:0; z-index:1;
-    background:linear-gradient(to bottom, rgba(8,14,22,.28) 0%, rgba(8,14,22,.06) 30%, rgba(8,14,22,.10) 50%, rgba(8,14,22,.55) 72%, rgba(8,14,22,.70) 100%);
+    background:linear-gradient(to bottom, rgba(64,41,54,.28) 0%, rgba(64,41,54,.06) 30%, rgba(64,41,54,.10) 50%, rgba(64,41,54,.55) 72%, rgba(64,41,54,.70) 100%);
   }
   .pbanner-inner{ position:absolute; left:0; right:0; bottom:9%; z-index:2; padding:0 clamp(1.5rem,6%,3.5rem); text-align:center; }
   .pbanner .pf-eyebrow{ font-size:.66rem; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:rgba(255,255,255,.88); margin:0 0 .8rem; }
-  .pbanner h1{ font-family:var(--pf-font-h); font-weight:400; color:#fff; line-height:1; font-size:clamp(2.4rem,6vw,3.8rem); margin:0; text-shadow:0 2px 26px rgba(4,9,16,.6); }
+  .pbanner h1{ font-family:var(--pf-font-h); font-weight:400; color:var(--cream); line-height:1; font-size:clamp(2.4rem,6vw,3.8rem); margin:0; text-shadow:0 2px 26px rgba(64,41,54,.6); }
   .pf a.back{
     position:absolute; top:1.4rem; left:1.6rem; z-index:3; border-bottom:none;
-    color:rgba(255,255,255,.9); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 1px 10px rgba(4,9,16,.6);
+    color:rgba(255,255,255,.9); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 1px 10px rgba(64,41,54,.6);
   }
   .pbanner .side{ position:absolute; top:0; bottom:0; z-index:1; width:calc((100% - 900px) / 2); }
   .pbanner .side.l{ left:0; background:linear-gradient(to bottom,#dbdbdd 0%,#bec5ca 30%,#bdc2cc 50%,#a8a8a6 75%,#a5a5a4 100%); }
   .pbanner .side.r{ right:0; background:linear-gradient(to bottom,#f3f2f0 0%,#bdbfc3 30%,#abacac 50%,#adadad 75%,#aaaaa9 100%); }
-  .pbanner .side::after{ content:""; position:absolute; inset:0; background:linear-gradient(to right,rgba(10,14,20,.45),rgba(10,14,20,0)); }
-  .pbanner .side.r::after{ background:linear-gradient(to left,rgba(10,14,20,.45),rgba(10,14,20,0)); }
+  .pbanner .side::after{ content:""; position:absolute; inset:0; background:linear-gradient(to right,rgba(64,41,54,.45),rgba(64,41,54,0)); }
+  .pbanner .side.r::after{ background:linear-gradient(to left,rgba(64,41,54,.45),rgba(64,41,54,0)); }
   @media (max-width:900px){ .pbanner .side{ display:none; } }
 
   /* ---------- intro + filter ---------- */
@@ -83,7 +83,7 @@
   .st-card:first-child{ border-top:none; }
   .st-card[hidden]{ display:none; }
   .st-photo{ margin:0 0 1.5rem; background:var(--pf-surface); }
-  .st-photo img{ display:block; width:100%; height:auto; max-height:34rem; object-fit:contain; background:#efeae3; }
+  .st-photo img{ display:block; width:100%; height:auto; max-height:34rem; object-fit:contain; background:var(--blush); }
   .st-two{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
   .st-two img{ aspect-ratio:3/4; object-fit:cover; max-height:none; }
   .st-meta{ font-size:.7rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--pf-muted); margin:0 0 .6rem !important; }
@@ -104,12 +104,12 @@
   .st-cta p{ max-width:32rem; margin:0 auto 1.75rem; }
   .st-cta .st-links{ display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; }
   .pf a.pf-btn{
-    display:inline-block; text-align:center; background:var(--pf-accent); color:#fff; border:1px solid var(--pf-accent);
-    font-size:.8rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; padding:1rem 1.6rem; transition:background .2s, color .2s;
+    display:inline-block; text-align:center; background:var(--tan); color:var(--plum); border:1px solid var(--tan); font-weight:700;
+    font-size:.8rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:1rem 1.6rem; transition:background .2s, color .2s;
   }
-  .pf a.pf-btn:hover{ background:transparent; color:var(--pf-accent); }
+  .pf a.pf-btn:hover{ background:var(--terracotta); color:var(--cream); border-color:var(--terracotta); }
   .pf a.pf-btn.ghost{ background:transparent; color:var(--pf-accent); }
-  .pf a.pf-btn.ghost:hover{ background:var(--pf-accent); color:#fff; }
+  .pf a.pf-btn.ghost:hover{ background:var(--tan); color:var(--plum); font-weight:700; }
 
   /* ---------- site nav ---------- */
   .site-nav{ border-top:1px solid var(--pf-border); max-width:56rem; margin:0 auto; padding:clamp(2.5rem,6vw,3.5rem) 1.5rem 0; }

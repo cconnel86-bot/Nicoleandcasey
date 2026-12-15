@@ -14,7 +14,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
 <!-- Inherits site theme variables. Every var() below has a hardcoded fallback,
      so this page still renders correctly if theme.css is missing or renamed. -->
@@ -23,15 +23,15 @@
 
 <style>
   :root{
-    --dm-bg:        var(--bg,        #FBF8F4);
-    --dm-surface:   var(--surface,   #FFFFFF);
-    --dm-text:      var(--text,      #2F2A26);
-    --dm-heading:   var(--heading,   #1E1B19);
-    --dm-accent:    var(--accent,    #A8654F);
-    --dm-muted:     var(--muted,     #6B625B);
-    --dm-border:    var(--border,    #E4DDD4);
-    --dm-font-h:    var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-    --dm-font-b:    var(--font-body,    'Jost', system-ui, sans-serif);
+    --dm-bg:        var(--bg,        #FAF5EB);
+    --dm-surface:   var(--surface,   #FFFDF8);
+    --dm-text:      var(--text,      #30292D);
+    --dm-heading:   var(--heading,   #402936);
+    --dm-accent:    var(--accent,    #A45D48);
+    --dm-muted:     var(--muted,     #53665C);
+    --dm-border:    var(--border,    #CDA98B);
+    --dm-font-h:    var(--font-heading, 'Noto Serif', Georgia, serif);
+    --dm-font-b:    var(--font-body,    'Lato', system-ui, sans-serif);
     --dm-max: 46rem;
   }
 
@@ -44,7 +44,7 @@
     background:var(--dm-bg);
     color:var(--dm-text);
     font-family:var(--dm-font-b);
-    font-weight:300;
+    font-weight:400;
     font-size:1.0625rem;
     line-height:1.72;
     overflow-x:hidden;
@@ -227,7 +227,7 @@
     max-width:100%;
     text-align:center;
     background:var(--dm-accent);
-    color:#fff;
+    color:var(--cream);
     font-size:.82rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
     padding:1rem 2rem;
     border:1px solid var(--dm-accent);
@@ -308,11 +308,11 @@
     display:block; font-size:.7rem; font-weight:500; letter-spacing:.16em;
     text-transform:uppercase; color:var(--dm-muted); margin-bottom:.45rem;
   }
-  .dm-form .dm-opt{ text-transform:none; letter-spacing:0; font-weight:300; }
+  .dm-form .dm-opt{ text-transform:none; letter-spacing:0; font-weight:400; }
   .dm-form input, .dm-form textarea{
     width:100%; background:var(--dm-surface); border:1px solid var(--dm-border);
     padding:.8rem .95rem; border-radius:0;
-    font-family:var(--dm-font-b); font-weight:300; font-size:1rem;
+    font-family:var(--dm-font-b); font-weight:400; font-size:1rem;
     color:var(--dm-text); outline:none; transition:border-color .25s;
     -webkit-appearance:none; appearance:none;
   }
@@ -321,16 +321,16 @@
   .dm-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .dm-form .cf-turnstile{ margin:.4rem 0 1.2rem; }
   .dm-submit{
-    width:100%; cursor:pointer; background:var(--dm-accent); color:#fff;
+    width:100%; cursor:pointer; background:var(--tan); color:var(--plum); font-weight:700;
     border:1px solid var(--dm-accent); padding:1.05rem 1rem;
-    font-family:var(--dm-font-b); font-size:.82rem; font-weight:500;
+    font-family:var(--dm-font-b); font-size:.82rem; font-weight:700;
     letter-spacing:.12em; text-transform:uppercase;
     transition:background .25s, color .25s;
   }
   .dm-submit:hover{ background:transparent; color:var(--dm-accent); }
   .dm-submit:disabled{ background:var(--dm-muted); border-color:var(--dm-muted); cursor:wait; }
   .dm-formnote{ font-size:.85rem; color:var(--dm-muted); margin-top:.9rem; text-align:center; }
-  .dm-alert{ display:none; font-size:.85rem; color:#A0442F; margin-top:.9rem; text-align:center; }
+  .dm-alert{ display:none; font-size:.85rem; color:var(--terracotta); margin-top:.9rem; text-align:center; }
   .dm-alert a{ color:inherit; }
   .dm-done{ display:none; max-width:34rem; margin-top:2rem; }
   @media (max-width:34rem){ .dm-row2{ grid-template-columns:1fr; gap:0; } }
