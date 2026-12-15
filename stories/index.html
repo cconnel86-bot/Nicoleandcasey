@@ -35,7 +35,7 @@
   html{ overflow-x:hidden; }
   body.pf{
     margin:0; background:var(--pf-bg); color:var(--pf-text);
-    font-family:var(--pf-font-b); font-weight:300; font-size:1.0625rem; line-height:1.72;
+    font-family:var(--pf-font-b); font-weight:400; font-size:1.0625rem; line-height:1.72;
     overflow-x:hidden; overflow-wrap:break-word; -webkit-font-smoothing:antialiased;
   }
   .pf-wrap{ max-width:var(--pf-max); margin:0 auto; padding:0 1.5rem; }
@@ -50,20 +50,20 @@
   .pbanner-frame > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 60%; }
   .pbanner-frame .scrim{
     position:absolute; inset:0; z-index:1;
-    background:linear-gradient(to bottom, rgba(8,14,22,.28) 0%, rgba(8,14,22,.06) 30%, rgba(8,14,22,.10) 50%, rgba(8,14,22,.55) 72%, rgba(8,14,22,.70) 100%);
+    background:linear-gradient(to bottom, rgba(64,41,54,.28) 0%, rgba(64,41,54,.06) 30%, rgba(64,41,54,.10) 50%, rgba(64,41,54,.55) 72%, rgba(64,41,54,.70) 100%);
   }
   .pbanner-inner{ position:absolute; left:0; right:0; bottom:9%; z-index:2; padding:0 clamp(1.5rem,6%,3.5rem); text-align:center; }
   .pbanner .pf-eyebrow{ font-size:.66rem; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:rgba(255,255,255,.88); margin:0 0 .8rem; }
-  .pbanner h1{ font-family:var(--pf-font-h); font-weight:400; color:var(--cream); line-height:1; font-size:clamp(2.4rem,6vw,3.8rem); margin:0; text-shadow:0 2px 26px rgba(4,9,16,.6); }
+  .pbanner h1{ font-family:var(--pf-font-h); font-weight:400; color:var(--cream); line-height:1; font-size:clamp(2.4rem,6vw,3.8rem); margin:0; text-shadow:0 2px 26px rgba(64,41,54,.6); }
   .pf a.back{
     position:absolute; top:1.4rem; left:1.6rem; z-index:3; border-bottom:none;
-    color:rgba(255,255,255,.9); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 1px 10px rgba(4,9,16,.6);
+    color:rgba(255,255,255,.9); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 1px 10px rgba(64,41,54,.6);
   }
   .pbanner .side{ position:absolute; top:0; bottom:0; z-index:1; width:calc((100% - 900px) / 2); }
   .pbanner .side.l{ left:0; background:linear-gradient(to bottom,#dbdbdd 0%,#bec5ca 30%,#bdc2cc 50%,#a8a8a6 75%,#a5a5a4 100%); }
   .pbanner .side.r{ right:0; background:linear-gradient(to bottom,#f3f2f0 0%,#bdbfc3 30%,#abacac 50%,#adadad 75%,#aaaaa9 100%); }
-  .pbanner .side::after{ content:""; position:absolute; inset:0; background:linear-gradient(to right,rgba(10,14,20,.45),rgba(10,14,20,0)); }
-  .pbanner .side.r::after{ background:linear-gradient(to left,rgba(10,14,20,.45),rgba(10,14,20,0)); }
+  .pbanner .side::after{ content:""; position:absolute; inset:0; background:linear-gradient(to right,rgba(64,41,54,.45),rgba(64,41,54,0)); }
+  .pbanner .side.r::after{ background:linear-gradient(to left,rgba(64,41,54,.45),rgba(64,41,54,0)); }
   @media (max-width:900px){ .pbanner .side{ display:none; } }
 
   /* ---------- intro + filter ---------- */

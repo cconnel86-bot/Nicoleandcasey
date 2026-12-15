@@ -6,7 +6,7 @@
 html { scroll-behavior: smooth; }
 body {
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight:400;
   background: var(--bg);
   color: var(--text);
   line-height: 1.7;
@@ -70,10 +70,10 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 /* darkens the footage so the type stays readable */
 .hero-scrim {
   position: absolute; inset: 0; z-index: 2;
-  background: linear-gradient(to bottom,
-    rgba(15,13,11,.60) 0%,
-    rgba(15,13,11,.30) 42%,
-    rgba(15,13,11,.75) 100%);
+  /* One flat plum tint rather than a fade to near-black, so the hero
+     matches the guide's cover. Opacity is what keeps the headline
+     readable over the video. */
+  background: rgba(64,41,54,.62);
 }
 
 .hero-inner {
@@ -88,7 +88,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 }
 .hero-inner .mission {
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: 400;
   font-size: clamp(1.1rem, 2.2vw, 1.5rem);
   line-height: 1.5;
   color: var(--on-dark);
@@ -96,7 +96,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 }
 .hero-inner .story-jump {
   display: inline-block; margin-top: 1.8rem; text-decoration: none;
-  font-family: var(--font-heading); font-weight: 600; font-size: var(--fs-program);
+  font-family: var(--font-heading); font-weight: 400; font-size: var(--fs-program);
   color: var(--on-dark); border-bottom: 1px solid var(--on-dark);
   padding-bottom: 2px; transition: color .25s, border-color .25s;
 }
@@ -316,11 +316,11 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
   display: block; font-size: .7rem; font-weight: 500; letter-spacing: .16em;
   text-transform: uppercase; color: var(--muted); margin-bottom: .45rem;
 }
-.cta-form .opt { text-transform: none; letter-spacing: 0; font-weight: 300; }
+.cta-form .opt { text-transform: none; letter-spacing: 0; font-weight:400; }
 .cta-form input, .cta-form textarea {
   width: 100%; background: var(--surface); border: 1px solid var(--border);
   padding: .8rem .95rem; border-radius: 0;
-  font-family: var(--font-body); font-weight: 300; font-size: 1rem;
+  font-family: var(--font-body); font-weight:400; font-size: 1rem;
   color: var(--text); outline: none; transition: border-color .25s;
   -webkit-appearance: none; appearance: none;
 }
@@ -369,11 +369,11 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .pbanner-frame .scrim {
   position: absolute; inset: 0; z-index: 1;
   background: linear-gradient(to bottom,
-    rgba(8,14,22,.40) 0%,
-    rgba(8,14,22,.12) 26%,
-    rgba(8,14,22,.06) 44%,
-    rgba(8,14,22,.46) 66%,
-    rgba(8,14,22,.58) 100%);
+    rgba(64,41,54,.40) 0%,
+    rgba(64,41,54,.12) 26%,
+    rgba(64,41,54,.06) 44%,
+    rgba(64,41,54,.46) 66%,
+    rgba(64,41,54,.58) 100%);
 }
 .pbanner-inner {
   position: absolute; left: 0; right: 0; top: 54%; z-index: 2;
@@ -390,7 +390,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
   font-family: var(--font-heading); font-weight: 400; color: var(--on-dark);
   line-height: 1; letter-spacing: .01em;
   font-size: clamp(2.2rem,5.4vw,3.6rem);
-  text-shadow: 0 2px 26px rgba(4,9,16,.55);
+  text-shadow: 0 2px 26px rgba(64,41,54,.55);
 }
 .pbanner .back {
   position: absolute; top: 1.4rem; left: 1.6rem; z-index: 3;
@@ -409,10 +409,10 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 /* settle the far edges so the bands do not run bright to the window edge */
 .pbanner .side::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to right, rgba(10,14,20,.62), rgba(10,14,20,0));
+  background: linear-gradient(to right, rgba(64,41,54,.62), rgba(64,41,54,0));
 }
 .pbanner .side.r::after {
-  background: linear-gradient(to left, rgba(10,14,20,.62), rgba(10,14,20,0));
+  background: linear-gradient(to left, rgba(64,41,54,.62), rgba(64,41,54,0));
 }
 @media (max-width: 900px) { .pbanner .side { display: none; } }
 
@@ -445,11 +445,11 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 /* daylight photo, so the title needs a stronger top scrim than Soulmaps */
 .pbanner.neurodiverse .pbanner-frame .scrim {
   background: linear-gradient(to bottom,
-    rgba(8,14,22,.34) 0%,
-    rgba(8,14,22,.10) 26%,
-    rgba(8,14,22,.06) 44%,
-    rgba(8,14,22,.44) 66%,
-    rgba(8,14,22,.58) 100%);
+    rgba(64,41,54,.34) 0%,
+    rgba(64,41,54,.10) 26%,
+    rgba(64,41,54,.06) 44%,
+    rgba(64,41,54,.44) 66%,
+    rgba(64,41,54,.58) 100%);
 }
 
 /* Soulmaps is a single short word, so it can carry a larger title than
@@ -510,14 +510,14 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .pbanner.bridge .pbanner-frame > img { object-position: center 62%; }
 .pbanner.bridge .pbanner-frame .scrim {
   background: linear-gradient(to bottom,
-    rgba(8,14,22,.30) 0%,
-    rgba(8,14,22,.10) 26%,
-    rgba(8,14,22,.06) 44%,
-    rgba(8,14,22,.50) 66%,
-    rgba(8,14,22,.64) 100%);
+    rgba(64,41,54,.30) 0%,
+    rgba(64,41,54,.10) 26%,
+    rgba(64,41,54,.06) 44%,
+    rgba(64,41,54,.50) 66%,
+    rgba(64,41,54,.64) 100%);
 }
-.pbanner.bridge h1 { text-shadow: 0 2px 26px rgba(4,9,16,.6); }
-.pbanner.bridge .back { text-shadow: 0 1px 10px rgba(4,9,16,.6); }
+.pbanner.bridge h1 { text-shadow: 0 2px 26px rgba(64,41,54,.6); }
+.pbanner.bridge .back { text-shadow: 0 1px 10px rgba(64,41,54,.6); }
 
 /* ============================================================
    ABOUT PAGE PHOTO STORY

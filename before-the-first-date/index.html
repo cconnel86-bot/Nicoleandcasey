@@ -37,7 +37,7 @@
   html{ overflow-x:hidden; }
   body.pf{
     margin:0; background:var(--pf-bg); color:var(--pf-text);
-    font-family:var(--pf-font-b); font-weight:300; font-size:1.0625rem; line-height:1.72;
+    font-family:var(--pf-font-b); font-weight:400; font-size:1.0625rem; line-height:1.72;
     overflow-x:hidden; overflow-wrap:break-word; -webkit-font-smoothing:antialiased;
   }
   .pf-wrap{ max-width:var(--pf-max); margin:0 auto; padding:0 1.5rem; }
@@ -69,27 +69,27 @@
   .pbanner-frame .scrim{
     position:absolute; inset:0; z-index:1;
     background:linear-gradient(to bottom,
-      rgba(8,14,22,.30) 0%, rgba(8,14,22,.10) 26%, rgba(8,14,22,.06) 44%,
-      rgba(8,14,22,.52) 66%, rgba(8,14,22,.66) 100%);
+      rgba(64,41,54,.30) 0%, rgba(64,41,54,.10) 26%, rgba(64,41,54,.06) 44%,
+      rgba(64,41,54,.52) 66%, rgba(64,41,54,.66) 100%);
   }
   .pbanner-inner{ position:absolute; left:0; right:0; top:54%; z-index:2; padding:0 clamp(1.5rem,6%,3.5rem); text-align:center; }
   .pbanner-inner .pf-eyebrow, .pbanner-inner h1{ margin-left:auto; margin-right:auto; max-width:30rem; }
   .pbanner .pf-eyebrow{ font-size:.66rem; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:rgba(255,255,255,.85); margin:0 0 .8rem; }
   .pbanner h1{
     font-family:var(--pf-font-h); font-weight:400; color:var(--cream); line-height:1; letter-spacing:.01em;
-    font-size:clamp(2.2rem,5.4vw,3.6rem); margin:0; text-shadow:0 2px 26px rgba(4,9,16,.6);
+    font-size:clamp(2.2rem,5.4vw,3.6rem); margin:0; text-shadow:0 2px 26px rgba(64,41,54,.6);
   }
   .pf a.back{
     position:absolute; top:1.4rem; left:1.6rem; z-index:3; border-bottom:none;
     color:rgba(255,255,255,.85); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
-    text-shadow:0 1px 10px rgba(4,9,16,.6);
+    text-shadow:0 1px 10px rgba(64,41,54,.6);
   }
   .pf a.back:hover{ color:var(--cream); border-bottom:none; }
   .pbanner .side{ position:absolute; top:0; bottom:0; z-index:1; width:calc((100% - 900px) / 2); }
   .pbanner .side.l{ left:0; background:linear-gradient(to bottom,#65625a 0%,#565b5f 25%,#4e535b 50%,#64554b 75%,#2d2725 100%); }
   .pbanner .side.r{ right:0; background:linear-gradient(to bottom,#e2e2e1 0%,#e6e3e0 25%,#212630 50%,#0c0d13 75%,#10131a 100%); }
-  .pbanner .side::after{ content:""; position:absolute; inset:0; background:linear-gradient(to right,rgba(10,14,20,.62),rgba(10,14,20,0)); }
-  .pbanner .side.r::after{ background:linear-gradient(to left,rgba(10,14,20,.62),rgba(10,14,20,0)); }
+  .pbanner .side::after{ content:""; position:absolute; inset:0; background:linear-gradient(to right,rgba(64,41,54,.62),rgba(64,41,54,0)); }
+  .pbanner .side.r::after{ background:linear-gradient(to left,rgba(64,41,54,.62),rgba(64,41,54,0)); }
   @media (max-width:900px){ .pbanner .side{ display:none; } }
 
   /* ---------- hero text, under the banner ---------- */
@@ -178,10 +178,10 @@
   .pf-form{ max-width:32rem; margin-top:2rem; }
   .pf-field{ margin-bottom:1.2rem; }
   .pf-form label{ display:block; font-size:.7rem; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--pf-muted); margin-bottom:.45rem; }
-  .pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:300; }
+  .pf-form .pf-opt{ text-transform:none; letter-spacing:0; font-weight:400; }
   .pf-form input, .pf-form textarea, .pf-form select{
     width:100%; background:var(--pf-surface); border:1px solid var(--pf-border); padding:.8rem .95rem; border-radius:0;
-    font-family:var(--pf-font-b); font-weight:300; font-size:1rem; color:var(--pf-text); outline:none;
+    font-family:var(--pf-font-b); font-weight:400; font-size:1rem; color:var(--pf-text); outline:none;
     transition:border-color .25s; -webkit-appearance:none; appearance:none;
   }
   .pf-form select{
