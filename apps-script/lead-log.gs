@@ -13,7 +13,7 @@
 // changes, returned on every write, and logged by testTabRouting, because
 // working out which version was live by reading rows cost an evening once.
 // The Worker logs the sheet's answer, so this shows up in Worker logs too.
-const SCRIPT_VERSION = '2026-12-16';
+const SCRIPT_VERSION = '2026-12-16b';
 
 const SHARED_SECRET = 'PASTE_YOUR_SECRET_HERE';
 
@@ -172,9 +172,15 @@ function doPost(e) {
       if (!key) {
         return out({ ok: false, error: 'no_key' });
       }
-      const n = updateIn(sheet, columns, row, 'Event ID', key);
-      return out({ ok: n > 0, tab: tab, updated: n, v: SCRIPT_VERSION,
-                   error: n > 0 ? undefined : 'no_row' });
+      const r = updateIn(sheet, columns, row, 'Event ID', key);
+      return out({
+        ok: r.found === 1,
+        tab: tab,
+        updated: r.wrote,
+        missing: r.missing.length ? r.missing : undefined,
+        v: SCRIPT_VERSION,
+        error: r.found === 1 ? undefined : 'no_row'
+      });
     }
 
     appendTo(sheet, columns, row);
@@ -198,11 +204,33 @@ function appendTo(sheet, columns, row) {
     sheet.setFrozenRows(1);
   } else {
     // A tab written before a column was added still has the old header, and
-    // nothing would ever put the new names in it. Extend it in place rather
-    // than leaving four unlabelled columns, and touch nothing that is
-    // already there.
+    // nothing would ever put the new names in it.
+    //
+    // This used to append the missing names to the end, which is only right
+    // when the new columns were added at the end. "Furthest page" was added
+    // before "Notes", so appending wrote Finished into column 16 and left
+    // column 15 still saying "Notes". Nothing complained, and because
+    // updateIn finds its column by name, every "Furthest page" update was
+    // then dropped without a trace.
+    //
+    // So it no longer guesses. It fills in names past the end only when
+    // everything before them already matches, and otherwise says exactly
+    // which cell is wrong and leaves the sheet alone. Row data is written
+    // in the order of this file's column list either way, so a mismatched
+    // header is a labelling problem to fix by hand, not lost data.
     const width = sheet.getLastColumn();
-    if (width < columns.length) {
+    const header = sheet.getRange(1, 1, 1, width).getValues()[0].map(String);
+    let aligned = true;
+    for (let i = 0; i < Math.min(width, columns.length); i++) {
+      if (header[i] !== columns[i]) {
+        Logger.log('HEADER MISMATCH in "' + sheet.getName() + '" column ' +
+                   (i + 1) + ': sheet says "' + header[i] + '", this file says "' +
+                   columns[i] + '". Fix the header cell by hand. Updates that ' +
+                   'name that column are being skipped.');
+        aligned = false;
+      }
+    }
+    if (aligned && width < columns.length) {
       sheet.getRange(1, width + 1, 1, columns.length - width)
            .setValues([columns.slice(width)]);
     }
@@ -224,31 +252,44 @@ function appendTo(sheet, columns, row) {
 // someone has reordered by hand would otherwise be written to blind.
 function updateIn(sheet, columns, row, keyName, keyValue) {
   const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return 0;
+  if (lastRow < 2) return { found: 0, wrote: 0, missing: [] };
 
   const header = sheet.getRange(1, 1, 1, sheet.getLastColumn())
                       .getValues()[0].map(String);
   const keyCol = header.indexOf(keyName);
-  if (keyCol < 0) return 0;
+  if (keyCol < 0) return { found: 0, wrote: 0, missing: [keyName] };
 
   const keys = sheet.getRange(2, keyCol + 1, lastRow - 1, 1).getValues();
   let target = -1;
   for (let i = keys.length - 1; i >= 0; i--) {
     if (String(keys[i][0]) === keyValue) { target = i + 2; break; }
   }
-  if (target < 0) return 0;
+  if (target < 0) return { found: 0, wrote: 0, missing: [] };
 
   let wrote = 0;
+  const missing = [];
   for (const name in row) {
     if (!Object.prototype.hasOwnProperty.call(row, name)) continue;
     if (name === keyName) continue;
     const col = header.indexOf(name);
-    if (col < 0) continue;
+    if (col < 0) {
+      // The column the caller asked for is not in the header. Skipping it
+      // quietly is how "Furthest page" went missing for a day, so say so.
+      missing.push(name);
+      continue;
+    }
     const v = row[name];
     sheet.getRange(target, col + 1).setValue(v === null || v === undefined ? '' : String(v));
     wrote++;
   }
-  return wrote > 0 ? 1 : 0;
+  if (missing.length) {
+    Logger.log('NO SUCH COLUMN in "' + sheet.getName() + '": ' + missing.join(', ') +
+               '. Those values were not written. Check the header row.');
+  }
+  // found, not wrote. The row being there and a column being there are two
+  // different questions, and answering both with one number reported a
+  // header problem as a missing row.
+  return { found: 1, wrote: wrote, missing: missing };
 }
 
 function out(obj) {
