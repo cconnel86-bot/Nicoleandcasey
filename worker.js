@@ -1217,6 +1217,32 @@ async function handleLead(request, env, ctx) {
 // the gap, which is the whole reason the switch works this way.
 const GUIDE_EMAIL_LIVE = true;
 
+// A plain short name: start, practice-dating, attunement, direct.
+const FROM_PAGE_OK = /^[A-Za-z0-9_-]{1,40}$/;
+
+// The Apps Script version that first knows the "From page" column.
+//
+// appendTo writes a row in the order of the SCRIPT's own column list, not
+// the Worker's. A name the script has never heard of is therefore not
+// refused, it is simply never written, which means deploying this Worker
+// before pasting the new script would lose the originating page on every
+// row in between without a word.
+//
+// The script reports its version on every write. When the answer comes
+// back older than this, the same value is put where an old script does
+// write: Notes. Nothing is lost whichever side goes live first, and once
+// the script is current the fallback never runs again.
+const GUIDE_SCRIPT_FROM_PAGE = "2026-12-16c";
+
+// Plain string compare, which is correct for these: the format is a
+// zero-padded date with an optional letter, so it sorts chronologically.
+// An answer with no version at all is treated as old, which errs toward
+// writing the fallback rather than toward losing the value.
+function scriptKnowsFromPage(answer) {
+  const v = answer && answer.v ? String(answer.v) : "";
+  return v !== "" && v >= GUIDE_SCRIPT_FROM_PAGE;
+}
+
 // Two forms on purpose. The emails need the absolute address; what is handed
 // back to the request page has to be a path, because that page refuses
 // anything that does not start with a slash rather than follow a redirect to
@@ -1648,6 +1674,15 @@ async function handleGuide(request, env, ctx) {
   const stamped = clean(body._eventId);
   const rid = SAFE_ID.test(stamped) ? stamped : "srv-" + crypto.randomUUID();
 
+  // Which page sent them. The browser reads it off the link's from= and
+  // keeps it for the tab; checked again here because anything that arrives
+  // in a request body is the visitor's to set, and this value goes into a
+  // sheet cell. Anything that is not a plain short name is recorded as
+  // direct, which is also the honest answer for a reader who landed on the
+  // guide itself from an ad.
+  const claimedFrom = clean(body.from_page);
+  const fromPage = FROM_PAGE_OK.test(claimedFrom) ? claimedFrom : "direct";
+
   const started = Date.now();
   const state = {
     rid,
@@ -1675,18 +1710,23 @@ async function handleGuide(request, env, ctx) {
     "Email": email,
     "Email sent": "",
     "utm_source": clean(body.utm_source),
-    "utm_medium": "",
+    "utm_medium": clean(body.utm_medium),
     "utm_campaign": clean(body.utm_campaign),
-    "utm_term": "",
+    "utm_term": clean(body.utm_term),
     "utm_content": clean(body.utm_content),
     "Last ad": clean(body.last_ad),
     "Ad visits": clean(body.ad_visits),
+    // Where the form was submitted from, which is always this guide's own
+    // request page. Kept because it has always been here, but it answers a
+    // different question from "From page" below and the two should not be
+    // read as the same thing.
     "Referrer page": refPath || "/",
     "Furthest page": GUIDE_STEPS[0].slug,
     "Finished": "no",
     "Email sent at": "",
     "Reminder sent": "",
     "Notes": "",
+    "From page": fromPage,
   };
 
   // KV is the record, not the sheet. The row is written here because a
@@ -1697,7 +1737,19 @@ async function handleGuide(request, env, ctx) {
   // something to write rather than a reconstruction of it.
   let wrote = false;
   try {
-    wrote = await sendToSheet(env, row, "GuideRequests");
+    // sheetCall rather than sendToSheet, because the script's own answer
+    // carries the version and the version decides whether "From page"
+    // actually landed.
+    const answer = await sheetCall(env, row, "GuideRequests");
+    wrote = !!(answer && answer.ok === true);
+
+    if (wrote && !scriptKnowsFromPage(answer)) {
+      console.log("guide sheet script is older than", GUIDE_SCRIPT_FROM_PAGE,
+                  "- From page written to Notes instead", rid);
+      ctx.waitUntil(
+        guideUpdateRow(env, rid, { "Notes": "From page: " + fromPage })
+      );
+    }
   } catch (err) {
     console.log("guide sheet threw", err && err.message);
   }
@@ -1909,12 +1961,20 @@ async function guideRetryRow(env, rid, state) {
     "Furthest page": state.furthest,
     "Finished": state.finished ? "yes" : "no",
   });
-  const ok = await sendToSheet(env, row, "GuideRequests");
+  const answer = await sheetCall(env, row, "GuideRequests");
+  const ok = !!(answer && answer.ok === true);
   if (ok) {
     state.rowPending = false;
     state.row = null;
     await guideWrite(env, rid, state);
     console.log("guide row written late", rid);
+
+    // Same guard as the live path: a script that does not know the column
+    // drops the value silently, so it goes to Notes instead.
+    if (!scriptKnowsFromPage(answer) && row["From page"]) {
+      console.log("late guide row: From page written to Notes instead", rid);
+      await guideUpdateRow(env, rid, { "Notes": "From page: " + row["From page"] });
+    }
   }
   return ok;
 }

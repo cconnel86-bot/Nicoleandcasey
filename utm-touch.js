@@ -78,6 +78,19 @@
    are kept, and the running total is counted separately so a longer trail
    still reports its real length instead of silently reading as ten.
 
+   SHAPE
+     { n: <touches ever>, list: [ { c:utm_content, s:utm_source,
+       g:utm_campaign, m:utm_medium, e:utm_term, p:pathname, t:ms } ] }
+
+   m and e were added later, so a touch stored before that has neither.
+   Every reader treats a missing key as empty rather than as a reason to
+   throw the trail away, which is why nothing here clears old entries.
+
+   What counts as the same touch is still content, source, campaign and
+   path. Medium and term are carried, not compared: a reload that differs
+   only in medium is still a reload, and counting it as a fresh click would
+   inflate the visit count for nothing.
+
    These values come from the query string, so they are never written as HTML.
    They only ever land in input.value. Every storage read and write is
    wrapped: a browser with storage blocked loses the trail, never the form. */
@@ -128,6 +141,8 @@
       c: content,
       s: (q.get('utm_source') || '').slice(0, CAP),
       g: (q.get('utm_campaign') || '').slice(0, CAP),
+      m: (q.get('utm_medium') || '').slice(0, CAP),
+      e: (q.get('utm_term') || '').slice(0, CAP),
       p: location.pathname.slice(0, CAP),
       t: now
     };

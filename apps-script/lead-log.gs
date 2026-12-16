@@ -13,7 +13,7 @@
 // changes, returned on every write, and logged by testTabRouting, because
 // working out which version was live by reading rows cost an evening once.
 // The Worker logs the sheet's answer, so this shows up in Worker logs too.
-const SCRIPT_VERSION = '2026-12-16b';
+const SCRIPT_VERSION = '2026-12-16c';
 
 const SHARED_SECRET = 'PASTE_YOUR_SECRET_HERE';
 
@@ -97,7 +97,16 @@ const GUIDEREQUEST_COLUMNS = [
   "Finished",
   "Email sent at",
   "Reminder sent",
-  "Notes"
+  "Notes",
+  // Added at the END on purpose. appendTo only fills in names past the end
+  // of the existing header, and only when everything before them already
+  // matches, so a column added here labels itself on the next write. A
+  // column added in the middle would not, which is how "Furthest page"
+  // silently swallowed every progress update for a day.
+  //
+  // Which page the reader came from: start, practice-dating, attunement,
+  // or direct when they landed on the guide itself from an ad.
+  "From page"
 ];
 
 const GUIDEANSWER_COLUMNS = [
