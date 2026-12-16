@@ -155,17 +155,70 @@
     return 'gr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
 
-  function touch() {
+  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+  // The ad that brought them here on some earlier visit. m and e are newer
+  // than the rest of the shape, so a touch stored before they existed just
+  // reads as empty for those two.
+  function storedTouch() {
     try {
       var o = JSON.parse(localStorage.getItem('nc_touches') || 'null');
       if (!o || !o.list || !o.list.length) return {};
       var last = o.list[o.list.length - 1] || {};
       return {
-        utm_source: last.s || '', utm_campaign: last.g || '',
+        utm_source: last.s || '', utm_medium: last.m || '',
+        utm_campaign: last.g || '', utm_term: last.e || '',
         utm_content: last.c || '', last_ad: last.c || '',
         ad_visits: typeof o.n === 'number' ? o.n : o.list.length
       };
     } catch (e) { return {}; }
+  }
+
+  // The URL first, because that is this visit, and this page is itself an ad
+  // landing page: an ad can point straight here rather than at a landing
+  // page with the guide link on it. Reading only the stored touch meant an
+  // ad URL carrying utm_source and utm_campaign but no utm_content left no
+  // trace at all, because a touch is only recorded when utm_content is
+  // there. Whatever the URL does not carry falls back to the stored touch,
+  // per field, so a reader who arrived from an ad, left and came back
+  // directly is still credited to it.
+  function touch() {
+    var out = storedTouch();
+    var here = null;
+    try { here = new URLSearchParams(location.search); } catch (e) {}
+    if (here) {
+      for (var i = 0; i < UTM_KEYS.length; i++) {
+        var k = UTM_KEYS[i];
+        var v = (here.get(k) || '').slice(0, 200);
+        if (v) out[k] = v;
+      }
+      var content = (here.get('utm_content') || '').slice(0, 200);
+      if (content) out.last_ad = content;
+    }
+    return out;
+  }
+
+  // Which page sent them here. It arrives on the URL from the guide link on
+  // a landing page, and is kept for the tab the same way the guide keeps the
+  // request id, so a reader who reloads this page or opens it again in the
+  // same tab is still credited to the page they actually came from.
+  // "direct" is the honest answer when nothing says otherwise: they landed
+  // on the guide itself.
+  var FROM_OK = /^[A-Za-z0-9_-]{1,40}$/;
+
+  function fromPage() {
+    var v = '';
+    try { v = new URLSearchParams(location.search).get('from') || ''; }
+    catch (e) {}
+    if (FROM_OK.test(v)) {
+      try { sessionStorage.setItem('nc_guide_from', v); } catch (e) {}
+      return v;
+    }
+    try {
+      var kept = sessionStorage.getItem('nc_guide_from') || '';
+      if (FROM_OK.test(kept)) return kept;
+    } catch (e) {}
+    return 'direct';
   }
 
   function fail(msg) {
@@ -232,10 +285,13 @@
       _test: isTest() ? '1' : '',
       'cf-turnstile-response': token,
       utm_source: t.utm_source || '',
+      utm_medium: t.utm_medium || '',
       utm_campaign: t.utm_campaign || '',
+      utm_term: t.utm_term || '',
       utm_content: t.utm_content || '',
       last_ad: t.last_ad || '',
-      ad_visits: t.ad_visits == null ? '' : String(t.ad_visits)
+      ad_visits: t.ad_visits == null ? '' : String(t.ad_visits),
+      from_page: fromPage()
     };
 
     fetch('/api/guide', {
@@ -276,7 +332,7 @@
 })();
 </script>
 
-<script src="/utm-touch.js?v=3" defer></script>
+<script src="/utm-touch.js?v=4" defer></script>
 <script src="/nav.js?v=5" defer></script>
 </body>
 </html>

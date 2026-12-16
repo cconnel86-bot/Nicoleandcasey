@@ -50,9 +50,13 @@
       var o = JSON.parse(localStorage.getItem('nc_touches') || 'null');
       if (!o || !o.list || !o.list.length) return {};
       var last = o.list[o.list.length - 1] || {};
+      // m and e are newer than the rest of the shape, so a touch stored
+      // before they existed simply reads as empty for those two.
       return {
         utm_source: last.s || '',
+        utm_medium: last.m || '',
         utm_campaign: last.g || '',
+        utm_term: last.e || '',
         utm_content: last.c || '',
         ad_visits: typeof o.n === 'number' ? o.n : o.list.length
       };

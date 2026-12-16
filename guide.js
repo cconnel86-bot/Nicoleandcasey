@@ -101,8 +101,9 @@
       if (!o || !o.list || !o.list.length) return {};
       var last = o.list[o.list.length - 1] || {};
       return {
-        utm_source: last.s || '', utm_medium: '',
-        utm_campaign: last.g || '', utm_content: last.c || '',
+        utm_source: last.s || '', utm_medium: last.m || '',
+        utm_campaign: last.g || '', utm_term: last.e || '',
+        utm_content: last.c || '',
         last_ad: last.c || '',
         ad_visits: typeof o.n === 'number' ? o.n : o.list.length
       };
