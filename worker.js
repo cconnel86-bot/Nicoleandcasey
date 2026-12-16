@@ -2019,13 +2019,41 @@ function pixelSnippet(id) {
   return `
 <!-- Meta Pixel -->
 <script>
+(function () {
+  // A test visit tells Meta nothing at all. Every page's own code already
+  // checks this before its custom events, but PageView is fired here, by
+  // the tag itself, so it was never covered and every ?test=1 visit anywhere
+  // on the site counted one. fbevents.js is not even fetched.
+  //
+  // The URL is read as well as the flag because utm-touch.js, which sets the
+  // flag, is deferred and has not necessarily run yet.
+  var test = false;
+  try { test = new URLSearchParams(location.search).get('test') === '1'; } catch (e) {}
+  if (!test) {
+    try { test = sessionStorage.getItem('nc_test') === '1'; } catch (e) {}
+  }
+  if (test) {
+    // A stub, so anything that calls fbq without checking does not throw.
+    // It records nothing and sends nothing.
+    window.fbq = window.fbq || function () {};
+    window.fbq.queue = [];
+    window.fbq.loaded = true;
+    window.fbq.version = '2.0';
+    window.NC_PIXEL_OFF = 'test visit';
+    return;
+  }
+
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
+
 fbq('init', '${id}');
 fbq('track', 'PageView');
+})();
+</script>
+<script>
 
 (function () {
   var BOOKING = ${JSON.stringify(BOOKING_PATHS)};
