@@ -327,29 +327,39 @@ function sheetRow(info) {
 // Only the guide uses it, to set sendGuide, and only Apps Script reads it.
 // Returns whether the row actually landed. Every caller but the guide
 // request ignores that, which is why it can be added without touching them.
-async function sendToSheet(env, row, tab, extra) {
+// The one place that talks to Apps Script. Returns its parsed answer, or
+// null when there was not one, so a caller that needs to tell "the row is
+// not there" from "the write did not happen" can.
+async function sheetCall(env, row, tab, extra) {
   if (!env.SHEET_URL || !env.SHEET_SECRET) {
     console.log("sheet skipped: not configured");
-    return false;
+    return null;
   }
   const body = { secret: env.SHEET_SECRET, row };
   if (tab) body.tab = tab;
   if (extra && typeof extra === "object") Object.assign(body, extra);
-  const res = await fetch(env.SHEET_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const detail = await res.text().catch(() => "");
+
+  let res, detail;
+  try {
+    res = await fetch(env.SHEET_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    detail = await res.text().catch(() => "");
+  } catch (err) {
+    console.log("sheet threw", err && err.message);
+    return null;
+  }
 
   // Apps Script answers 200 whatever happens: when it refuses the write for
   // a bad secret, and even when it serves its own authorization page instead
   // of running at all. The status is therefore meaningless here and the body
   // is the only truthful signal. Reading res.ok cost an hour of believing
   // rows were landing when nothing was.
-  let wrote = false;
+  let parsed = null;
   try {
-    wrote = JSON.parse(detail).ok === true;
+    parsed = JSON.parse(detail);
   } catch (err) {
     // Not JSON at all, which means Apps Script returned a page rather than
     // our script's answer. That is a failure however it is dressed.
@@ -357,8 +367,14 @@ async function sendToSheet(env, row, tab, extra) {
 
   // Every outcome is logged, not only failures. A silent success that is
   // not actually arriving is the hardest kind of break to find.
-  console.log("sheet", wrote ? "ok" : "FAILED", res.status, detail.slice(0, 200));
-  return wrote;
+  console.log("sheet", parsed && parsed.ok === true ? "ok" : "FAILED",
+              res.status, detail.slice(0, 200));
+  return parsed;
+}
+
+async function sendToSheet(env, row, tab, extra) {
+  const out = await sheetCall(env, row, tab, extra);
+  return !!(out && out.ok === true);
 }
 
 function notifyBodies(program, rows) {
@@ -1305,6 +1321,12 @@ function guideEmailB(firstName, slug, rid) {
     GUIDE_BASE + step.slug + "/" +
     "?utm_source=guide&utm_medium=email&utm_campaign=btfd_guide" +
     "&utm_content=reminder&r=" + encodeURIComponent(rid);
+
+  // Someone who only opened page one has not made it anywhere yet, and
+  // telling them they made it to the introduction reads as a joke at their
+  // expense. From page two on, naming where they stopped is the point.
+  const madeIt = i >= 1 ? "You made it to " + step.label + ". " : "";
+
   return (
     hi + "\n\n" +
     "We're Nicole and Casey, wellness and relationship coaches. We believe " +
@@ -1312,7 +1334,7 @@ function guideEmailB(firstName, slug, rid) {
     "that most of us were never taught. We created this guide to introduce you " +
     "to five shifts that can fundamentally change how you approach dating, even " +
     "before the first date.\n\n" +
-    "You made it to " + step.label + ". Pick up where you left off here:\n" +
+    madeIt + "Pick up where you left off here:\n" +
     back + "\n\n" +
     "Or save the PDF for later:\n" +
     GUIDE_PDF_URL + "\n\n" +
@@ -1390,6 +1412,11 @@ async function guideWrite(env, rid, state) {
         e: state.emailedAt ? 1 : 0,
         r: state.reminderAt ? 1 : 0,
         x: state.test ? 1 : 0,
+        // Work the sweep still owes the sheet: a row that never confirmed,
+        // or progress that failed to write. Kept in the metadata so a sweep
+        // with nothing to do does not have to read every entry to find out.
+        p: state.rowPending ? 1 : 0,
+        d: state.rowDirty ? 1 : 0,
       },
     });
     return true;
@@ -1400,13 +1427,49 @@ async function guideWrite(env, rid, state) {
 }
 
 // Fills in the four columns the row cannot have when it is first written.
+// Returns whether the sheet confirmed it, so a caller can mark the state
+// dirty and let the sweep try again rather than losing the progress.
 function guideUpdateRow(env, rid, fields) {
   return sendToSheet(env, Object.assign({ "Event ID": rid }, fields),
                      "GuideRequests", { update: true });
 }
 
+// An update that is allowed to fail. On failure the fields are parked on the
+// state for the sweep to retry, merged with anything already parked, so the
+// last value for each column is the one that eventually lands.
+async function guideUpdateRowOrPark(env, rid, state, fields) {
+  const ok = await guideUpdateRow(env, rid, fields);
+  if (ok) {
+    if (state.rowDirty) {
+      state.rowDirty = false;
+      state.pendingFields = null;
+      await guideWrite(env, rid, state);
+    }
+    return true;
+  }
+  state.rowDirty = true;
+  state.pendingFields = Object.assign({}, state.pendingFields || {}, fields);
+  await guideWrite(env, rid, state);
+  console.log("guide row parked for retry", rid);
+  return false;
+}
+
 function guideStamp() {
   return sheetStamp();
+}
+
+// Whether a send would actually leave the building for this reader.
+//
+// While the switch is off, a real reader's send is HELD: nothing goes out,
+// and nothing may be marked, or they would be recorded as emailed and the
+// sweep would never come back for them once the switch is flipped.
+//
+// A test reader is different. "skipped, test" is the final answer for them
+// whatever the switch says, so they are marked straight away and the sweep
+// never looks at them again. That also means a test reader cannot be used
+// to rehearse the flip: they are settled the moment they finish.
+function guideSendIsHeld(state) {
+  return !GUIDE_EMAIL_LIVE && !state.test;
 }
 
 // ---------------------------------------------------------------------------
@@ -1562,7 +1625,7 @@ async function handleGuide(request, env, ctx) {
   const rid = SAFE_ID.test(stamped) ? stamped : "srv-" + crypto.randomUUID();
 
   const started = Date.now();
-  await guideWrite(env, rid, {
+  const state = {
     rid,
     email,
     firstName,
@@ -1572,7 +1635,11 @@ async function handleGuide(request, env, ctx) {
     emailedAt: "",
     reminderAt: "",
     test: isTest,
-  });
+    rowPending: false,
+    rowDirty: false,
+    pendingFields: null,
+    row: null,
+  };
 
   // Test marked "1", not "TEST". Everything downstream reads this exact
   // value to decide whether a real email may go out.
@@ -1598,9 +1665,12 @@ async function handleGuide(request, env, ctx) {
     "Notes": "",
   };
 
-  // Awaited, not fired and forgotten. The row is the record of the request,
-  // and the reader is about to be sent into the guide: if the row did not
-  // land, nothing afterwards can find them, so they have to be told now.
+  // KV is the record, not the sheet. The row is written here because a
+  // request should be visible straight away, but a bad minute at Google is
+  // not a reason to stop a reader getting the thing they asked for: the
+  // state is already saved, the sweep will put the row in, and they go
+  // through either way. The row is parked on the state so the sweep has
+  // something to write rather than a reconstruction of it.
   let wrote = false;
   try {
     wrote = await sendToSheet(env, row, "GuideRequests");
@@ -1608,8 +1678,11 @@ async function handleGuide(request, env, ctx) {
     console.log("guide sheet threw", err && err.message);
   }
   if (!wrote) {
-    return jsonResponse(502, { error: "sheet_failed" }, origin);
+    state.rowPending = true;
+    state.row = row;
+    console.log("guide row pending, will retry on the sweep", rid);
   }
+  await guideWrite(env, rid, state);
 
   if (isTest) {
     console.log("capi skipped: test guide request");
@@ -1674,30 +1747,43 @@ async function handleGuideStep(body, env, ctx, origin, isTest) {
   const finishing = page === GUIDE_LAST && !state.finished;
   if (finishing) state.finished = true;
 
-  // Only the last page sends. Marked before the send rather than after, so a
-  // reader who reloads the page twice in a second cannot start two sends.
-  let outcome = "";
+  // Only the last page sends.
   if (finishing && !state.emailedAt) {
-    state.emailedAt = guideStamp();
-    await guideWrite(env, rid, state);
-    outcome = state.test
-      ? "skipped, test"
-      : await sendGuideEmail(env, state.email, guideEmailA(state.firstName));
+    const held = guideSendIsHeld(state);
+    let outcome;
+
+    if (held) {
+      // Nothing goes out, so nothing is marked. They stay eligible, and the
+      // first sweep after the switch is flipped sends Email A. Marking here
+      // would record them as emailed and they would never hear from us.
+      outcome = "held, not live";
+      await guideWrite(env, rid, state);
+    } else {
+      // Marked before the send, so a reader who reloads the last page twice
+      // in a second cannot start two.
+      state.emailedAt = guideStamp();
+      await guideWrite(env, rid, state);
+      outcome = state.test
+        ? "skipped, test"
+        : await sendGuideEmail(env, state.email, guideEmailA(state.firstName));
+    }
+
     ctx.waitUntil(
-      guideUpdateRow(env, rid, {
+      guideUpdateRowOrPark(env, rid, state, {
         "Furthest page": state.furthest,
         "Finished": "yes",
         "Email sent": outcome,
-        "Email sent at": state.emailedAt,
+        "Email sent at": state.emailedAt || "",
       }).catch((err) => console.log("guide row threw", err && err.message))
     );
-    return jsonResponse(200, { ok: true, tracked: true, finished: true }, origin);
+    return jsonResponse(
+      200, { ok: true, tracked: true, finished: true, held }, origin);
   }
 
   if (moved) {
     await guideWrite(env, rid, state);
     ctx.waitUntil(
-      guideUpdateRow(env, rid, { "Furthest page": state.furthest })
+      guideUpdateRowOrPark(env, rid, state, { "Furthest page": state.furthest })
         .catch((err) => console.log("guide row threw", err && err.message))
     );
   }
@@ -1766,6 +1852,49 @@ function handleGuideAnswer(body, env, ctx, origin, refPath, isTest) {
 //
 // At most one reminder, ever. The entry is marked before the send, so a
 // sweep that overlaps the one before it cannot send the same reminder twice.
+// Puts a row back that never confirmed. Tries an update first and only
+// appends when Apps Script says there is no such row, so a row that did
+// land while its answer was lost is not written a second time.
+async function guideRetryRow(env, rid, state) {
+  if (!state.row) {
+    state.rowPending = false;
+    await guideWrite(env, rid, state);
+    return false;
+  }
+
+  const probe = await sheetCall(
+    env, { "Event ID": rid, "Furthest page": state.furthest },
+    "GuideRequests", { update: true });
+
+  // Only "no_row" is proof the row is missing. Anything else, including no
+  // answer at all, leaves it pending for the next sweep rather than risking
+  // a duplicate.
+  if (probe && probe.ok === true) {
+    state.rowPending = false;
+    state.row = null;
+    await guideWrite(env, rid, state);
+    console.log("guide row was already there", rid);
+    return true;
+  }
+  if (!probe || probe.error !== "no_row") {
+    console.log("guide row still unreachable, leaving pending", rid);
+    return false;
+  }
+
+  const row = Object.assign({}, state.row, {
+    "Furthest page": state.furthest,
+    "Finished": state.finished ? "yes" : "no",
+  });
+  const ok = await sendToSheet(env, row, "GuideRequests");
+  if (ok) {
+    state.rowPending = false;
+    state.row = null;
+    await guideWrite(env, rid, state);
+    console.log("guide row written late", rid);
+  }
+  return ok;
+}
+
 async function sweepGuideReminders(env) {
   if (!env.GUIDE_KV) {
     console.log("sweep skipped: no KV binding");
@@ -1774,7 +1903,9 @@ async function sweepGuideReminders(env) {
   const now = Date.now();
   let cursor;
   let looked = 0;
-  let sent = 0;
+  let sentA = 0;
+  let sentB = 0;
+  let rows = 0;
 
   for (let page = 0; page < 20; page++) {
     let list;
@@ -1788,12 +1919,49 @@ async function sweepGuideReminders(env) {
     for (const key of list.keys) {
       looked++;
       const m = key.metadata || {};
-      if (m.f || m.e || m.r) continue;                 // finished, or already written to
-      if (!m.t || now - m.t < GUIDE_REMINDER_AFTER_MS) continue;
+      const owesSheet = m.p || m.d;
+      const owesEmailA = m.f && !m.e;
+      const aged = m.t && now - m.t >= GUIDE_REMINDER_AFTER_MS;
+      const owesEmailB = !m.f && !m.e && !m.r && aged;
+      if (!owesSheet && !owesEmailA && !owesEmailB) continue;
 
       const rid = key.name.slice("guide:".length);
       const state = await guideRead(env, rid);
-      if (!state || state.finished || state.emailedAt || state.reminderAt) continue;
+      if (!state) continue;
+
+      // 1. Anything the sheet never took. Done first, so an email that is
+      //    about to go out writes onto a row that exists.
+      if (state.rowPending) {
+        if (await guideRetryRow(env, rid, state)) rows++;
+      }
+      if (state.rowDirty && state.pendingFields && !state.rowPending) {
+        if (await guideUpdateRowOrPark(env, rid, state, state.pendingFields)) rows++;
+      }
+
+      // 2. Someone who finished while the switch was off. This is the whole
+      //    reason finishing does not mark them: the moment the switch goes
+      //    on, the next sweep owes them Email A.
+      if (state.finished && !state.emailedAt) {
+        if (guideSendIsHeld(state)) continue;
+        state.emailedAt = guideStamp();
+        await guideWrite(env, rid, state);
+        const outcome = state.test
+          ? "skipped, test"
+          : await sendGuideEmail(env, state.email, guideEmailA(state.firstName));
+        sentA++;
+        await guideUpdateRowOrPark(env, rid, state, {
+          "Furthest page": state.furthest,
+          "Finished": "yes",
+          "Email sent": outcome,
+          "Email sent at": state.emailedAt,
+        }).catch((err) => console.log("guide row threw", err && err.message));
+        continue;
+      }
+
+      // 3. Someone who stalled. One reminder, ever.
+      if (state.finished || state.emailedAt || state.reminderAt) continue;
+      if (!aged) continue;
+      if (guideSendIsHeld(state)) continue;
 
       state.reminderAt = guideStamp();
       await guideWrite(env, rid, state);
@@ -1804,9 +1972,9 @@ async function sweepGuideReminders(env) {
             env, state.email,
             guideEmailB(state.firstName, state.furthest, rid)
           );
-      sent++;
+      sentB++;
 
-      await guideUpdateRow(env, rid, {
+      await guideUpdateRowOrPark(env, rid, state, {
         "Furthest page": state.furthest,
         "Finished": "no",
         "Email sent": outcome,
@@ -1819,7 +1987,8 @@ async function sweepGuideReminders(env) {
     cursor = list.cursor;
   }
 
-  console.log("guide sweep: looked at " + looked + ", reminded " + sent +
+  console.log("guide sweep: looked at " + looked + ", sent A " + sentA +
+              ", sent B " + sentB + ", rows repaired " + rows +
               ", live=" + GUIDE_EMAIL_LIVE);
 }
 
