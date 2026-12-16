@@ -749,6 +749,23 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.
 .g-art-right { margin-left: auto; }
 .g-art-center { margin-left: auto; margin-right: auto; }
 
+/* A drawing that is far wider than it is tall gets squeezed to nothing at
+   phone width: inside the 44rem column with its gutters there are about
+   342px to work with, and a 2.7:1 drawing comes out around 125px tall.
+   This one steps outside the gutters on narrow screens and runs the full
+   width of the glass, which is the only honest way to give it height
+   without making it taller than the paragraphs around it. */
+@media (max-width: 37.5rem) {
+  .g-art-bleed {
+    max-width: none;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    /* Running to the edge puts it right on top of whatever follows. */
+    margin-bottom: 1.4rem;
+  }
+}
+
 
 /* ---------- the guide's button, everywhere ----------
    Tan fill, plum bold text, square corners, as on the guide's last page.
