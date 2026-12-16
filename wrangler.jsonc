@@ -40,13 +40,13 @@
   // which against the Sheet would be nine Apps Script round trips each; the
   // Sheet row is written once at the request and updated once at the email.
   //
-  // The id below is this account's namespace id, filled in after the
-  // namespace is created. A deploy with the placeholder still here fails
-  // loudly at build rather than quietly serving a Worker with no binding.
+  // The namespace is nicoleandcasey-guide on this account. Not a secret:
+  // it names a namespace, it does not open one, and only a Worker deployed
+  // to this account can bind to it.
   "kv_namespaces": [
     {
       "binding": "GUIDE_KV",
-      "id": "PASTE_GUIDE_KV_NAMESPACE_ID"
+      "id": "0acfa1c3d96643f4bff0af590b225268"
     }
   ],
 
