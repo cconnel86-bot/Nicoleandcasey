@@ -175,6 +175,35 @@
     send.textContent = 'Start reading';
   }
 
+  // A Turnstile token is good for five minutes and for one use. Someone who
+  // opens this page, gets interrupted and comes back to it is the ordinary
+  // case, not an edge case, and the generic message left them pressing a
+  // button that could never work: the spent token is still sitting in the
+  // form, so every retry fails the same way.
+  //
+  // So the widget is put back to the start and they are told to tick it
+  // again. Any Turnstile refusal spends the token, not only an expiry, so
+  // the reset happens for all of them; only the wording differs.
+  function resetChallenge() {
+    try {
+      if (window.turnstile) {
+        window.turnstile.reset(document.querySelector('.cf-turnstile'));
+      }
+    } catch (e) {}
+  }
+
+  function refuse(out) {
+    var error = (out && out.error) || '';
+    if (error !== 'turnstile_failed') return fail(SORRY);
+
+    resetChallenge();
+    var why = (out && out.why) || '';
+    if (why.indexOf('timeout-or-duplicate') !== -1) {
+      return fail('That took a little long. Please check the box again and resubmit.');
+    }
+    return fail('Please check the box again, then resubmit.');
+  }
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     err.hidden = true;
@@ -216,7 +245,7 @@
     })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (out) {
-        if (!out || out.ok !== true) return fail(SORRY);
+        if (!out || out.ok !== true) return refuse(out);
 
         // The browser half of the pair, fired before leaving. The Worker
         // sends the server copy on the same id, so Meta merges them instead
