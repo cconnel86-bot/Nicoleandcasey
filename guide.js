@@ -128,6 +128,11 @@
     try { if (window.clarity) clarity('event', clarityName); } catch (e) {}
   }
 
+  // The reader is never shown a failure here. A tap that did not reach the
+  // sheet is our problem, not theirs, and an error under a question they
+  // already answered helps nobody. It does go to the console, with what the
+  // Worker said, because a tap that silently goes nowhere is exactly the
+  // kind of thing that stays hidden for a week otherwise.
   function post(payload) {
     try {
       fetch('/api/guide', {
@@ -135,8 +140,22 @@
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
         keepalive: true
-      }).catch(function () {});
-    } catch (e) {}
+      })
+        .then(function (res) {
+          if (res.ok) return;
+          return res.text().catch(function () { return ''; }).then(function (body) {
+            console.error('[guide] ' + payload.kind + ' refused: ' +
+                          res.status + ' ' + String(body).slice(0, 200));
+          });
+        })
+        .catch(function (err) {
+          console.error('[guide] ' + payload.kind + ' could not be sent: ' +
+                        (err && err.message ? err.message : err));
+        });
+    } catch (e) {
+      console.error('[guide] ' + payload.kind + ' threw before sending: ' +
+                    (e && e.message ? e.message : e));
+    }
   }
 
   // ---- arrival ----------------------------------------------------------
