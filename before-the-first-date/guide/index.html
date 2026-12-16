@@ -221,6 +221,13 @@
     return 'direct';
   }
 
+  // Read once on arrival, not only at submit time. Called first at submit,
+  // the value was captured from whatever URL happened to be in the bar at
+  // that moment, so a reader who reloaded this page, or opened it again in
+  // the same tab without the parameter, was recorded as direct even though
+  // a landing page had sent them.
+  fromPage();
+
   function fail(msg) {
     err.textContent = msg;
     err.hidden = false;
