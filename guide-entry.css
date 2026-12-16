@@ -1,0 +1,50 @@
+/* ===========================================================
+   THE GUIDE, OFFERED FROM AN AD LANDING PAGE
+
+   Loaded only by /before-the-first-date/start/,
+   /before-the-first-date/attunement/ and /practice-dating/.
+
+   Its own file rather than base.css, because those three pages load
+   theme.css alone and are otherwise self-contained: they are tuned
+   against real scroll and click data, and pulling the whole site
+   stylesheet onto them to get one rule would risk all of that for
+   nothing. Its own file rather than three copies in three style
+   blocks, because then a change is one edit.
+
+   Outlined rather than filled, so the booking button stays the one
+   thing the eye lands on and this reads as the quieter second option
+   it is. The .pf a.g-entry form is there because each page's own
+   style block sets .pf a to terracotta with a bottom rule and loads
+   after this file; the extra class outranks it whatever the order.
+   =========================================================== */
+
+.pf a.g-entry,
+.g-entry {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: .9rem 0 0;
+  padding: .7rem 1rem;
+  text-align: center;
+  font-family: var(--font-body, 'Lato', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: .78rem;
+  line-height: 1.35;
+  color: var(--plum, #402936);
+  background: transparent;
+  border: 1px solid var(--tan, #cda98b);
+  border-radius: 0;
+  text-decoration: none;
+  text-wrap: balance;
+  transition: background .2s;
+}
+.pf a.g-entry:hover,
+.g-entry:hover { background: var(--tan, #cda98b); }
+.pf a.g-entry:focus-visible,
+.g-entry:focus-visible {
+  outline: 2px solid var(--terracotta, #a45d48);
+  outline-offset: 2px;
+}
+/* The title carries the weight, not the whole sentence. */
+.pf a.g-entry b,
+.g-entry b { font-weight: 700; }
