@@ -76,6 +76,25 @@ const ALLOWED_ORIGINS = [
   "https://www.nicoleandcasey.com",
 ];
 
+// The list above, plus the host this request actually arrived on.
+//
+// What the list defends against is a POST from somebody else's site. A page
+// served by this Worker posting back to the same Worker is not that: it is
+// the same origin, so it is already as trusted as the list itself. Without
+// this, every preview is a dead end. The form cannot submit, no progress is
+// recorded, and nothing but the rendering can be checked before a merge,
+// which is how a whole evening went into finding out that /api/guide had
+// been answering bad_origin all along.
+//
+// Host is what Cloudflare routed on, not something the page chooses, and the
+// comparison is exact, so evil.example cannot reach this by claiming a Host.
+function originAllowed(request, origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  const host = request.headers.get("Host") || "";
+  return host !== "" && origin === "https://" + host;
+}
+
 // Who gets the notification. Must match allowed_destination_addresses in
 // wrangler.jsonc, and both must be verified destination addresses in
 // Cloudflare Email Routing or the send fails with E_RECIPIENT_NOT_ALLOWED.
@@ -978,7 +997,7 @@ async function handleCalWebhook(request, env, ctx) {
 
 async function handleLead(request, env, ctx) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = ALLOWED_ORIGINS.includes(origin);
+  const allowed = originAllowed(request, origin);
 
   if (request.method === "OPTIONS") {
     return new Response(null, {
@@ -1539,7 +1558,7 @@ async function sendCapiGuideRequest(env, info) {
 
 async function handleGuide(request, env, ctx) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = ALLOWED_ORIGINS.includes(origin);
+  const allowed = originAllowed(request, origin);
 
   if (request.method === "OPTIONS") {
     return new Response(null, {
