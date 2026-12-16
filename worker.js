@@ -2049,6 +2049,12 @@ n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 
+// Off before init, which is the only point at which it is read. Automatic
+// event detection guesses at what a button means and had started reporting
+// the guide's tap answers as SubscribedButtonClick, eight chances per
+// reader to put a junk event in Events Manager. Everything we actually
+// want is sent by name from our own code.
+fbq('set', 'autoConfig', false, '${id}');
 fbq('init', '${id}');
 fbq('track', 'PageView');
 })();
