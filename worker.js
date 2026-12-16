@@ -1206,11 +1206,16 @@ async function handleLead(request, env, ctx) {
 // when the request arrives, so a request is never invisible, and is updated
 // once more when the email goes out.
 
-// Hard off switch. Nothing is emailed while this is false: the reader still
-// gets the guide on screen, the row still records where they got to, and
-// the Email sent column reads "held, not live" so the held ones are visible.
-// Flip it to true once the live pages are checked.
-const GUIDE_EMAIL_LIVE = false;
+// The switch. While it is false nothing is emailed: the reader still gets
+// the guide on screen, the row still records where they got to, and the
+// Email sent column reads "held, not live" so the held ones are visible.
+//
+// Turned on 2026-12-16, after the pages were checked on production and two
+// hourly sweeps came back clean. Turning it off again is safe at any time:
+// a held send marks nothing, so the first sweep after it goes back on picks
+// up everyone held in between and sends them Email A. Nobody falls through
+// the gap, which is the whole reason the switch works this way.
+const GUIDE_EMAIL_LIVE = true;
 
 // Two forms on purpose. The emails need the absolute address; what is handed
 // back to the request page has to be a path, because that page refuses
