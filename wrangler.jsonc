@@ -33,6 +33,28 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
+  },
+
+  // Where a guide reader is, between pages. One small entry per request,
+  // expiring on its own after 60 days. Progress is written as they move,
+  // which against the Sheet would be nine Apps Script round trips each; the
+  // Sheet row is written once at the request and updated once at the email.
+  //
+  // The namespace is nicoleandcasey-guide on this account. Not a secret:
+  // it names a namespace, it does not open one, and only a Worker deployed
+  // to this account can bind to it.
+  "kv_namespaces": [
+    {
+      "binding": "GUIDE_KV",
+      "id": "0acfa1c3d96643f4bff0af590b225268"
+    }
+  ],
+
+  // The 24 hour reminder sweep, hourly on the hour. It reads KV metadata
+  // rather than each entry, so a run with nothing to do costs one list call.
+  // Nothing else in this Worker is on a schedule.
+  "triggers": {
+    "crons": ["0 * * * *"]
   }
 
   // Secrets this Worker needs (set them with `wrangler secret put` or as

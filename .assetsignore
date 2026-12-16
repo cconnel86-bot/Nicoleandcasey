@@ -4,3 +4,4 @@ functions/
 .git
 .gitignore
 .assetsignore
+apps-script/
