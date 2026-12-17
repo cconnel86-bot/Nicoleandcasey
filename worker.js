@@ -1687,6 +1687,335 @@ async function handleVideoView(request, env, ctx) {
 }
 
 // ---------------------------------------------------------------------------
+// /api/question
+// ---------------------------------------------------------------------------
+
+// The Apps Script version that first knows the Questions tab. Same guard as
+// the guide and video rows: appendTo writes a row in the SCRIPT's column
+// order, so a tab it has never heard of is created with no headers and the
+// values land in the wrong places. Deploying this Worker before pasting the
+// new script would quietly produce a mangled tab, so this says so in the log.
+const QUESTION_SCRIPT_VERSION = "2026-12-17b";
+
+function scriptKnowsQuestions(answer) {
+  const v = answer && answer.v ? String(answer.v) : "";
+  return v !== "" && v >= QUESTION_SCRIPT_VERSION;
+}
+
+// A plain short name: start, attunement.
+const QUESTION_PAGE_OK = /^[A-Za-z0-9_-]{1,40}$/;
+
+// The chips the box offers. Checked against this list rather than taken as
+// sent, because anything arriving in a request body is the visitor's to set
+// and this value goes into a sheet cell that gets counted. An unrecognised
+// value is dropped rather than recorded, which keeps the tally honest; the
+// free text is where unexpected answers belong.
+const QUESTION_CHIPS = new Set([
+  "Safety",
+  "It feels awkward",
+  "Cost",
+  "Time",
+  "Not sure it would work for me",
+  "Something else",
+]);
+
+function questionNotifyBodies(page, rows) {
+  const text =
+    `New question from ${page}\n\n` +
+    rows.map(([k, v]) => `${k}: ${v}`).join("\n") +
+    `\n`;
+
+  const html =
+    `<!doctype html><html><body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#2f2a26">` +
+    `<h2 style="font-weight:500;color:#1e1b19">New question from ${esc(page)}</h2>` +
+    `<table cellpadding="6" cellspacing="0" border="0" style="border-collapse:collapse;font-size:14px">` +
+    rows
+      .map(
+        ([k, v]) =>
+          `<tr style="border-bottom:1px solid #e4ddd4">` +
+          `<td style="color:#6b625b;vertical-align:top;white-space:nowrap">${esc(k)}</td>` +
+          `<td style="vertical-align:top">${esc(v).replace(/\n/g, "<br>")}</td></tr>`
+      )
+      .join("") +
+    `</table></body></html>`;
+
+  return { text, html };
+}
+
+// Server copy of a question, paired with the browser's QuestionAsked on the
+// same id. Not a Lead on purpose, for the same reason a guide request is not:
+// Lead is a fit call request, and folding a question into it would move the
+// cost per lead on every fit call campaign without anything actually changing.
+async function sendCapiQuestion(env, info) {
+  if (!env.META_CAPI_TOKEN) {
+    console.log("capi skipped: no token");
+    return;
+  }
+
+  const user_data = {};
+  if (info.ip) user_data.client_ip_address = info.ip;
+  if (info.ua) user_data.client_user_agent = info.ua;
+  if (info.email) user_data.em = [await sha256Hex(info.email.trim().toLowerCase())];
+  const fn = normName(info.firstName);
+  if (fn) user_data.fn = [await sha256Hex(fn)];
+  if (info.fbp) user_data.fbp = info.fbp;
+  if (info.fbc) user_data.fbc = info.fbc;
+
+  const custom_data = { content_name: "bfd_question_box" };
+  if (info.page) custom_data.page = info.page;
+  if (info.chip) custom_data.chip = info.chip;
+  if (info.utmContent) custom_data.utm_content = info.utmContent;
+  if (info.utmSource) custom_data.utm_source = info.utmSource;
+  if (info.utmCampaign) custom_data.utm_campaign = info.utmCampaign;
+
+  const event = {
+    event_name: "QuestionAsked",
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: info.eventId,
+    action_source: "website",
+    user_data,
+    custom_data,
+  };
+  if (info.sourceUrl) event.event_source_url = info.sourceUrl;
+
+  const payload = { data: [event], access_token: env.META_CAPI_TOKEN };
+  if (env.META_TEST_EVENT_CODE) payload.test_event_code = env.META_TEST_EVENT_CODE;
+
+  const res = await fetch(
+    `https://graph.facebook.com/${META_API_VERSION}/${info.pixelId}/events`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const detail = await res.text().catch(() => "");
+  console.log(
+    "capi",
+    res.ok ? "ok" : "failed",
+    res.status,
+    "pixel=" + info.pixelId,
+    "events=QuestionAsked",
+    "test_code=" + (env.META_TEST_EVENT_CODE ? "set" : "unset"),
+    detail.slice(0, 300)
+  );
+}
+
+async function handleQuestion(request, env, ctx) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = originAllowed(request, origin);
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: allowed ? 204 : 403,
+      headers: allowed
+        ? {
+            "access-control-allow-origin": origin,
+            "access-control-allow-methods": "POST, OPTIONS",
+            "access-control-allow-headers": "content-type",
+            "access-control-max-age": "86400",
+            vary: "Origin",
+          }
+        : {},
+    });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse(405, { error: "method_not_allowed" });
+  }
+  if (!allowed) {
+    return jsonResponse(403, { error: "bad_origin" });
+  }
+
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) {
+    return jsonResponse(413, { error: "too_large" }, origin);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch (err) {
+    return jsonResponse(400, { error: "bad_json" }, origin);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonResponse(400, { error: "bad_json" }, origin);
+  }
+
+  // Honeypot. 200 so a bot reads it as success and does not come back, but
+  // nothing is written and nothing is sent.
+  if (clean(body._honey)) {
+    return jsonResponse(200, { ok: true }, origin);
+  }
+
+  const isTest = clean(body._test) === "1";
+
+  const claimedChip = clean(body.chip);
+  const chip = QUESTION_CHIPS.has(claimedChip) ? claimedChip : "";
+  const questionText = clean(body.text).slice(0, MAX_FIELD);
+  const firstName = clean(body.name).slice(0, 80);
+
+  const claimedEmail = clean(body.email).slice(0, 200);
+  // An address that does not parse is dropped rather than refused. They were
+  // told it is optional, and losing the answer over a typo in a field nobody
+  // asked them to fill in would be the wrong trade.
+  const email = EMAIL_RE.test(claimedEmail) ? claimedEmail : "";
+
+  // A chip on its own is a complete answer. An empty submission is not.
+  if (!chip && !questionText) {
+    return jsonResponse(400, { error: "empty" }, origin);
+  }
+
+  const ts = await verifyTurnstile(
+    clean(body["cf-turnstile-response"]),
+    request.headers.get("CF-Connecting-IP"),
+    env.TURNSTILE_SECRET
+  );
+  if (!ts.ok) {
+    return jsonResponse(400, { error: "turnstile_failed", why: ts.why }, origin);
+  }
+
+  const ref = request.headers.get("Referer") || "";
+  let refPath = "";
+  try {
+    refPath = new URL(ref).pathname.replace(/\/+$/, "") || "/";
+  } catch (err) {
+    refPath = "";
+  }
+
+  // The browser's id when it sent one, ours with the srv- marker when it did
+  // not, for the same reason /api/lead and /api/guide do it: an invented id
+  // can never pair with a browser event, so it has to be countable as the
+  // server's own rather than indistinguishable from a real unmatched one.
+  const stamped = clean(body._eventId);
+  const eventId = SAFE_ID.test(stamped) ? stamped : "srv-" + crypto.randomUUID();
+
+  // The video tracker's id for this visit, when the page had one. It ties a
+  // question to what they watched before asking it.
+  const claimedVisit = clean(body._visitId);
+  const visitId = SAFE_ID.test(claimedVisit) ? claimedVisit : "";
+
+  const claimedPage = clean(body.page);
+  const page = QUESTION_PAGE_OK.test(claimedPage) ? claimedPage : "unknown";
+
+  const claimedFrom = clean(body.from_page);
+  const fromPage = FROM_PAGE_OK.test(claimedFrom) ? claimedFrom : "";
+
+  const row = {
+    "Received": sheetStamp(),
+    "Event ID": eventId,
+    "Test": isTest ? "1" : "",
+    "Page": page,
+    "Chip": chip,
+    "Question": questionText,
+    "First Name": firstName,
+    "Email": email,
+    "Visit ID": visitId,
+    "utm_source": clean(body.utm_source),
+    "utm_medium": clean(body.utm_medium),
+    "utm_campaign": clean(body.utm_campaign),
+    "utm_term": clean(body.utm_term),
+    "utm_content": clean(body.utm_content),
+    "From page": fromPage,
+    "Notes": "",
+  };
+
+  // The row is the record. It is written before anything else is attempted,
+  // and awaited, because an answer that reaches nobody is the thing this
+  // whole box exists to avoid.
+  let wrote = false;
+  try {
+    const answer = await sheetCall(env, row, "Questions");
+    wrote = !!(answer && answer.ok === true);
+    if (wrote && !scriptKnowsQuestions(answer)) {
+      console.log(
+        "question sheet script is older than", QUESTION_SCRIPT_VERSION,
+        "- the Questions tab may have no headers yet", eventId
+      );
+    }
+  } catch (err) {
+    console.log("question sheet threw", err && err.message);
+  }
+  if (!wrote) {
+    console.log("question row failed", eventId);
+  }
+
+  // Mail us only when there is something to answer. A bare chip is a vote,
+  // not a message, and putting every vote in the inbox would train us both to
+  // stop opening them.
+  const worthSending = !!(questionText || email);
+
+  if (!worthSending) {
+    console.log("question notification skipped: chip only", eventId);
+  } else if (isTest) {
+    // Deliberately not sent, unlike /api/lead, which mails itself marked
+    // [TEST]. A test here would be indistinguishable from the real thing in
+    // an inbox that is meant to be read and replied to.
+    console.log("question notification skipped: test submission", eventId);
+  } else if (!env.NOTIFY_EMAIL) {
+    console.log("question notification skipped: no binding", eventId);
+  } else {
+    const rows = [
+      ["Page", page],
+      ["Hesitation", chip || "(none picked)"],
+      ["Question", questionText || "(none)"],
+      ["Name", firstName || "(not given)"],
+      ["Email", email || "(not given)"],
+      ["From page", fromPage || "(none)"],
+      ["Campaign", clean(body.utm_campaign) || "(none)"],
+      ["Ad", clean(body.utm_content) || "(none)"],
+      ["Event ID", eventId],
+    ];
+    const bodies = questionNotifyBodies(page, rows);
+    const message = {
+      from: NOTIFY_FROM,
+      to: NOTIFY_TO,
+      subject: `New question from ${page}: ${chip || "free text"}`,
+      text: bodies.text,
+      html: bodies.html,
+    };
+    // camelCase: the Workers binding uses replyTo. Set only when they gave an
+    // address, so a reply reaches them rather than NOTIFY_FROM.
+    if (email) message.replyTo = email;
+    ctx.waitUntil(
+      env.NOTIFY_EMAIL.send(message).catch((err) =>
+        console.log("question notification failed", err && err.message)
+      )
+    );
+  }
+
+  if (isTest) {
+    console.log("capi skipped: test question");
+  } else {
+    const cookies = request.headers.get("Cookie") || "";
+    ctx.waitUntil(
+      sendCapiQuestion(env, {
+        pixelId: pixelForPath(refPath || "/"),
+        eventId,
+        page,
+        chip,
+        email,
+        firstName,
+        utmContent: clean(body.utm_content),
+        utmSource: clean(body.utm_source),
+        utmCampaign: clean(body.utm_campaign),
+        sourceUrl: ref,
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        ua: request.headers.get("User-Agent") || "",
+        fbp: readCookie(cookies, "_fbp"),
+        fbc: buildFbc(
+          readCookie(cookies, "_fbc"),
+          clean(body._fbclid),
+          clean(body._fbclidTs)
+        ),
+      }).catch((err) => console.log("capi threw", err && err.message))
+    );
+  }
+
+  return jsonResponse(200, { ok: true }, origin);
+}
+
+// ---------------------------------------------------------------------------
 // Meta
 // ---------------------------------------------------------------------------
 
@@ -2457,6 +2786,10 @@ export default {
     // One summary per visit of the intro reel, sent by beacon as the page
     // goes away. Up here for the same reason as the others.
     if (path === "/api/video") return handleVideoView(request, env, ctx);
+
+    // The hesitation box under the hero buttons. Up here for the same reason
+    // as the others.
+    if (path === "/api/question") return handleQuestion(request, env, ctx);
 
     // Before canonicalPath, for the same reason /api/lead is: these paths
     // carry no trailing slash and must not be redirected to one first.

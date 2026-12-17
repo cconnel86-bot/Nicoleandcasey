@@ -1,0 +1,167 @@
+/* question-box.css
+   ---------------------------------------------------------------------------
+   The hesitation box, under both hero buttons on /before-the-first-date/start/
+   and /before-the-first-date/attunement/.
+
+   It sits below the call button and the guide button on purpose, so neither
+   of them moves and neither competes with it. Clarity put average scroll at
+   23.7% over 705 visits with 8 seconds of active time, so this is built to be
+   answerable with one tap by someone who was never going to read it: the
+   chips are the whole form, and everything else is optional.
+
+   Nothing here changes the layout above it. Every rule is scoped to .qb so a
+   page that does not include the box is untouched, and /practice-dating/,
+   which loads none of this, cannot be affected at all.
+   --------------------------------------------------------------------------- */
+
+.qb {
+  margin: 1.3rem auto 0;
+  max-width: 30rem;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--surface);
+  padding: 1rem 1.05rem 1.1rem;
+}
+
+.qb[hidden] { display: none; }
+
+.qb-head {
+  margin: 0 0 .75rem;
+  font-size: .98rem;
+  line-height: 1.35;
+  color: var(--heading);
+  font-weight: 500;
+}
+
+/* The chips. A tap on one of these is a complete submission, so they are
+   sized to be tapped rather than read: 44px of height is the smallest target
+   that does not get mis-hit on a phone. */
+.qb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0 0 .75rem;
+}
+
+.qb-chip {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  font-size: .86rem;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 1.4rem;
+  padding: .6rem .85rem;
+  min-height: 44px;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+
+.qb-chip:hover { border-color: var(--accent); }
+
+.qb-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--cream);
+}
+
+.qb-field { margin: 0 0 .6rem; }
+
+.qb textarea,
+.qb input[type="text"],
+.qb input[type="email"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: .92rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  padding: .6rem .7rem;
+}
+
+.qb textarea {
+  min-height: 4.4rem;
+  resize: vertical;
+}
+
+.qb textarea:focus,
+.qb input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Name and email. Side by side where there is room, stacked where there is
+   not, which on a 390px screen is always. */
+.qb-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.qb-pair > * { flex: 1 1 11rem; }
+
+.qb-note {
+  margin: 0 0 .5rem;
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+/* Held back until they have actually engaged. A checkbox sitting under a
+   one-tap question is friction in front of the thing it is protecting, and
+   the widget still renders at load, so the token is ready the moment this
+   is revealed. */
+.qb-check { margin: .2rem 0 .75rem; }
+.qb-check[hidden] { display: none; }
+
+.qb-send {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  font-size: .82rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: .3rem;
+  padding: .75rem 1.3rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.qb-send:disabled { opacity: .6; cursor: default; }
+
+.qb-err {
+  margin: .6rem 0 0;
+  font-size: .85rem;
+  color: #9a3b2d;
+}
+.qb-err[hidden] { display: none; }
+
+/* The thank-you takes the box's place rather than the page changing. */
+.qb-done {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.45;
+  color: var(--heading);
+}
+
+/* The honeypot. Off-screen rather than display:none, because some bots skip
+   anything that is not rendered. */
+.qb-honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 420px) {
+  .qb { padding: .9rem .85rem 1rem; }
+  .qb-chip { font-size: .83rem; padding: .55rem .75rem; }
+}

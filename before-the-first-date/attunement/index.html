@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/intro-video.css?v=1">
 <link rel="stylesheet" href="/guide-entry.css?v=3">
+<link rel="stylesheet" href="/question-box.css?v=1">
 
 <style>
 :root{
@@ -311,6 +312,45 @@ body.pf{
        data-guide-entry="attunement" data-guide-placement="hero">Free guide</a>
   </div>
   <p class="st-reassure">No pressure. If it's a good fit, we'll walk you through pricing and how to get started.</p>
+
+  <!-- The hesitation box. Below both hero buttons on purpose, so neither of
+       them moves and neither competes with it. A chip tap on its own is a
+       complete submission; everything else is optional. See question-box.css.
+       Starts hidden so it cannot flash unstyled; question-box.js reveals it. -->
+  <div class="qb" data-question-box="attunement" hidden>
+    <p class="qb-head" id="qbHead-attunement">What's your biggest hesitation about trying this?</p>
+    <form novalidate aria-labelledby="qbHead-attunement">
+      <div class="qb-chips">
+        <button type="button" class="qb-chip" aria-pressed="false" data-chip="Safety">Safety</button>
+        <button type="button" class="qb-chip" aria-pressed="false" data-chip="It feels awkward">It feels awkward</button>
+        <button type="button" class="qb-chip" aria-pressed="false" data-chip="Cost">Cost</button>
+        <button type="button" class="qb-chip" aria-pressed="false" data-chip="Time">Time</button>
+        <button type="button" class="qb-chip" aria-pressed="false" data-chip="Not sure it would work for me">Not sure it would work for me</button>
+        <button type="button" class="qb-chip" aria-pressed="false" data-chip="Something else">Something else</button>
+      </div>
+
+      <div class="qb-field">
+        <label class="qb-honey" aria-hidden="true">Leave this empty
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off">
+        </label>
+        <textarea name="qtext" rows="3" placeholder="Or ask us anything." aria-label="Or ask us anything"></textarea>
+      </div>
+
+      <p class="qb-note">Only if you want an answer.</p>
+      <div class="qb-field qb-pair">
+        <input type="text" name="qname" placeholder="First name" autocomplete="given-name" aria-label="First name">
+        <input type="email" name="qemail" placeholder="Email" autocomplete="email" aria-label="Email">
+      </div>
+
+      <div class="qb-check">
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAEBPdzRvlBh8W6FV" data-theme="light"></div>
+      </div>
+
+      <button type="submit" class="qb-send">Send</button>
+      <p class="qb-err" hidden role="alert"></p>
+    </form>
+  </div>
+
 </section>
 
 <script>
@@ -948,6 +988,7 @@ ncEvent.sent = {};
 <script src="/utm-touch.js?v=4" defer></script>
 <script src="/intro-video.js?v=2" defer></script>
 <script src="/video-stats.js?v=4" defer></script>
+<script src="/question-box.js?v=1" defer></script>
 <script src="/guide-entry.js?v=2" defer></script>
 <script src="/cta-form.js" defer></script>
 
