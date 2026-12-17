@@ -1531,7 +1531,7 @@ function guideSendIsHeld(state) {
 // tab it has never heard of is created with no headers and the values land
 // in the wrong places. Deploying this Worker before pasting the new script
 // would quietly produce a mangled tab, so this says so in the log.
-const VIDEO_SCRIPT_VERSION = "2026-12-17a";
+const VIDEO_SCRIPT_VERSION = "2026-12-17c";
 
 function scriptKnowsVideoViews(answer) {
   const v = answer && answer.v ? String(answer.v) : "";
@@ -1547,6 +1547,18 @@ const VIDEO_PAGE_OK = /^[A-Za-z0-9_-]{1,40}$/;
 function wholeSeconds(v) {
   const n = Math.floor(Number(v));
   if (!isFinite(n) || n < 0 || n > 86400) return "";
+  return String(n);
+}
+
+// Milliseconds, with a ceiling of its own rather than borrowing the one
+// above. 86400 is a generous number of seconds and a mean number of
+// milliseconds: a reel that took 90 seconds to start would have been
+// rejected and written as blank, which is exactly the value that means it
+// never started at all. Ten minutes is past any real start.
+function wholeMillis(v) {
+  if (v === "" || v == null) return "";
+  const n = Math.floor(Number(v));
+  if (!isFinite(n) || n < 0 || n > 600000) return "";
   return String(n);
 }
 
@@ -1626,13 +1638,20 @@ async function handleVideoView(request, env, ctx) {
     "Completed": clean(body.completed) === "1" ? "yes" : "no",
     "Completed with sound": clean(body.completed_with_sound) === "1" ? "yes" : "no",
     "Loops": wholeSeconds(body.loops),
+    // Milliseconds from the tracker starting to the reel's first frame.
+    // Blank means it never played, which is the answer to a question the
+    // row could not previously tell apart from an instant bounce: both
+    // reported max second 0 and nothing else.
+    "Started ms": wholeMillis(body.started_ms),
     "utm_source": clean(body.utm_source),
     "utm_medium": clean(body.utm_medium),
     "utm_campaign": clean(body.utm_campaign),
     "utm_term": clean(body.utm_term),
     "utm_content": clean(body.utm_content),
     "From page": fromPage,
-    "Notes": "",
+    // Written by the page only when the player never built. Everything else
+    // leaves it empty, so a non-empty Notes is always something to look at.
+    "Notes": clean(body.note).slice(0, 120),
   };
 
   ctx.waitUntil(
