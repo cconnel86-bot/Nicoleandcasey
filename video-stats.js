@@ -226,10 +226,17 @@
 
     // The player dispatches this when the pill turns sound on. Reading the
     // button here instead would duplicate its logic in two files.
-    slot.addEventListener('iv:soundon', function () {
+    slot.addEventListener('iv:soundon', function (e) {
       if (soundOn) return;
       soundOn = true;
-      soundSec = maxSec;
+      /* Where they were in the clip when they reached for sound, not the
+         furthest second they ever got to. On a first pass the two are the
+         same; on a loop they are not, and the clip position is the one that
+         says which moment made them want to hear it. The player hands it
+         over because the pill restarts the clock before this fires. */
+      var at = e && e.detail ? Number(e.detail.atSec) : NaN;
+      if (isNaN(at) || at < 0) at = maxSec;
+      soundSec = Math.floor(at);
       if (TEST) return;
       try { if (window.clarity) clarity('event', 'video_sound_on'); } catch (e) {}
       try {
