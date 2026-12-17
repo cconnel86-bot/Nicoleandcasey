@@ -13,7 +13,7 @@
 // changes, returned on every write, and logged by testTabRouting, because
 // working out which version was live by reading rows cost an evening once.
 // The Worker logs the sheet's answer, so this shows up in Worker logs too.
-const SCRIPT_VERSION = '2026-12-16c';
+const SCRIPT_VERSION = '2026-12-17a';
 
 const SHARED_SECRET = 'PASTE_YOUR_SECRET_HERE';
 
@@ -120,10 +120,41 @@ const GUIDEANSWER_COLUMNS = [
   "Notes"
 ];
 
+// One row per visit to a page carrying the intro reel. Written once, when
+// the page goes away, so a row is a finished visit rather than a running
+// total. Seconds, not percentages: "half of them are gone by second 4" is
+// something you can act on, "52% average completion" is not.
+const VIDEOVIEW_COLUMNS = [
+  "Received",
+  "Visit ID",
+  "Test",
+  "Page",
+  // The furthest whole second reached while the reel was at least half on
+  // screen AND the tab was in front. A reel looping in a background tab is
+  // not being watched, and counting it would inflate every number here.
+  "Max second",
+  "Sound on",
+  "Sound on at",
+  "Completed",
+  "Completed with sound",
+  "Loops",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "From page",
+  // Last on purpose. appendTo can only label a column it does not yet have
+  // when that column is past the end of the existing header, so anything
+  // added later goes AFTER this one, never before it.
+  "Notes"
+];
+
 const TABS = {
   BookClicks: BOOKCLICK_COLUMNS,
   GuideRequests: GUIDEREQUEST_COLUMNS,
-  GuideAnswers: GUIDEANSWER_COLUMNS
+  GuideAnswers: GUIDEANSWER_COLUMNS,
+  VideoViews: VIDEOVIEW_COLUMNS
 };
 
 /* ---- this file does not send mail -------------------------------------

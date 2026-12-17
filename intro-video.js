@@ -49,12 +49,19 @@
 
     btn.addEventListener('click', function () {
       if (v.muted) {
+        // Read the clock before the restart wipes it. video-stats.js records
+        // this as the point in the clip where they reached for sound, which
+        // is a different question from how far they ever got.
+        var atSec = v.currentTime;
         v.muted = false;
         v.removeAttribute('muted');
         try { v.currentTime = 0; } catch (e) {}
         btn.textContent = 'Sound on';
         btn.setAttribute('aria-pressed', 'true');
-        slot.dispatchEvent(new CustomEvent('iv:soundon', { bubbles: true }));
+        slot.dispatchEvent(new CustomEvent('iv:soundon', {
+          bubbles: true,
+          detail: { atSec: atSec }
+        }));
       } else {
         v.muted = true;
         btn.textContent = 'Tap for sound';
