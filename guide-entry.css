@@ -51,13 +51,64 @@
 .g-entry b { font-weight: 700; }
 
 /* ---------- the hero pair ----------
-   Only where the link sits directly under the call button as its second
-   option. /practice-dating/ has no placement attribute and no button pair,
-   so it keeps the original spacing and is untouched by this file's change. */
+   Only where the link sits beside the call button as its second option.
+   /practice-dating/ has no placement attribute and no button pair, so it
+   keeps the original spacing and is untouched by this file's change. */
 .pf a.g-entry[data-guide-placement="hero"],
 .g-entry[data-guide-placement="hero"] {
   margin: .45rem 0 0;
   padding: .8rem 1rem;
+}
+
+/* ---------- the hero row ----------
+   The two choices side by side, laid out exactly like the sticky bar's pair
+   and carrying the same two words.
+
+   They used to be stacked, one under the other. On a real phone in the
+   Facebook in-app browser the bar came on while both were still on screen
+   and sat directly over the guide button, so the visitor saw two call
+   buttons stacked on top of each other with the guide button hidden between
+   them. Matching the bar means the bar is never saying something different
+   from the thing underneath it, and the visibility rule below now watches
+   this row as one object rather than its two buttons separately. */
+.st-hero-row {
+  display: flex;
+  gap: .5rem;
+  width: 100%;
+  max-width: 32rem;
+  margin: .55rem auto 0;
+}
+
+.pf .st-hero-row a.pf-btn,
+.pf .st-hero-row a.pf-btn.st-cta {
+  flex: 1 1 62%;
+  margin: 0;
+  width: auto;
+  max-width: none;
+}
+
+.pf .st-hero-row a.g-entry,
+.st-hero-row .g-entry {
+  flex: 1 1 38%;
+  margin: 0;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Matches the call button's own type so the row reads as one control,
+     rather than a button next to a label. */
+  font-size: .78rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+/* Below 352px of viewport the two stack, which is the same point the sticky
+   bar wraps at. Media query rem is the initial 16px, not the 118% this site
+   sets on html, so 22rem here is 352px and not 415px. */
+@media (max-width: 22rem) {
+  .st-hero-row { flex-wrap: wrap; }
+  .pf .st-hero-row a.pf-btn,
+  .pf .st-hero-row a.g-entry { flex: 1 1 100%; }
 }
 
 /* ---------- the sticky bar's two buttons ----------
@@ -66,7 +117,7 @@
    the thing being sold and the guide is the way to stay in touch with
    someone who is not ready to buy.
 
-   Below 20rem of usable width the two stack instead, because two buttons
+   Below 352px of viewport the two stack instead, because two buttons
    squeezed onto a 320px phone are two buttons nobody can hit cleanly. */
 .st-sticky-row {
   display: flex;
