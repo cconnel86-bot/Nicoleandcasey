@@ -185,12 +185,21 @@
     v.addEventListener('timeupdate', sample);
     setInterval(sample, 500);
 
-    // A looping video never fires 'ended', so the wrap is caught by seeing
-    // the clock jump backwards.
+    /* A looping video never fires 'ended', so the wrap is caught by seeing
+       the clock jump backwards.
+
+       The jump has to have come FROM THE END, though. Tapping the pill for
+       sound also sets currentTime to 0, and that is a backward jump from
+       wherever they happened to be. Counting it would record a loop and a
+       completion for someone who tapped at second 3 and left at second 5,
+       which is exactly the number this file exists to get right. A test run
+       produced that row before this check was added: max second 14, never
+       reached the end, logged as completed. */
     var prev = 0;
     v.addEventListener('timeupdate', function () {
       var t = v.currentTime;
-      if (prev > 1 && t < prev - 0.5) {
+      var cameFromTheEnd = v.duration && prev >= v.duration - 1.5;
+      if (prev > 1 && t < prev - 0.5 && cameFromTheEnd) {
         loops++;
         completed = true;
         if (!v.muted) completedWithSound = true;
