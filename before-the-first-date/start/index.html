@@ -16,6 +16,7 @@
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/intro-video.css?v=1">
 <link rel="stylesheet" href="/guide-entry.css?v=1">
 
 <style>
@@ -286,13 +287,10 @@ body.pf{
   <a class="st-logo" href="/">Nicole &amp; Casey</a>
 </header>
 
-<figure class="st-photo">
-  <picture>
-    <source srcset="/assets/bfd-start-restaurant.webp" type="image/webp">
-    <img src="/assets/bfd-start-restaurant.jpg" width="1200" height="633"
-         alt="Nicole and Casey" fetchpriority="high" decoding="async">
-  </picture>
-</figure>
+<!-- The reel stands where the photo stood. Narrow and centred rather than
+     full width, because at 390px a 9:16 video is 693px tall and would put
+     the booking button a long way below the fold. See intro-video.css. -->
+<div class="iv-wrap" data-intro-video="start" hidden></div>
 
 <section class="st-hero">
   <!-- First screen: headline, the one line from the ad, one sentence, the
@@ -1021,6 +1019,7 @@ ncEvent.sent = {};
 </script>
 
 <script src="/utm-touch.js?v=4" defer></script>
+<script src="/intro-video.js?v=1" defer></script>
 <script src="/guide-entry.js?v=1" defer></script>
 <script src="/cta-form.js" defer></script>
 

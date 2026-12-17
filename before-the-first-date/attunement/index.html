@@ -17,6 +17,7 @@
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/intro-video.css?v=1">
 <link rel="stylesheet" href="/guide-entry.css?v=1">
 
 <style>
@@ -179,26 +180,6 @@ body.pf{
   .pf .at-sub{
     margin:.5rem 0 0; font-size:.95rem; line-height:1.4;
   }
-  .at-video{
-    position:relative; width:100%; max-width:21.5rem;
-    margin:.9rem auto 0; line-height:0;
-  }
-  .at-video video{
-    display:block; width:100%; aspect-ratio:1/1;
-    object-fit:cover; background:var(--plum);
-  }
-  /* Light pill, not a dark one: the control has to stay readable whatever
-     the frame behind it happens to be. */
-  .pf .at-sound{
-    position:absolute; right:.6rem; bottom:.6rem;
-    background:rgba(250,245,235,.94); color:var(--plum);
-    border:0; border-radius:999px;
-    font-family:var(--pf-font-b); font-weight:500;
-    font-size:.72rem; letter-spacing:.05em;
-    padding:.5rem .85rem; cursor:pointer; line-height:1;
-    box-shadow:0 1px 6px rgba(64,41,54,.35);
-  }
-  .pf .at-sound:focus-visible{ outline:2px solid var(--plum); outline-offset:2px; }
   .at-list{ margin:0; padding:0 0 0 1.1rem; }
   .at-list li{ margin:0 0 .5rem; font-size:.9rem; line-height:1.45; }
   .at-list li:last-child{ margin-bottom:0; }
@@ -314,64 +295,16 @@ body.pf{
 <section class="st-hero">
   <h1>Attunement is a skill. You can practice it.</h1>
   <p class="at-sub">Wanting a partner who can read you isn't asking for mind-reading. It's a skill, and it can be practiced.</p>
-  <!-- The reel. Empty and hidden until the script below is given a file, so
-       an unshot video leaves no empty box and no broken player. -->
-  <div class="at-video" id="atVideo" hidden></div>
+  <!-- The reel. Built by /intro-video.js, the same one the start page uses,
+       so the two cannot drift apart. -->
+  <div class="iv-wrap" data-intro-video="attunement" hidden></div>
   <a class="pf-btn st-cta" id="heroCta" href="#start">Book your free 30-minute call</a>
   <p class="st-reassure">No pressure. If it's a good fit, we'll walk you through pricing and how to get started.</p>
   <a class="g-entry" id="guideEntry" href="/before-the-first-date/guide/" data-guide-entry="attunement">Not ready for a call? Read our free guide: <b>Five Shifts That Make Dating Feel Good Again</b></a>
 </section>
 
 <script>
-/* Builds the reel, or does nothing at all.
-
-   VIDEO_SRC empty means the slot stays out of the page: no element, no
-   request, nothing to look at. Naming a file is the only change needed to
-   turn it on.
-
-   A phone will only autoplay a video that is muted and inline, so it starts
-   that way and the button is the only route to sound, which is the only
-   thing a browser accepts as a deliberate choice. */
-(function () {
-  var VIDEO_SRC = '';   // e.g. '/assets/attunement-square.mp4'
-  var POSTER_SRC = '';  // optional first frame, same folder
-
-  if (!VIDEO_SRC) return;
-  var slot = document.getElementById('atVideo');
-  if (!slot) return;
-
-  var v = document.createElement('video');
-  v.src = VIDEO_SRC;
-  if (POSTER_SRC) v.poster = POSTER_SRC;
-  v.loop = true;
-  v.muted = true;
-  v.autoplay = true;
-  v.preload = 'metadata';
-  // Attributes as well as properties: some in-app browsers read the markup.
-  v.setAttribute('muted', '');
-  v.setAttribute('loop', '');
-  v.setAttribute('autoplay', '');
-  v.setAttribute('playsinline', '');
-  v.setAttribute('webkit-playsinline', '');
-
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'at-sound';
-  btn.setAttribute('aria-pressed', 'false');
-  btn.textContent = 'Tap for sound';
-  btn.addEventListener('click', function () {
-    v.muted = !v.muted;
-    btn.textContent = v.muted ? 'Tap for sound' : 'Sound on';
-    btn.setAttribute('aria-pressed', v.muted ? 'false' : 'true');
-    if (v.paused) { try { v.play(); } catch (e) {} }
-    try { ncEvent('reel_sound_on'); } catch (e) {}
-  });
-
-  slot.appendChild(v);
-  slot.appendChild(btn);
-  slot.hidden = false;
-  try { v.play(); } catch (e) {}
-})();
+/* The reel is built by /intro-video.js now, shared with the start page. */
 </script>
 
 
@@ -914,6 +847,7 @@ ncEvent.sent = {};
 </script>
 
 <script src="/utm-touch.js?v=4" defer></script>
+<script src="/intro-video.js?v=1" defer></script>
 <script src="/guide-entry.js?v=1" defer></script>
 <script src="/cta-form.js" defer></script>
 
