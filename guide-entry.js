@@ -29,10 +29,14 @@
    ============================================================ */
 
 (function () {
-  var link = document.querySelector('[data-guide-entry]');
-  if (!link) return;
+  // Two entry points now: the button under the call button in the hero, and
+  // the second button in the sticky bar. Both go to the same place and send
+  // the same event; data-guide-placement is what separates them in reporting,
+  // so "did the sticky bar earn its second button" is answerable.
+  var links = document.querySelectorAll('[data-guide-entry]');
+  if (!links.length) return;
 
-  var PAGE = link.getAttribute('data-guide-entry') || 'unknown';
+  var PAGE = links[0].getAttribute('data-guide-entry') || 'unknown';
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
   var sent = false;
 
@@ -83,7 +87,7 @@
 
   // Built once, on load, so the address is already right when they click
   // and nothing has to happen in the moment of leaving.
-  function dressLink() {
+  function dressLink(link) {
     var params = campaign();
     var query = [];
     for (var k in params) {
@@ -100,18 +104,27 @@
     link.setAttribute('href', base + '?' + query.join('&'));
   }
 
-  function report() {
+  // One event per visit, not one per button. Someone who taps the hero
+  // button and then the sticky one has not had two ideas, and counting it
+  // twice would make the second button look like it created demand it only
+  // carried. The placement recorded is the one they actually used.
+  function report(placement) {
     if (sent) return;
     sent = true;
     if (isTest()) return;
 
     var params = campaign();
     params.page = PAGE;
+    params.placement = placement;
     params.content_name = 'five_shifts_guide';
     try { if (window.fbq) fbq('trackCustom', 'GuideEntryClick', params); } catch (e) {}
     try { if (window.clarity) clarity('event', 'guide_entry_' + PAGE); } catch (e) {}
+    try { if (window.clarity) clarity('event', 'guide_entry_from_' + placement); } catch (e) {}
   }
 
-  dressLink();
-  link.addEventListener('click', report);
+  Array.prototype.forEach.call(links, function (link) {
+    var placement = link.getAttribute('data-guide-placement') || 'hero';
+    dressLink(link);
+    link.addEventListener('click', function () { report(placement); });
+  });
 })();

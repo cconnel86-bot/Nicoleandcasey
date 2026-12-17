@@ -13,7 +13,8 @@
 
    Outlined rather than filled, so the booking button stays the one
    thing the eye lands on and this reads as the quieter second option
-   it is. The .pf a.g-entry form is there because each page's own
+   it is. It sits directly under the call button as a matched pair:
+   same width, same shape, lighter weight, no fill. The .pf a.g-entry form is there because each page's own
    style block sets .pf a to terracotta with a bottom rule and loads
    after this file; the extra class outranks it whatever the order.
    =========================================================== */
@@ -48,3 +49,56 @@
 /* The title carries the weight, not the whole sentence. */
 .pf a.g-entry b,
 .g-entry b { font-weight: 700; }
+
+/* ---------- the hero pair ----------
+   Only where the link sits directly under the call button as its second
+   option. /practice-dating/ has no placement attribute and no button pair,
+   so it keeps the original spacing and is untouched by this file's change. */
+.pf a.g-entry[data-guide-placement="hero"],
+.g-entry[data-guide-placement="hero"] {
+  margin: .45rem 0 0;
+  padding: .8rem 1rem;
+}
+
+/* ---------- the sticky bar's two buttons ----------
+   Side by side, with the call button given the greater share. Equal halves
+   would say the two choices weigh the same, and they do not: the call is
+   the thing being sold and the guide is the way to stay in touch with
+   someone who is not ready to buy.
+
+   Below 20rem of usable width the two stack instead, because two buttons
+   squeezed onto a 320px phone are two buttons nobody can hit cleanly. */
+.st-sticky-row {
+  display: flex;
+  gap: .5rem;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+}
+
+.pf .st-sticky-row a.pf-btn {
+  flex: 1 1 62%;
+  margin: 0;
+  max-width: none;
+}
+
+.pf .st-sticky-row a.g-entry,
+.st-sticky-row .g-entry {
+  flex: 1 1 38%;
+  margin: 0;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Matches the call button's own type so the bar reads as one control,
+     rather than a button next to a label. */
+  font-size: .78rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 22rem) {
+  .st-sticky-row { flex-wrap: wrap; }
+  .pf .st-sticky-row a.pf-btn,
+  .pf .st-sticky-row a.g-entry { flex: 1 1 100%; }
+}

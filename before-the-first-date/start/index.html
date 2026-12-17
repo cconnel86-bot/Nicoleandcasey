@@ -16,7 +16,8 @@
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <link rel="stylesheet" href="/theme.css">
-<link rel="stylesheet" href="/guide-entry.css?v=1">
+<link rel="stylesheet" href="/intro-video.css?v=1">
+<link rel="stylesheet" href="/guide-entry.css?v=2">
 
 <style>
 :root{
@@ -134,7 +135,10 @@ body.pf{
   .st-sticky{
     position:fixed; z-index:40; left:0; right:0; bottom:0;
     padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom, 0px));
-    background:linear-gradient(to top, var(--pf-bg) 62%, rgba(250,245,235,0));
+    /* Mostly solid, with only a short fade at the very top. The bar now
+       comes on while the inline buttons are still in the viewport, directly
+       over them, and at 62% the button underneath read straight through it. */
+    background:linear-gradient(to top, var(--pf-bg) 88%, rgba(250,245,235,0));
     transition:opacity .18s ease, transform .18s ease, visibility 0s linear 0s;
   }
 
@@ -286,13 +290,10 @@ body.pf{
   <a class="st-logo" href="/">Nicole &amp; Casey</a>
 </header>
 
-<figure class="st-photo">
-  <picture>
-    <source srcset="/assets/bfd-start-restaurant.webp" type="image/webp">
-    <img src="/assets/bfd-start-restaurant.jpg" width="1200" height="633"
-         alt="Nicole and Casey" fetchpriority="high" decoding="async">
-  </picture>
-</figure>
+<!-- The reel stands where the photo stood. Narrow and centred rather than
+     full width, because at 390px a 9:16 video is 693px tall and would put
+     the booking button a long way below the fold. See intro-video.css. -->
+<div class="iv-wrap" data-intro-video="start" hidden></div>
 
 <section class="st-hero">
   <!-- First screen: headline, the one line from the ad, one sentence, the
@@ -303,8 +304,8 @@ body.pf{
   <p class="st-quote">"Hey, how was your weekend?"</p>
   <p class="st-sub">His words will not tell you which one he is. What he does next will, and that is a skill you can practice.</p>
   <a class="pf-btn st-cta" id="heroCta" href="#start">Book your free 30-minute call</a>
+  <a class="g-entry" id="guideEntry" href="/before-the-first-date/guide/" data-guide-entry="start" data-guide-placement="hero">Not ready for a call? Get the free guide</a>
   <p class="st-reassure">No pressure. We'll tell you honestly if we can help.</p>
-  <a class="g-entry" id="guideEntry" href="/before-the-first-date/guide/" data-guide-entry="start">Not ready for a call? Read our free guide: <b>Five Shifts That Make Dating Feel Good Again</b></a>
   <figure class="st-quote-block">
     <blockquote>“I never felt dropped by him even for a second.”</blockquote>
     <figcaption>Maya Kova, sensuality and love coach, on practicing with Casey</figcaption>
@@ -654,7 +655,11 @@ body.pf{
 </main>
 
 <div class="st-sticky off" id="stickyCta" aria-hidden="true">
-  <a class="pf-btn" id="stickyCtaBtn" href="#start" tabindex="-1">Book your free 30-minute call</a>
+  <div class="st-sticky-row">
+    <a class="pf-btn" id="stickyCtaBtn" href="#start" tabindex="-1">Book a free call</a>
+    <a class="g-entry" id="stickyGuideBtn" href="/before-the-first-date/guide/"
+       data-guide-entry="start" data-guide-placement="sticky" tabindex="-1">Free guide</a>
+  </div>
 </div>
 
 <footer class="pf-wrap pf-foot">
@@ -973,55 +978,117 @@ ncEvent.sent = {};
 </script>
 
 <script>
-/* Sticky button: on only while no other button is on screen, so the same
+/* Sticky bar: on whenever EITHER inline choice is not fully reachable.
+
+   The rule used to be "on while no button is on screen". That was written
+   when the hero offered one button. It now offers two, the call and the
+   guide, and the reel above them is 420px tall, so on a 390x700 screen the
+   guide button sits at 736 and on a Facebook in-app viewport neither is on
+   the first screen. Under the old rule the bar stayed off as long as any
+   sliver of the call button showed, and the guide was simply unreachable
+   without scrolling.
+
+   So: fully visible, not merely intersecting, and BOTH of them, or the bar
+   comes on and carries both choices itself.
+
+   Fully visible means above the bar, not merely inside the viewport. The
+   bar is fixed to the bottom and would otherwise sit on top of the very
+   button it is checking, so its own height is subtracted from the bottom of
+   the observed area. No feedback loop: an observer does not see occlusion,
+   only geometry.
+
+   The bar still stands down near the form and the lower button, so the same
    call to action is never offered twice at once.
 
-   It watches both buttons. The one in the hero is visible at load on most
-   screens, which keeps the bar off until it scrolls away. The lower one
-   takes over near the form. In the Facebook in-app browser, roughly 514px
-   of usable height, even the hero button can start below the fold, and the
-   bar is on immediately.
-
    It starts hidden in the markup, so with JavaScript off the page simply
-   has its two ordinary buttons. */
+   has its ordinary buttons. */
 (function () {
   var bar = document.getElementById('stickyCta');
   var form = document.getElementById('start');
-  var buttons = [
-    document.getElementById('heroCta'),
-    document.getElementById('topCta')
-  ].filter(Boolean);
-  if (!bar || !buttons.length || !form || !('IntersectionObserver' in window)) return;
 
-  // One entry per button, so the bar stays off while any of them is in view.
-  var visible = buttons.map(function () { return true; });
+  // The pair the rule is about: the two choices in the hero.
+  var inline = [
+    document.getElementById('heroCta'),
+    document.getElementById('guideEntry')
+  ].filter(Boolean);
+
+  // Other calls to action further down. They do not decide whether the bar
+  // is needed, only whether showing it would be saying the same thing twice.
+  var elsewhere = [document.getElementById('topCta')].filter(Boolean);
+
+  if (!bar || !inline.length || !form || !('IntersectionObserver' in window)) return;
+
+  var whole = inline.map(function () { return false; });
+  var otherOn = elsewhere.map(function () { return false; });
   var formOn = false;
 
   function apply() {
-    var anyButtonOn = visible.some(function (v) { return v; });
-    var on = !anyButtonOn && !formOn;
+    var allWhole = whole.every(function (v) { return v; });
+    var duplicating = formOn || otherOn.some(function (v) { return v; });
+    var on = !allWhole && !duplicating;
     bar.classList.toggle('off', !on);
     bar.setAttribute('aria-hidden', on ? 'false' : 'true');
-    var a = bar.querySelector('a');
-    if (a) a.tabIndex = on ? 0 : -1;
+    var links = bar.querySelectorAll('a');
+    for (var i = 0; i < links.length; i++) links[i].tabIndex = on ? 0 : -1;
   }
 
-  buttons.forEach(function (btn, i) {
-    new IntersectionObserver(function (entries) {
-      visible[i] = entries[entries.length - 1].isIntersecting;
-      apply();
-    }, { threshold: 0 }).observe(btn);
-  });
+  // The bar's own height, so a button hidden behind it does not count as
+  // visible. Read once it has been laid out, and again if the window
+  // changes shape, because the bar wraps to two rows on a narrow screen.
+  function barHeight() {
+    var h = Math.ceil(bar.getBoundingClientRect().height);
+    return h > 0 ? h : 64;
+  }
 
-  new IntersectionObserver(function (entries) {
-    formOn = entries[entries.length - 1].isIntersecting;
-    apply();
-  }, { threshold: 0 }).observe(form);
+  var observers = [];
+
+  function watch() {
+    observers.forEach(function (o) { o.disconnect(); });
+    observers = [];
+    var margin = '0px 0px -' + barHeight() + 'px 0px';
+
+    inline.forEach(function (btn, i) {
+      var io = new IntersectionObserver(function (entries) {
+        var e = entries[entries.length - 1];
+        // 0.99 rather than 1: a fractional device pixel ratio can leave a
+        // genuinely whole button reporting 0.999.
+        whole[i] = e.isIntersecting && e.intersectionRatio >= 0.99;
+        apply();
+      }, { threshold: [0, 0.99, 1], rootMargin: margin });
+      io.observe(btn);
+      observers.push(io);
+    });
+
+    elsewhere.forEach(function (btn, i) {
+      var io = new IntersectionObserver(function (entries) {
+        otherOn[i] = entries[entries.length - 1].isIntersecting;
+        apply();
+      }, { threshold: 0 });
+      io.observe(btn);
+      observers.push(io);
+    });
+
+    var fo = new IntersectionObserver(function (entries) {
+      formOn = entries[entries.length - 1].isIntersecting;
+      apply();
+    }, { threshold: 0 });
+    fo.observe(form);
+    observers.push(fo);
+  }
+
+  watch();
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(watch, 150);
+  });
 })();
 </script>
 
 <script src="/utm-touch.js?v=4" defer></script>
-<script src="/guide-entry.js?v=1" defer></script>
+<script src="/intro-video.js?v=1" defer></script>
+<script src="/guide-entry.js?v=2" defer></script>
 <script src="/cta-form.js" defer></script>
 
 </body>

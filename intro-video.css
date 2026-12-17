@@ -1,0 +1,67 @@
+/* The intro reel in the hero, on the Before the First Date landing pages.
+
+   WIDTH IS THE WHOLE PROBLEM HERE. The file is 720x1280, so 9:16. At the
+   full 390px of a phone it renders 693px tall, which puts the booking button
+   roughly 230px below the fold on a 390x700 screen. The button staying on
+   the first screen is the rule the rest of these pages were built around, so
+   the video is narrowed instead, centred, and never cropped: the captions
+   are burned in and cropping would cut them.
+
+   --iv-w is the measured maximum that keeps the button's bottom at or above
+   680px on BOTH pages. It is set from the page that has least room, so the
+   two stay identical. Changing it moves the button, so re-measure if you do.
+
+   No object-fit anywhere: the frame is exactly 9:16 and the video fills it
+   whole. */
+:root{
+  --iv-w: 236px;
+}
+
+.iv-wrap{
+  position:relative;
+  width:100%;
+  max-width:var(--iv-w);
+  margin:0 auto .75rem;
+  line-height:0;
+  border-radius:.5rem;
+  overflow:hidden;
+  background:var(--plum, #402936);
+}
+
+.iv-wrap video{
+  display:block;
+  width:100%;
+  aspect-ratio:9 / 16;
+  background:var(--plum, #402936);
+}
+
+/* Light pill, not a dark one: it has to stay readable over whatever frame
+   happens to be behind it. */
+.pf .iv-sound{
+  position:absolute;
+  right:.45rem;
+  bottom:.45rem;
+  background:rgba(250,245,235,.94);
+  color:var(--plum, #402936);
+  border:0;
+  border-radius:999px;
+  font-family:var(--pf-font-b, inherit);
+  font-weight:500;
+  font-size:.68rem;
+  letter-spacing:.04em;
+  padding:.42rem .7rem;
+  line-height:1;
+  cursor:pointer;
+}
+
+.pf .iv-sound:focus-visible{
+  outline:2px solid var(--plum, #402936);
+  outline-offset:2px;
+}
+
+/* On a wide screen there is room to breathe, so the reel is allowed to grow.
+   The fold argument is a phone argument: it does not apply here. */
+@media (min-width:700px){
+  :root{ --iv-w: 300px; }
+  .iv-wrap{ margin-bottom:1rem; }
+}
