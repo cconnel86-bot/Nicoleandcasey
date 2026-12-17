@@ -1523,6 +1523,151 @@ function guideSendIsHeld(state) {
 }
 
 // ---------------------------------------------------------------------------
+// Video views
+// ---------------------------------------------------------------------------
+
+// The Apps Script version that first knows the VideoViews tab. Same guard as
+// the guide rows: appendTo writes a row in the SCRIPT's column order, so a
+// tab it has never heard of is created with no headers and the values land
+// in the wrong places. Deploying this Worker before pasting the new script
+// would quietly produce a mangled tab, so this says so in the log.
+const VIDEO_SCRIPT_VERSION = "2026-12-17a";
+
+function scriptKnowsVideoViews(answer) {
+  const v = answer && answer.v ? String(answer.v) : "";
+  return v !== "" && v >= VIDEO_SCRIPT_VERSION;
+}
+
+// A plain short name: start, attunement.
+const VIDEO_PAGE_OK = /^[A-Za-z0-9_-]{1,40}$/;
+
+// Whole seconds, nothing silly. The reel is 31.4s and loops, so a visit can
+// legitimately pass it; the ceiling is only there to stop a junk value
+// landing in a sheet cell.
+function wholeSeconds(v) {
+  const n = Math.floor(Number(v));
+  if (!isFinite(n) || n < 0 || n > 86400) return "";
+  return String(n);
+}
+
+// One row per visit, written when the page goes away. It arrives by
+// sendBeacon, so nobody is waiting for the answer: this returns 204 at once
+// and does the writing in waitUntil rather than holding a connection open
+// while a page is unloading.
+async function handleVideoView(request, env, ctx) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = originAllowed(request, origin);
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: allowed ? 204 : 403,
+      headers: allowed
+        ? {
+            "access-control-allow-origin": origin,
+            "access-control-allow-methods": "POST, OPTIONS",
+            "access-control-allow-headers": "content-type",
+            "access-control-max-age": "86400",
+            vary: "Origin",
+          }
+        : {},
+    });
+  }
+  if (request.method !== "POST") {
+    return jsonResponse(405, { error: "method_not_allowed" });
+  }
+
+  // A beacon does not always carry an Origin header. An absent one is only
+  // accepted when the Referer is a page on this same host, so a cross-site
+  // beacon still cannot write a row.
+  if (!allowed) {
+    const ref = request.headers.get("Referer") || "";
+    let refHost = "";
+    try { refHost = new URL(ref).host; } catch (err) { refHost = ""; }
+    const host = request.headers.get("Host") || "";
+    if (!(origin === "" && refHost !== "" && refHost === host)) {
+      return jsonResponse(403, { error: "bad_origin" });
+    }
+  }
+
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) {
+    return jsonResponse(413, { error: "too_large" }, origin);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch (err) {
+    return jsonResponse(400, { error: "bad_json" }, origin);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonResponse(400, { error: "bad_json" }, origin);
+  }
+
+  const isTest = clean(body._test) === "1";
+
+  const claimedId = clean(body._visitId);
+  const visitId = SAFE_ID.test(claimedId) ? claimedId : "srv-" + crypto.randomUUID();
+
+  const claimedPage = clean(body.page);
+  const page = VIDEO_PAGE_OK.test(claimedPage) ? claimedPage : "unknown";
+
+  const claimedFrom = clean(body.from_page);
+  const fromPage = FROM_PAGE_OK.test(claimedFrom) ? claimedFrom : "";
+
+  const row = {
+    "Received": sheetStamp(),
+    "Visit ID": visitId,
+    "Test": isTest ? "1" : "",
+    "Page": page,
+    "Max second": wholeSeconds(body.max_sec),
+    "Sound on": clean(body.sound_on) === "1" ? "yes" : "no",
+    "Sound on at": wholeSeconds(body.sound_sec),
+    "Completed": clean(body.completed) === "1" ? "yes" : "no",
+    "Completed with sound": clean(body.completed_with_sound) === "1" ? "yes" : "no",
+    "Loops": wholeSeconds(body.loops),
+    "utm_source": clean(body.utm_source),
+    "utm_medium": clean(body.utm_medium),
+    "utm_campaign": clean(body.utm_campaign),
+    "utm_term": clean(body.utm_term),
+    "utm_content": clean(body.utm_content),
+    "From page": fromPage,
+    "Notes": "",
+  };
+
+  ctx.waitUntil(
+    (async () => {
+      try {
+        const answer = await sheetCall(env, row, "VideoViews");
+        if (!(answer && answer.ok === true)) {
+          console.log("video row failed", visitId);
+          return;
+        }
+        if (!scriptKnowsVideoViews(answer)) {
+          console.log(
+            "video sheet script is older than", VIDEO_SCRIPT_VERSION,
+            "- the VideoViews tab may have no headers yet", visitId
+          );
+        }
+      } catch (err) {
+        console.log("video sheet threw", err && err.message);
+      }
+    })()
+  );
+
+  // Nothing goes to Meta from here, on purpose. The browser sends
+  // VideoSound and VideoComplete itself, and a watched video is not a
+  // conversion: putting it through the Conversions API would place it in
+  // front of the optimiser as though it were one.
+  return new Response(null, {
+    status: 204,
+    headers: allowed
+      ? { "access-control-allow-origin": origin, vary: "Origin" }
+      : {},
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Meta
 // ---------------------------------------------------------------------------
 
@@ -2289,6 +2434,10 @@ export default {
     // Beside /api/lead for the same reason: it carries no trailing slash
     // and must not be sent to one first.
     if (path === "/api/guide") return handleGuide(request, env, ctx);
+
+    // One summary per visit of the intro reel, sent by beacon as the page
+    // goes away. Up here for the same reason as the others.
+    if (path === "/api/video") return handleVideoView(request, env, ctx);
 
     // Before canonicalPath, for the same reason /api/lead is: these paths
     // carry no trailing slash and must not be redirected to one first.
