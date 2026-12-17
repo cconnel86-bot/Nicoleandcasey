@@ -81,6 +81,11 @@
   var visitId = newId();
   var TEST = isTest();
 
+  // Published so the question box can stamp the same id on its row. A
+  // question and the watch that led to it are the same visit, and without a
+  // shared id there is no way to put them back together afterwards.
+  try { window.NC_VISIT_ID = visitId; } catch (e) {}
+
   var maxSec = 0;          // furthest whole second reached while watchable
   var soundOn = false;
   var soundSec = null;     // the second at which they turned it on
