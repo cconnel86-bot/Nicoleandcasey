@@ -13,7 +13,7 @@
 // changes, returned on every write, and logged by testTabRouting, because
 // working out which version was live by reading rows cost an evening once.
 // The Worker logs the sheet's answer, so this shows up in Worker logs too.
-const SCRIPT_VERSION = '2026-12-17a';
+const SCRIPT_VERSION = '2026-12-17c';
 
 const SHARED_SECRET = 'PASTE_YOUR_SECRET_HERE';
 
@@ -144,9 +144,52 @@ const VIDEOVIEW_COLUMNS = [
   "utm_term",
   "utm_content",
   "From page",
-  // Last on purpose. appendTo can only label a column it does not yet have
-  // when that column is past the end of the existing header, so anything
-  // added later goes AFTER this one, never before it.
+  // Filled only when the player never built, so a non-empty Notes on this
+  // tab is always something to look at.
+  "Notes",
+  /* Milliseconds from the tracker starting to the reel's first frame.
+     Blank means playback never began. Before this column, "they left inside
+     the first second" and "the video never played at all" were the same
+     row: max second 0, and nothing else to tell them apart.
+
+     After "Notes", which reads oddly and is deliberate. appendTo writes a
+     row positionally in THIS file's order and can only label a header cell
+     it does not yet have when that cell is past the end of the existing
+     header. Slotting this in after "Loops", where it belongs by meaning,
+     would have shifted every column after it by one on new rows while every
+     old row kept the old alignment, and the only warning would have been a
+     line in the execution log. Position beats tidiness here. */
+  "Started ms"
+];
+
+// One row per submission of the hesitation box under the hero buttons. A
+// chip on its own is a complete answer, so most rows will have a Chip and
+// nothing else; Question, First Name and Email are only filled in by the
+// people who wanted a reply.
+const QUESTION_COLUMNS = [
+  "Received",
+  "Event ID",
+  "Test",
+  "Page",
+  // One of the six offered chips, checked against that list in the Worker
+  // before it gets here, so this column stays countable.
+  "Chip",
+  "Question",
+  "First Name",
+  "Email",
+  // The same vv- id the video tracker writes on its own row for that visit,
+  // when the page had one. It is what joins a question to the watch that led
+  // to it; without it the two rows are strangers.
+  "Visit ID",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "From page",
+  // Last on purpose, same as the other tabs. appendTo can only label a column
+  // it does not yet have when that column is past the end of the existing
+  // header, so anything added later goes AFTER this one, never before it.
   "Notes"
 ];
 
@@ -154,7 +197,8 @@ const TABS = {
   BookClicks: BOOKCLICK_COLUMNS,
   GuideRequests: GUIDEREQUEST_COLUMNS,
   GuideAnswers: GUIDEANSWER_COLUMNS,
-  VideoViews: VIDEOVIEW_COLUMNS
+  VideoViews: VIDEOVIEW_COLUMNS,
+  Questions: QUESTION_COLUMNS
 };
 
 /* ---- this file does not send mail -------------------------------------
@@ -410,6 +454,23 @@ function testTabRouting() {
     }
   }) } });
 
+  doPost({ postData: { contents: JSON.stringify({
+    secret: SHARED_SECRET,
+    tab: "Questions",
+    row: {
+      "Received": stamp,
+      "Event ID": "editor-test",
+      "Test": "1",
+      "Page": "start",
+      "Chip": "Cost",
+      "Question": "Written by testTabRouting, safe to delete",
+      "First Name": "Test",
+      "Visit ID": "editor-test",
+      "utm_source": "editor",
+      "Notes": "written by testTabRouting"
+    }
+  }) } });
+
   const names = SpreadsheetApp.getActiveSpreadsheet().getSheets()
     .map(function (s) { return s.getName(); });
   Logger.log('Tabs now in this spreadsheet: ' + names.join(', '));
@@ -428,7 +489,7 @@ function testTabRouting() {
   }) } });
 
   Logger.log('Wrote one row each to ' + names[0] +
-             ', BookClicks, GuideRequests and GuideAnswers.');
+             ', BookClicks, GuideRequests, GuideAnswers and Questions.');
   Logger.log('Update by Event ID: ' + upd.getContent());
   Logger.log('This file no longer sends mail. The Worker sends both guide emails.');
   Logger.log('Script version in this editor: ' + SCRIPT_VERSION);

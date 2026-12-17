@@ -92,6 +92,25 @@
   var lastBucket = null;
   var sent = false;
 
+  /* Did the reel ever actually play, and how long did it take to start.
+
+     Without this, "they left inside the first second" and "the video never
+     played at all" are the same row: max second 0, everything else blank.
+     Two real ad visits landed exactly that way and there was no way to tell
+     which had happened. A blocked autoplay and an instant bounce call for
+     opposite fixes, so the row has to separate them.
+
+     Milliseconds rather than a yes or no, for the same column count. Blank
+     means it never started. A number means it did, and says how long the
+     visitor waited, which matters when average active time is 8 seconds and
+     an in-app browser can spend two of them opening a video file. */
+  var startedMs = null;
+  var t0 = Date.now();
+
+  // Set when the player could not be built at all, so the row says so
+  // instead of looking like an ordinary visit that watched nothing.
+  var note = '';
+
   function watchable() {
     return halfOnScreen && document.visibilityState === 'visible';
   }
@@ -139,6 +158,12 @@
     sent = true;
     sample();
 
+    // No player at the moment the page went away. The elapsed time is part
+    // of the note because it separates the two cases that look identical
+    // otherwise: a visitor who left in 300ms, before intro-video.js had any
+    // chance, and a player that genuinely never arrived.
+    if (!video) note = 'player did not build (' + (Date.now() - t0) + 'ms)';
+
     var params = campaign();
     var body = {
       kind: 'video',
@@ -151,6 +176,8 @@
       completed: completed ? '1' : '',
       completed_with_sound: completedWithSound ? '1' : '',
       loops: String(loops),
+      started_ms: startedMs == null ? '' : String(startedMs),
+      note: note,
       from_page: fromPage()
     };
     for (var i = 0; i < KEYS.length; i++) body[KEYS[i]] = params[KEYS[i]] || '';
@@ -179,6 +206,13 @@
       halfOnScreen = e.isIntersecting && e.intersectionRatio >= 0.5;
     }, { threshold: [0, 0.5, 1] }).observe(slot);
 
+    // 'playing' rather than 'play': play fires when playback is merely
+    // requested and still fires when it is then refused or stalls. playing
+    // fires when frames actually start moving, which is the question.
+    v.addEventListener('playing', function () {
+      if (startedMs == null) startedMs = Date.now() - t0;
+    });
+
     // timeupdate fires about four times a second while playing, which is
     // finer than whole seconds and costs nothing. The interval is the
     // backstop for browsers that throttle timeupdate.
@@ -198,6 +232,19 @@
     var prev = 0;
     v.addEventListener('timeupdate', function () {
       var t = v.currentTime;
+
+      /* Gated on watchable(), the same test sample() uses, and it was not
+         before. sample() stopped counting the moment the reel went off
+         screen or the tab went behind something, but this kept counting, so
+         a visitor who scrolled past the reel and left the page open was
+         recorded as having finished it. A test row came back reading max
+         second 8, completed yes, loops 2, which cannot all be true.
+
+         prev is still advanced below whether or not it counts, so the next
+         wrap after the reel comes back on screen is measured from where the
+         clock actually is rather than from where it was minutes ago. */
+      if (!watchable()) { prev = t; return; }
+
       var cameFromTheEnd = v.duration && prev >= v.duration - 1.5;
       if (prev > 1 && t < prev - 0.5 && cameFromTheEnd) {
         loops++;
@@ -219,7 +266,10 @@
       prev = t;
     });
 
+    // Same gate, same reason: a reel that reaches its end out of sight was
+    // not watched to the end.
     v.addEventListener('ended', function () {
+      if (!watchable()) return;
       completed = true;
       if (!v.muted) completedWithSound = true;
     });
@@ -248,11 +298,22 @@
       } catch (e) {}
     });
 
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') send();
-    });
-    window.addEventListener('pagehide', send);
   }
+
+  /* Registered out here, not inside start().
+
+     They used to be registered only once the <video> element existed, so a
+     visit where intro-video.js never built the player sent no row at all.
+     The worst failure the tracker can see was the one it could not report:
+     it looked like no visit rather than a broken one, and no amount of
+     reading the sheet would have shown it.
+
+     Now every visit that gets this far sends a row. One with no player
+     carries a blank Started ms, max second 0 and a note saying so. */
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') send();
+  });
+  window.addEventListener('pagehide', send);
 
   // intro-video.js builds the player on its own schedule, so wait for the
   // element rather than assuming it is there.
