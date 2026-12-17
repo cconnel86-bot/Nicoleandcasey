@@ -18,7 +18,7 @@
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/intro-video.css?v=1">
-<link rel="stylesheet" href="/guide-entry.css?v=2">
+<link rel="stylesheet" href="/guide-entry.css?v=3">
 
 <style>
 :root{
@@ -301,8 +301,15 @@ body.pf{
   <!-- The reel. Built by /intro-video.js, the same one the start page uses,
        so the two cannot drift apart. -->
   <div class="iv-wrap" data-intro-video="attunement" hidden></div>
-  <a class="pf-btn st-cta" id="heroCta" href="#start">Book your free 30-minute call</a>
-  <a class="g-entry" id="guideEntry" href="/before-the-first-date/guide/" data-guide-entry="attunement" data-guide-placement="hero">Not ready for a call? Get the free guide</a>
+  <!-- The two choices side by side, laid out and worded exactly like the
+       sticky bar's pair. Stacked, the bar could come on while both were on
+       screen and sit directly over the guide button, which showed the
+       visitor two call buttons with the guide hidden between them. -->
+  <div class="st-hero-row" id="heroRow">
+    <a class="pf-btn st-cta" id="heroCta" href="#start">Book a free call</a>
+    <a class="g-entry" id="guideEntry" href="/before-the-first-date/guide/"
+       data-guide-entry="attunement" data-guide-placement="hero">Free guide</a>
+  </div>
   <p class="st-reassure">No pressure. If it's a good fit, we'll walk you through pricing and how to get started.</p>
 </section>
 
@@ -834,83 +841,107 @@ ncEvent.sent = {};
   var bar = document.getElementById('stickyCta');
   var form = document.getElementById('start');
 
-  // The pair the rule is about: the two choices in the hero.
-  var inline = [
-    document.getElementById('heroCta'),
-    document.getElementById('guideEntry')
-  ].filter(Boolean);
+  // The thing the rule is about: the hero row, measured as one object.
+  //
+  // It used to watch the two buttons separately and show the bar when either
+  // was not wholly visible. That is what put the bar on top of the inline
+  // guide button on a real phone: the call button cleared the bar's height,
+  // the guide button under it did not, so the bar came on and covered the
+  // very button whose absence had summoned it.
+  //
+  // Watching the row as one object is not enough on its own. At 390x700 the
+  // row sits at 592..649 and the bar's top edge lands at 621, so the bar
+  // still came on and sliced the row in half: you saw the top of the inline
+  // row and then the whole bar underneath it, carrying the same two buttons.
+  //
+  // So there are two reasons to stand down, not one:
+  //
+  //   clear  the row is wholly visible above where the bar would sit, so
+  //          the row is already doing the bar's job
+  //   cuts   the bar's top edge would fall inside the row, which is the
+  //          only arrangement that shows the two of them at once
+  //
+  // Everything else shows the bar, including the case where the row is
+  // wholly behind it: that one looks right, because nothing of the row is
+  // left sticking out above.
+  //
+  // Measured rather than observed. The old rule asked one question about one
+  // edge, which an IntersectionObserver answers well. This one asks where
+  // two edges fall relative to a third, and bending rootMargin into that
+  // shape would be harder to read than the arithmetic itself.
+  var row = document.getElementById('heroRow');
 
   // Other calls to action further down. They do not decide whether the bar
   // is needed, only whether showing it would be saying the same thing twice.
   var elsewhere = [document.getElementById('topCta')].filter(Boolean);
 
-  if (!bar || !inline.length || !form || !('IntersectionObserver' in window)) return;
+  if (!bar || !row || !form || !('IntersectionObserver' in window)) return;
 
-  var whole = inline.map(function () { return false; });
   var otherOn = elsewhere.map(function () { return false; });
   var formOn = false;
 
+  // The bar's own height. It is hidden with visibility and opacity rather
+  // than display, so it still has one while it is off, and it wraps to two
+  // rows on a narrow screen, so this is read fresh every time.
+  function barHeight() {
+    var h = Math.ceil(bar.getBoundingClientRect().height);
+    return h > 0 ? h : 64;
+  }
+
   function apply() {
-    var allWhole = whole.every(function (v) { return v; });
+    var r = row.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var barTop = vh - barHeight();
+
+    // Half a pixel of slack: a fractional device pixel ratio can leave a
+    // genuinely clear row reporting a bottom of 621.0003.
+    var clear = r.top >= -0.5 && r.bottom <= barTop + 0.5;
+    var cuts = r.top < barTop && r.bottom > barTop;
+
     var duplicating = formOn || otherOn.some(function (v) { return v; });
-    var on = !allWhole && !duplicating;
+    var on = !clear && !cuts && !duplicating;
+
     bar.classList.toggle('off', !on);
     bar.setAttribute('aria-hidden', on ? 'false' : 'true');
     var links = bar.querySelectorAll('a');
     for (var i = 0; i < links.length; i++) links[i].tabIndex = on ? 0 : -1;
   }
 
-  // The bar's own height, so a button hidden behind it does not count as
-  // visible. Read once it has been laid out, and again if the window
-  // changes shape, because the bar wraps to two rows on a narrow screen.
-  function barHeight() {
-    var h = Math.ceil(bar.getBoundingClientRect().height);
-    return h > 0 ? h : 64;
-  }
-
-  var observers = [];
-
-  function watch() {
-    observers.forEach(function (o) { o.disconnect(); });
-    observers = [];
-    var margin = '0px 0px -' + barHeight() + 'px 0px';
-
-    inline.forEach(function (btn, i) {
-      var io = new IntersectionObserver(function (entries) {
-        var e = entries[entries.length - 1];
-        // 0.99 rather than 1: a fractional device pixel ratio can leave a
-        // genuinely whole button reporting 0.999.
-        whole[i] = e.isIntersecting && e.intersectionRatio >= 0.99;
-        apply();
-      }, { threshold: [0, 0.99, 1], rootMargin: margin });
-      io.observe(btn);
-      observers.push(io);
-    });
-
-    elsewhere.forEach(function (btn, i) {
-      var io = new IntersectionObserver(function (entries) {
-        otherOn[i] = entries[entries.length - 1].isIntersecting;
-        apply();
-      }, { threshold: 0 });
-      io.observe(btn);
-      observers.push(io);
-    });
-
-    var fo = new IntersectionObserver(function (entries) {
-      formOn = entries[entries.length - 1].isIntersecting;
+  // One measurement per frame at most, however many scroll events arrive.
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
       apply();
-    }, { threshold: 0 });
-    fo.observe(form);
-    observers.push(fo);
+    });
   }
 
-  watch();
-
-  var resizeTimer = null;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(watch, 150);
+  elsewhere.forEach(function (btn, i) {
+    var io = new IntersectionObserver(function (entries) {
+      otherOn[i] = entries[entries.length - 1].isIntersecting;
+      schedule();
+    }, { threshold: 0 });
+    io.observe(btn);
   });
+
+  var fo = new IntersectionObserver(function (entries) {
+    formOn = entries[entries.length - 1].isIntersecting;
+    schedule();
+  }, { threshold: 0 });
+  fo.observe(form);
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  // The reel and the web font both change the row's position after first
+  // paint, and neither fires scroll.
+  window.addEventListener('load', schedule);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(schedule).catch(function () {});
+  }
+
+  apply();
 })();
 </script>
 
