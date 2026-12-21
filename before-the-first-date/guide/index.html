@@ -27,9 +27,10 @@
     font-family:var(--font-heading); font-style:italic; font-size:var(--fs-quote);
     line-height:1.35; color:var(--on-dark-soft); margin:0;
   }
-.gr-hero img.g-art{ margin-top:2rem; }
+/* The couple art now sits in the cream body, below the form. */
+.gp-main img.g-art{ margin:2.2rem auto; }
 
-.gr-form{ max-width:26rem; margin:2rem 0 0; }
+.gr-form{ max-width:26rem; margin:0; }
 .gr-field{ margin-bottom:1.1rem; }
 .gr-form label{
     display:block; font-family:var(--font-body); font-weight:700;
@@ -74,30 +75,17 @@
     <p class="g-label">A free guide</p>
     <h1>Five Shifts That Make Dating Feel Good Again</h1>
     <p class="gr-sub">If you&rsquo;ve done the work and dating still isn&rsquo;t working</p>
-    <img class="g-art g-art-md g-art-center" src="/assets/art/art-couple-kiss-terracotta.png" alt="" width="1440" height="688" decoding="async">
   </div>
 </header>
 
 <div class="gp-wrap">
   <main class="gp-main">
 
-    <p class="gp-lede">You&rsquo;ve read the books. You&rsquo;ve been in therapy. You know your patterns, and you can name them before they happen. Yet dating still feels like work.</p>
-
-    <p>This guide is about five shifts that make dating lighter, more genuine, and a lot more enjoyable.</p>
-
-    <ul class="gr-list">
-      <li><div><strong>Looking for the beauty in the person in front of you</strong><span>Instead of checking boxes</span></div></li>
-      <li><div><strong>Trusting your boundaries</strong><span>Instead of staying guarded</span></div></li>
-      <li><div><strong>Waiting for the behavior</strong><span>Instead of giving the title</span></div></li>
-      <li><div><strong>Giving it time</strong><span>Instead of getting lost in chemistry</span></div></li>
-      <li><div><strong>Choosing what&rsquo;s best for you</strong><span>Instead of being controlled by your patterns</span></div></li>
-    </ul>
-
-    <hr class="g-rule">
-
-    <h2 id="get">Start reading</h2>
-    <p>Read it here on the site, one shift at a time. We&rsquo;ll also email you the PDF to keep.</p>
-
+    <!-- The signup form, moved to the top of the page so it sits directly
+         under the hero subtitle and is visible on a phone without scrolling.
+         Wrapped in #get so the "Start reading" button lower down scrolls
+         back up to it. Only one form on the page. -->
+    <div id="get">
     <form class="gr-form" id="gr-form" novalidate>
       <div class="gr-field">
         <label for="gr-name">First name</label>
@@ -119,6 +107,27 @@
       <p class="gr-note">No spam. We never share your address.</p>
       <p class="gr-error" id="gr-error" hidden></p>
     </form>
+    </div>
+
+    <p class="gp-lede">You&rsquo;ve read the books. You&rsquo;ve been in therapy. You know your patterns, and you can name them before they happen. Yet dating still feels like work.</p>
+
+    <p>This guide is about five shifts that make dating lighter, more genuine, and a lot more enjoyable.</p>
+
+    <ul class="gr-list">
+      <li><div><strong>Looking for the beauty in the person in front of you</strong><span>Instead of checking boxes</span></div></li>
+      <li><div><strong>Trusting your boundaries</strong><span>Instead of staying guarded</span></div></li>
+      <li><div><strong>Waiting for the behavior</strong><span>Instead of giving the title</span></div></li>
+      <li><div><strong>Giving it time</strong><span>Instead of getting lost in chemistry</span></div></li>
+      <li><div><strong>Choosing what&rsquo;s best for you</strong><span>Instead of being controlled by your patterns</span></div></li>
+    </ul>
+
+    <img class="g-art g-art-md g-art-center" src="/assets/art/art-couple-kiss-terracotta.png" alt="" width="1440" height="688" decoding="async">
+
+    <hr class="g-rule">
+
+    <h2>Start reading</h2>
+    <p>Read it here on the site, one shift at a time. We&rsquo;ll also email you the PDF to keep.</p>
+    <a class="g-btn" href="#get">Start reading</a>
 
   </main>
 
