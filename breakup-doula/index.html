@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 :root{--cream:#faf5eb;--cream-deep:#f1e8dc;--plum:#402936;--plum-dark:#372530;--text:#30292d;--muted:#78695d;--gold:#b89a7d;--sage:#637469;--serif:"Noto Serif",Georgia,serif;--sans:"Lato",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -104,7 +105,7 @@ footer p{font-size:.87rem;line-height:1.6}
 <body>
 <header class="site-header">
 <a href="#top" class="brand">Nicole <span>&</span> Casey</a>
-<nav aria-label="Page navigation"><a href="#support">The support</a><a href="#nicole">Meet Nicole</a><a href="#start">Let's talk</a></nav>
+<nav aria-label="Page navigation"><a href="#support">The support</a><a href="#nicole">Meet Nicole</a><a href="#start" id="navCta">Let's talk</a></nav>
 </header>
 <main id="top">
 <section class="hero">
@@ -114,7 +115,7 @@ footer p{font-size:.87rem;line-height:1.6}
 <p class="hero-subtitle">Personalized support for women navigating life-altering breakups and divorce.</p>
 <div class="rule"></div>
 <h2>How are you supposed to rebuild your life when you're barely surviving the one you're living?</h2>
-<a class="button light" href="#start">Let's talk about what you're going through</a>
+<a class="button light" href="#start" id="heroCta">Let's talk about what you're going through</a>
 </div>
 <div class="hero-art" aria-hidden="true">
 <svg viewBox="0 0 440 510" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -328,7 +329,7 @@ footer p{font-size:.87rem;line-height:1.6}
 </div>
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAEBPdzRvlBh8W6FV" data-theme="dark"></div>
 <p class="bd-alert" id="ctaTsNote">Please complete the verification check above.</p>
-<button class="button light" type="submit">Send to Nicole</button>
+<button class="button light" type="submit" id="submitCta">Send to Nicole</button>
 <p class="bd-alert" id="ctaError">Something went wrong sending that. You can email <a href="mailto:hello@nicoleandcasey.com">hello@nicoleandcasey.com</a> instead.</p>
 </form>
 <p class="free-note">Our introductory conversation is free, with no obligation to continue.</p>
@@ -355,6 +356,115 @@ footer p{font-size:.87rem;line-height:1.6}
   }
   keys.forEach(function (k) { var el = document.getElementById(k); if (el) el.value = (saved && saved[k]) || (k === 'utm_source' ? 'direct' : ''); });
   var lp = document.getElementById('landing_path'); if (lp) lp.value = (saved && saved.path) || location.pathname;
+})();
+</script>
+<script>
+/* Ad-traffic tracking for this page. Reuses the ncEvent / ncIsTest helper
+   pattern from the other program pages: Clarity receives every event, a few
+   are mirrored to the Meta Pixel as custom events, and every Meta mirror is
+   held back on a ?test=1 visit. utm-touch.js writes the nc_test flag; the URL
+   is checked too, since this script runs before that deferred file. The
+   Clarity tag (zmk8gzto3a) and the Pixel are both injected site-wide by the
+   Worker, so no page tag is needed here; Clarity captures utm_content from the
+   landing URL the same way it does on the other pages. */
+(function () {
+  window.__landingPage = location.pathname;
+
+  function ncIsTest() {
+    try { if (new URLSearchParams(location.search).get('test') === '1') return true; } catch (e) {}
+    try { return sessionStorage.getItem('nc_test') === '1'; } catch (e) { return false; }
+  }
+
+  function ncEvent(name, extra) {
+    try { if (window.clarity) window.clarity('event', name); } catch (e) {}
+
+    var mapped = ncEvent.MIRROR[name];
+    if (!mapped) return;
+
+    // Once per visit per Meta event. A placement (which CTA) or a percent
+    // (which scroll mark) is its own fact, so each gets through once on its
+    // own key, the same way the other pages let each video milestone through.
+    var key = mapped;
+    if (extra && typeof extra.percent !== 'undefined') key += ':' + extra.percent;
+    else if (extra && typeof extra.placement !== 'undefined') key += ':' + extra.placement;
+    if (ncEvent.sent[key]) return;
+    ncEvent.sent[key] = true;
+
+    // A ?test=1 session. Clarity above still recorded it; Meta is told nothing,
+    // the same rule the form uses.
+    if (ncIsTest()) return;
+    try {
+      var params = {};
+      if (window.__landingPage) params.landing_page = window.__landingPage;
+      if (extra) {
+        for (var k in extra) {
+          if (Object.prototype.hasOwnProperty.call(extra, k)) params[k] = extra[k];
+        }
+      }
+      fbq('trackCustom', mapped, params);
+    } catch (e) {}
+  }
+  ncEvent.MIRROR = {
+    nav_cta_click: 'CTAClick',
+    hero_cta_click: 'CTAClick',
+    submit_cta_click: 'CTAClick',
+    form_start: 'FormStart',
+    scroll_25: 'ScrollDepth',
+    scroll_50: 'ScrollDepth',
+    scroll_75: 'ScrollDepth',
+    scroll_100: 'ScrollDepth'
+  };
+  ncEvent.sent = {};
+
+  // Every "Let's talk" link or button, and "Send to Nicole": a Clarity event
+  // named for the spot, and a CTAClick to Meta that names which one was
+  // tapped, once per placement per visit.
+  function cta(id, placement, clarityName) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function () {
+      ncEvent(clarityName, { placement: placement });
+    });
+  }
+  cta('navCta', 'nav', 'nav_cta_click');
+  cta('heroCta', 'hero', 'hero_cta_click');
+  cta('submitCta', 'submit', 'submit_cta_click');
+
+  // First focus or typing anywhere in the intake form, once per visit.
+  var form = document.getElementById('ctaForm');
+  if (form) {
+    form.addEventListener('focusin', function start() {
+      form.removeEventListener('focusin', start);
+      ncEvent('form_start');
+    });
+  }
+
+  // Scroll depth: 25, 50, 75 and 100 percent of the page, once each per visit.
+  var marks = [25, 50, 75, 100];
+  var hit = {};
+  var queued = false;
+  function check() {
+    queued = false;
+    var doc = document.documentElement;
+    var scrollable = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    var pct = scrollable <= 0 ? 100 : (y / scrollable) * 100;
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i];
+      if (pct >= m && !hit[m]) {
+        hit[m] = true;
+        ncEvent('scroll_' + m, { percent: m });
+      }
+    }
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(check);
+  }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  check();
 })();
 </script>
 <script src="/utm-touch.js?v=4" defer></script>
